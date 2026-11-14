@@ -2,6 +2,8 @@
 
 Guidance for Claude when working on this folder. See `README.md` for what each tool does.
 
+This folder is the GitHub repository [DX5536/LetterpressPrintTools](https://github.com/DX5536/LetterpressPrintTools) (branch `master`). Commit or push only when asked. The README is the public front page: keep it for users, not developers.
+
 ## Hard rules
 
 - **One file per tool, fully offline.** No CDNs, web fonts, or external requests. One agreed exception: Folio loads Google Fonts on demand when online (cover text preview); its 4 built-in fonts must keep working offline, and font names are checked to `[A-Za-z0-9 ]` before they go into the URL. Libraries are inlined (PrintNest bundles pdf.js, its worker as `<script type="text/plain" id="pdfWorkerSrc">`, and pdf-lib). Never add a build step.
@@ -18,6 +20,8 @@ Guidance for Claude when working on this folder. See `README.md` for what each t
 - Folio uses `THREE.ColorManagement.legacyMode=false`; keep it, or every colour renders too light.
 - Bumping a version: copy the file to the new name, then update the link in `index.html` and the table in `README.md`.
 - Each tool header has a `.studio-home` link back to `index.html`; keep it when restyling.
+- Each page also carries the author credit: `<meta name="author" content="DX5536">`, a comment with the repo URL in `<head>`, and a `.studio-gh` link (GitHub mark + "DX5536") at the right end of the header. Keep all three when restyling or adding a tool, so a downloaded copy always points back to the repo.
+- Folio was first assembled from a source file plus the vendored libraries; that step is gone. Edit `Folio_v1.html` directly like the other tools.
 - One colour per tool, shared by its Studio card (`--c` in `index.html`), its accent tokens and its tab icon: PrintNest #2fb592 / #3cc9a8, Guillotine #d99a2b / #E0A030, Folio #8b6ad8 / #a98bf0, PaintMixer #e5007e (CMYK set), Stouffer #3d6fd1 / #1045ab. Tab titles end in " · Letterpress Studio".
 
 ## Testing

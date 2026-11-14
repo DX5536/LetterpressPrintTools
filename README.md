@@ -1,53 +1,75 @@
 # Letterpress Studio
 
-Offline workshop tools for a letterpress print business. Each tool is one self-contained HTML file: no install, no internet, nothing uploaded.
+**Free, offline workshop tools for a letterpress print shop**: nest artwork, plan guillotine cuts, show clients a 3D menu proof, mix ink and expose photopolymer plates.
 
-Open **`index.html`** to get the Studio home page, which links to every tool and handles backups. Each tool has its own colour, used on its Studio card, its buttons and its browser-tab icon: PrintNest teal, Guillotine amber, Folio violet, PaintMixer magenta (CMYK), Stouffer blue.
+Every tool is a single HTML file. No install, no account, no server: download it, double-click it, and it works, even without internet. Your files and data never leave your computer.
 
-## Tools
+Made by **[DX5536](https://github.com/DX5536)** · [github.com/DX5536/LetterpressPrintTools](https://github.com/DX5536/LetterpressPrintTools)
 
-| Step | File | What it does |
-|------|------|--------------|
-| 1 · Artwork | `PrintNest_v7_2.html` | Nests PDFs and images on the smallest sheet, adds cutting lines, crop marks and bleed, picks a colour profile, and gives the size to order. Exports a print-ready PDF. |
-| 2 · Paper | `PaperGuillotineAssistant_v3.2.html` | Plans how to cut finished pieces from a parent sheet, writes the guillotine cut program, steps through it at the machine (run mode keeps the screen on), and tracks blade and cutting-stick wear. |
-| 3 · Client proof | `Folio_v1.html` | 3D preview of a menu or booklet from a PDF/JPG/PNG: 11 product types (sleeve, screw-post, ring, cord, corner, wood board, clipboard, card, tri-fold, saddle-stitched, perfect bound), cover material/colour/stitching, logo (SVG, PDF or transparent PNG) and/or typed text in 4 built-in fonts, fonts installed on the computer (work offline) or 27 Google fonts (any Google font by name; needs the internet), 38 supplier foil colours incl. moving holographic foils, 8 paper finishes, 8 light settings with side-by-side compare. Detects DIN/US size and bleed, flags artwork in the binding area, imposes saddle-stitch spreads, and exports an order & proof PDF plus a supplier request. Bundles three.js r149 (MIT). |
-| 4 · Ink | `CMYK-PaintMixer_v6.html` | Matches a target colour (CMYK/RGB/HSL, wheel or picked from an image) with the inks you own, and gives a recipe in grams with a printable mixing ticket. |
-| 5 · Plate | `Stouffer_Calculator_and_Document_v2.1.html` | Reads a 21-step Stouffer gauge and corrects the photopolymer exposure (√2 per step). Has a phase timer, test-strip planner, UV dose/distance maths, a step-wedge generator, a saved session log and a printable report. |
+---
+
+## Get started
+
+1. **Download** the repository: the green **Code** button → **Download ZIP**, or `git clone https://github.com/DX5536/LetterpressPrintTools.git`.
+2. **Unzip** and open **`index.html`** in Chrome or Edge (Firefox and Safari work too; see [Good to know](#good-to-know)).
+3. Pick a tool. Each page has a link back to this repository (the **DX5536** button at the top right), so you can always find updates.
+
+## The tools
+
+| # | Tool | File | What it does |
+|---|------|------|--------------|
+| 1 | **PrintNest** | `PrintNest_v7_2.html` | Nests PDFs and images on the smallest sheet: copies per file, page ranges, rotation, cutting lines, crop marks, bleed, edge fill and colour profiles. Tells you the size to order and exports a print-ready PDF. |
+| 2 | **Guillotine Assistant** | `PaperGuillotineAssistant_v3.2.html` | Plans how to cut finished pieces from a parent sheet and writes the cut program with back-gauge values. Run mode steps you through it at the machine (screen stays on) and tracks blade and cutting-stick wear. |
+| 3 | **Folio** | `Folio_v1.html` | 3D client proof for menus and booklets from a PDF/PNG/JPG. 11 products (clear-sleeve, screw-post, ring, cord and corner-pocket covers, wood board, clipboard, card, tri-fold, saddle-stitched, perfect bound), leather, linen or wood covers, a logo (SVG, PDF or transparent PNG) or typed text in built-in, installed or Google fonts, 38 foil colours including moving holographic foils, 8 paper finishes and 8 lighting moods with side-by-side compare. It finds the DIN/US size and bleed, flags artwork the binding would hide, imposes saddle-stitch spreads, and exports an order & proof PDF plus a request text for your supplier. |
+| 4 | **PaintMixer** | `CMYK-PaintMixer_v6.html` | Matches a target colour (CMYK, RGB, HSL, colour wheel or picked from an image) with the inks you own and gives a recipe in grams, with a weigh-along mode and a printable mixing ticket. |
+| 5 | **Stouffer Calculator** | `Stouffer_Calculator_and_Document_v2.1.html` | Reads a 21-step Stouffer gauge and corrects the photopolymer exposure (√2 per step). Phase timer, test-strip planner, UV dose and lamp-distance maths, step-wedge generator, saved session log and a printable report. |
+
+`index.html` is the **Studio home**: it links every tool in workshop order (Artwork → Paper → Proof → Ink → Plate) and backs up all your saved data in one file. Each tool has its own colour on its card, buttons and browser-tab icon: PrintNest teal, Guillotine amber, Folio violet, PaintMixer magenta, Stouffer blue.
 
 ## Keyboard shortcuts
 
 - **Studio home:** `1`–`5` open a tool.
-- **Folio:** `←/→` turn pages, `F`/`R`/`T` front, reading and top view, drag the logo on the closed cover to move it, `A` turn slowly, `C` compare lights, `S` save image, `Ctrl+E` order PDF.
-- **Stouffer:** `Ctrl+S` saves the session, `Space` starts/pauses the timer.
-- **PrintNest:** `1`–`6` panels, `+`/`-`/`0` zoom, `[`/`]` sheets, `Ctrl+O` add files, `Ctrl+V` paste an image, `Ctrl+E` export, `Alt+↑/↓` move a file in the list, `?` help.
+- **PrintNest:** `1`–`6` panels, `+` / `-` / `0` zoom, `[` / `]` sheets, `Ctrl+O` add files, `Ctrl+V` paste an image, `Ctrl+E` export, `Alt+↑/↓` move a file, `?` help.
+- **Folio:** `←` / `→` turn pages, `F` / `R` / `T` front, reading and top view, `A` turn slowly, `C` compare lights, `S` save an image, `1`–`7` panels, `Ctrl+E` order PDF. Drag the logo on the closed cover to move it.
+- **PaintMixer:** `Ctrl+S` save a swatch, `Ctrl+P` print a mixing ticket.
+- **Stouffer:** `Ctrl+S` save the session, `Space` start/pause the timer.
 
-## Where your data lives
+## Your data
 
-Everything is stored in the browser's `localStorage` on this computer:
+Everything is saved in your browser's local storage on this computer. Nothing is uploaded.
 
-| Tool | Keys |
-|------|------|
+| Tool | Saved under |
+|------|-------------|
 | PaintMixer | `cmyk_paintmixer_app2`, `cmyk_paintmixer_theme`, `cmyk_pm_*` |
 | Guillotine Assistant | `pga3_*` (machines, maintenance, session, finder, UI), `paperGuillotinePresets_v1` (presets) |
 | Stouffer Calculator | `stoufferCalc_entries_v1` (log), `stoufferCalc_draft_v2`, `stoufferCalc_theme_v1` |
-| PrintNest | nothing stored; settings live in the page address (bookmark it) |
-| Folio | `folio_settings_v1` (choices and order fields; files are not stored) |
+| Folio | `folio_settings_v1` (choices and order fields; your files are not stored) |
+| PrintNest | nothing stored; settings live in the page address, so bookmark it |
 | Studio home | `studio_theme`, `studio_last` |
 
-Clearing browser data deletes all of it. Use **Studio backup → Download backup** on the home page regularly; **Restore from file** merges a backup back in and can be undone right after.
+Clearing your browser data deletes all of it. Use **Studio home → Download backup** now and then. **Restore from file** merges a backup back in, can be undone straight away, and refreshes any tool tab that is open.
 
-> The one-file backup works when the tools share browser storage: Chrome and Edge do this for files opened from the same folder, and so does any local web server. Firefox keeps each `file://` page separate; there, use each tool's own export button.
+## Good to know
 
-## Running locally
+- **Browsers:** made for current Chrome and Edge. Firefox and Safari run the tools, but keep each file's storage separate when opened straight from the folder, so the one-file backup sees less there; use each tool's own export, or run a local server (below).
+- **Internet:** only Folio's Google Fonts use it, and only when you pick one (Google then sees your computer's address). Built-in and installed fonts always work offline.
+- **Accuracy:** colours, foils, paper and lighting on screen are a guide. Check a printed or physical proof before production.
+- **Run as a local server** (optional, gives every browser shared storage):
 
-Double-click any `.html` file. To serve the folder instead (shared storage in every browser):
+  ```bash
+  python -m http.server 8765
+  ```
 
-```bash
-python -m http.server 8765
-```
+  then open <http://localhost:8765/>.
 
-then open <http://localhost:8765/>.
+## Contributing
 
-## Version history
+Bug reports and ideas are welcome in [Issues](https://github.com/DX5536/LetterpressPrintTools/issues). The working rules for this code base (offline, one file per tool, storage keys, testing) are in [`CLAUDE.md`](CLAUDE.md).
 
-The version is in each file name. Keep the old file when you make a new version, so bookmarks and saved data keys keep working; storage keys only change on purpose, with a migration (PaintMixer still reads its v3 key).
+Versions are in the file names. A new version is a new file, so old bookmarks and saved data keep working.
+
+## Credits
+
+Built by **DX5536** with Claude Code.
+
+Bundled third-party libraries, each under its own licence: [pdf.js](https://github.com/mozilla/pdf.js) (Apache-2.0) and [pdf-lib](https://github.com/Hopding/pdf-lib) (MIT) in PrintNest and Folio, and [three.js](https://github.com/mrdoob/three.js) r149 (MIT) in Folio.

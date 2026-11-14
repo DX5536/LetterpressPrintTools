@@ -311,7 +311,8 @@ kbd{font:600 12px var(--font);color:var(--tx);background:var(--s3);border:1px so
        <div class="row2" style="grid-template-columns:1fr auto"><input type="text" id="gfName" maxlength="40" placeholder="Installed or Google font, e.g. Garamond" aria-label="Font name"><button class="btn sm" type="button" id="gfUse">Use</button></div>
        <p class="hint" id="gfNote">Google fonts load from the internet, so Google sees this computer’s address. Offline, use the built-in fonts or the fonts installed on this computer.</p></div>
       <div class="grp"><div class="gt">Foil &amp; finish <b id="foilName" style="color:var(--tx)"></b></div><div id="foilChips" class="foils" role="group" aria-label="Logo foil and finish"></div></div>
-      <label class="f"><span>Size <b id="logoSizeOut"></b></span><input type="range" id="logoSize" min="10" max="90" value="45"></label>
+      <label class="f"><span>Logo &amp; text size <b id="logoSizeOut"></b></span><input type="range" id="logoSize" min="10" max="90" value="45"></label>
+      <label class="f"><span>Text size <b id="textSizeOut"></b></span><input type="range" id="textSize" min="40" max="250" step="5" value="100"></label>
       <div class="row2"><label class="f"><span>Left – right</span><input type="range" id="logoX" min="10" max="90" value="50"></label>
        <label class="f"><span>Top – bottom</span><input type="range" id="logoY" min="10" max="90" value="40"></label></div>
       <p class="hint">Or drag the logo on the closed cover. <button class="btn q sm" type="button" onclick="centerLogo()">Centre it</button></p>
@@ -582,7 +583,7 @@ const LIGHTS={off:['Neutral (lighting off)','Even light to judge the artwork',{k
 
 // ═══ State ═══════════════════════════════════════════════════
 const S={product:'sleeve',size:'auto',orient:'auto',bleed:'auto',cw:210,ch:297,mat:'leather',color:'#3a281e',stitch:true,stitchColor:'#e8dcc0',
-  text:'MENU',font:'serif',finish:'gold',logoSize:45,logoY:40,logoX:50,paper:'silk',gsm:'170',light:'restaurant',bright:100,lightAng:-30,table:'darkwood',
+  text:'MENU',font:'serif',finish:'gold',logoSize:45,logoY:40,logoX:50,textSize:100,paper:'silk',gsm:'170',light:'restaurant',bright:100,lightAng:-30,table:'darkwood',
   cmpA:'restaurant',cmpB:'office',hw:'3',order:{}};
 const SAVE_KEY='folio_settings_v1';
 try{ const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); if(d&&typeof d==='object') for(const k in S) if(k in d&&typeof d[k]===typeof S[k]) S[k]=d[k]; }catch(e){}
@@ -824,10 +825,10 @@ const pvc=()=>new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,op
 
 // Logo + cover text into one canvas: alpha = the mark.
 function decalCanvas(){
-  const c=newCanvas(1024,1024), x=c.getContext('2d'), parts=[];
+  const c=newCanvas(2048,2048), x=c.getContext('2d'), parts=[]; x.scale(2,2); // laid out in 1024 units, drawn at double resolution
   if(logo){ const h=logo.height/logo.width*1024; parts.push({h,draw:y=>x.drawImage(logo,0,y,1024,h)}); }
   if(S.text.trim()){ const F=fontCss(S.font,S.font==='caps'?110:150);
-    const txt=S.font==='caps'?S.text.trim().toUpperCase().split('').join('\u2009'):S.text.trim(); x.font=F; const sc=Math.min(1,980/x.measureText(txt).width), h=190*sc;
+    const txt=S.font==='caps'?S.text.trim().toUpperCase().split('').join('\u2009'):S.text.trim(); x.font=F; const sc=Math.min(S.textSize/100,980/x.measureText(txt).width), h=190*sc;
     parts.push({h,draw:y=>{ x.save(); x.font=F; x.fillStyle='#111'; x.textAlign='center'; x.textBaseline='middle'; x.translate(512,y+h/2); x.scale(sc,sc); x.fillText(txt,0,0); x.restore(); }}); }
   if(!parts.length) return null;
   const gap=60, tot=parts.reduce((a,p)=>a+p.h,0)+gap*(parts.length-1), k=Math.min(1,1000/tot);
@@ -836,13 +837,13 @@ function decalCanvas(){
   return c;
 }
 function decalMesh(w,h){
-  const c=decalCanvas(); if(!c) return null;
+  let c=decalCanvas(); if(!c) return null; c=trimAlpha(c);
   const F=FINISHES[S.finish], sz=S.logoSize/100*w, t=new THREE.CanvasTexture(c); t.anisotropy=MAXANI;
   let m, holoOv=null;
   if(S.finish==='color'){ t.encoding=THREE.sRGBEncoding; m=new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.5,alphaTest:.1}); }
   else { // the mark's shape as an alpha mask
-    const a=newCanvas(1024,1024), ax=a.getContext('2d'); ax.fillStyle='#000'; ax.fillRect(0,0,1024,1024); ax.globalCompositeOperation='destination-out'; ax.drawImage(c,0,0);
-    const inv=newCanvas(1024,1024), ix=inv.getContext('2d'); ix.fillStyle='#fff'; ix.fillRect(0,0,1024,1024); ix.drawImage(a,0,0); // white where the mark is
+    const a=newCanvas(c.width,c.height), ax=a.getContext('2d'); ax.fillStyle='#000'; ax.fillRect(0,0,c.width,c.height); ax.globalCompositeOperation='destination-out'; ax.drawImage(c,0,0);
+    const inv=newCanvas(c.width,c.height), ix=inv.getContext('2d'); ix.fillStyle='#fff'; ix.fillRect(0,0,c.width,c.height); ix.drawImage(a,0,0); // white where the mark is
     const at=new THREE.CanvasTexture(inv);
     const x=F[6]||{}, col=S.finish==='deboss'?new THREE.Color(S.color).multiplyScalar(.45):x.clear?new THREE.Color(S.color).multiplyScalar(1.12):new THREE.Color(F[1]);
     m=new THREE.MeshPhysicalMaterial({color:x.holo?0xffffff:col,metalness:F[2],roughness:F[3],alphaMap:at,transparent:true,alphaTest:.25,clearcoat:F[2]||x.clear?.6:0,clearcoatRoughness:x.clear?.02:.1,envMapIntensity:1.4});
@@ -850,7 +851,8 @@ function decalMesh(w,h){
       holoOv=x.holo; m.userData.mask=at; }
     if(x.clear) m.clearcoat=1;
   }
-  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(sz,sz).rotateX(-Math.PI/2),m); mesh.position.set(S.logoX/100*w,0,(S.logoY/100-.5)*h); mesh.receiveShadow=true; mesh.userData={w,h,sz}; if(holoOv) mesh.add(holoOverlay(mesh.geometry,m.userData.mask,holoOv)); return mesh;
+  const ar=c.height/c.width; let pw=sz, ph=sz*ar; if(ph>h*.9){ ph=h*.9; pw=ph/ar; } // a tall logo is limited by the cover height
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(pw,ph).rotateX(-Math.PI/2),m); mesh.position.set(S.logoX/100*w,0,(S.logoY/100-.5)*h); mesh.receiveShadow=true; mesh.userData={w,h,sz:pw}; if(holoOv) mesh.add(holoOverlay(mesh.geometry,m.userData.mask,holoOv)); return mesh;
 }
 function stitchMesh(w,h,inset){
   if(!S.stitch||S.mat==='wood'||prod().wood) return null;
@@ -1244,7 +1246,7 @@ function syncUI(){
   for(const [box,v] of [['prodCards',S.product],['paperCards',S.paper],['lightCards',S.light],['matChips',S.mat]]) [...$(box).querySelectorAll('[data-id]')].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===v)));
   $('colChips').innerHTML=(MATERIALS[S.mat].cols).map(([n,c])=>`<button class="sw" data-c="${c}" style="background:${c}" aria-pressed="${c===S.color}" aria-label="${esc(n)}" title="${esc(n)}"></button>`).join('')||'<span class="hint">The first and last page of the file are the cover.</span>';
   $('coverColor').value=S.color; $('stitch').checked=S.stitch; $('stitchColor').value=S.stitchColor; $('coverText').value=S.text; renderFonts(); [...$('foilChips').querySelectorAll('[data-f]')].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===S.finish))); $('foilName').textContent=FINISHES[S.finish][0]+(FINISHES[S.finish][5]?' · '+FINISHES[S.finish][5]:'');
-  $('logoSize').value=S.logoSize; $('logoX').value=S.logoX; $('logoY').value=S.logoY; $('logoSizeOut').textContent=S.logoSize+'% of the cover width'; $('gsm').value=S.gsm; $('bright').value=S.bright; $('lightAng').value=S.lightAng; $('table').value=S.table; $('cmpA').value=S.cmpA; $('cmpB').value=S.cmpB;
+  $('logoSize').value=S.logoSize; $('logoX').value=S.logoX; $('logoY').value=S.logoY; $('logoSizeOut').textContent=S.logoSize+'% of the cover width'; $('textSize').value=S.textSize; $('textSizeOut').textContent=S.textSize+'%'; $('gsm').value=S.gsm; $('bright').value=S.bright; $('lightAng').value=S.lightAng; $('table').value=S.table; $('cmpA').value=S.cmpA; $('cmpB').value=S.cmpB;
   $('ringRow').hidden=!prod().hw||prod().hw==='cord'; $('hwCount').value=S.hw;
   $('paperNote').textContent=prod().id==='sleeve'?'The pages sit in clear PVC sleeves, so the sleeve’s gloss shows on top of the paper.':'';
   for(const id of ['oClient','oJob','oQty','oPrice','oDate','oModel','oNotes','oMail']) if(S.order[id]!=null) $(id).value=S.order[id];
@@ -1275,7 +1277,7 @@ $('gfUse').onclick=async()=>{ const n=$('gfName').value.trim().replace(/\s+/g,' 
   if(ok){ $('gfName').value=''; renderFonts(); toast((local||gname)+(local?' (installed font)':' (Google font)')+' is on the cover.','ok'); }
   else toast(navigator.onLine===false?`“${n}” is not installed on this computer, and Google fonts need the internet.`:`No installed or Google font called “${n}”.`,'err'); };
 $('gfName').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('gfUse').click(); } }); $('foilChips').onclick=e=>{ const b=e.target.closest('[data-f]'); if(b) set('finish',b.dataset.f,'cover'); };
-let lsT; for(const k of ['logoSize','logoX','logoY']) $(k).oninput=e=>{ S[k]=+e.target.value; $('logoSizeOut').textContent=S.logoSize+'% of the cover width'; save(); clearTimeout(lsT); lsT=setTimeout(buildBook,60); };
+let lsT; for(const k of ['logoSize','logoX','logoY','textSize']) $(k).oninput=e=>{ S[k]=+e.target.value; $('logoSizeOut').textContent=S.logoSize+'% of the cover width'; $('textSizeOut').textContent=S.textSize+'%'; save(); clearTimeout(lsT); lsT=setTimeout(buildBook,60); };
 $('gsm').onchange=e=>set('gsm',e.target.value); $('hwCount').onchange=e=>set('hw',e.target.value);
 $('bright').oninput=e=>{ S.bright=+e.target.value; save(); need(); }; $('lightAng').oninput=e=>{ S.lightAng=+e.target.value; save(); need(); };
 $('table').onchange=e=>set('table',e.target.value,'table');

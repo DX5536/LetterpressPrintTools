@@ -1,6 +1,6 @@
 # Letterpress Studio
 
-**Free, offline workshop tools for a letterpress print shop**: nest artwork, plan guillotine cuts, show clients a 3D menu proof, mix ink and expose photopolymer plates.
+**Free, offline workshop tools for a letterpress print shop**: nest artwork, plan guillotine cuts, show clients a 3D menu proof, mix ink, expose photopolymer plates and quote the job.
 
 Every tool is a single HTML file. No install, no account, no server: download it, double-click it, and it works, even without internet. Your files and data never leave your computer.
 
@@ -23,16 +23,18 @@ Made by **[DX5536](https://github.com/DX5536)** · [github.com/DX5536/Letterpres
 | 3 | **Folio** | `Folio_v1.html` | 3D client proof for menus and booklets from a PDF/PNG/JPG. 11 products (clear-sleeve, screw-post, ring, cord and corner-pocket covers, wood board, clipboard, card, tri-fold, saddle-stitched, perfect bound), leather, linen or wood covers, a logo (SVG, PDF or transparent PNG) or typed text in built-in, installed or Google fonts, 38 foil colours including moving holographic foils, 8 paper finishes and 8 lighting moods with side-by-side compare. It finds the DIN/US size and bleed, flags artwork the binding would hide, imposes saddle-stitch spreads, and exports an order & proof PDF plus a request text for your supplier. |
 | 4 | **PaintMixer** | `CMYK-PaintMixer_v6.html` | Matches a target colour (CMYK, RGB, HSL, colour wheel or picked from an image) with the inks you own and gives a recipe in grams, with a weigh-along mode and a printable mixing ticket. |
 | 5 | **Stouffer Calculator** | `Stouffer_Calculator_and_Document_v2.1.html` | Reads a 21-step Stouffer gauge and corrects the photopolymer exposure (√2 per step). Phase timer, test-strip planner, UV dose and lamp-distance maths, step-wedge generator, saved session log and a printable report. |
+| 6 | **PressQuote** | `PressQuote_v1.html` | Prices a letterpress job for up to 4 quantities at once: paper (pieces per parent sheet, spoilage, make-ready waste, duplex/triplex), plates, ink mixing, press time, guillotine cuts, finishing (edge painting, deboss, foil, die cutting, envelopes…), items you buy in from suppliers (WIRmachenDRUCK, Alibaba…), design, proofs, markup, discount, minimum order and VAT. Downloads a one-page client quote PDF and a one-page job ticket PDF (supplier orders with order-by dates appear only on the job ticket, never on the client quote), copies an e-mail text, and keeps a list of saved quotes with status. Your business details, logo and rates are set once. |
 
-`index.html` is the **Studio home**: it links every tool in workshop order (Artwork → Paper → Proof → Ink → Plate) and backs up all your saved data in one file. Each tool has its own colour on its card, buttons and browser-tab icon: PrintNest teal, Guillotine amber, Folio violet, PaintMixer magenta, Stouffer blue.
+`index.html` is the **Studio home**: it links every tool in workshop order (Artwork → Paper → Proof → Ink → Plate → Quote) and backs up all your saved data in one file. Each tool has its own colour on its card, buttons and browser-tab icon: PrintNest teal, Guillotine amber, Folio violet, PaintMixer magenta, Stouffer blue, PressQuote lime.
 
 ## Keyboard shortcuts
 
-- **Studio home:** `1`–`5` open a tool.
+- **Studio home:** `1`–`6` open a tool.
 - **PrintNest:** `1`–`6` panels, `+` / `-` / `0` zoom, `[` / `]` sheets, `Ctrl+O` add files, `Ctrl+V` paste an image, `Ctrl+E` export, `Alt+↑/↓` move a file, `?` help.
 - **Folio:** `←` / `→` turn pages, `F` / `R` / `T` front, reading and top view, `A` turn slowly, `C` compare lights, `S` save an image, `1`–`7` panels, `Ctrl+E` order PDF. Drag the logo on the closed cover to move it.
 - **PaintMixer:** `Ctrl+S` save a swatch, `Ctrl+P` print a mixing ticket.
 - **Stouffer:** `Ctrl+S` save the session, `Space` start/pause the timer.
+- **PressQuote:** `Ctrl+S` save the quote, `Ctrl+P` download the client quote PDF, `Alt+N` new quote.
 
 ## Your data
 
@@ -44,6 +46,7 @@ Everything is saved in your browser's local storage on this computer. Nothing is
 | Guillotine Assistant | `pga3_*` (machines, maintenance, session, finder, UI), `paperGuillotinePresets_v1` (presets) |
 | Stouffer Calculator | `stoufferCalc_entries_v1` (log), `stoufferCalc_draft_v2`, `stoufferCalc_theme_v1` |
 | Folio | `folio_settings_v1` (choices and order fields; your files are not stored) |
+| PressQuote | `pressquote_settings_v1` (business details, logo, rates), `pressquote_quotes_v1` (saved quotes), `pressquote_draft_v1`, `pressquote_theme` |
 | PrintNest | nothing stored; settings live in the page address, so bookmark it |
 | Studio home | `studio_theme`, `studio_last` |
 
@@ -72,4 +75,4 @@ Versions are in the file names. A new version is a new file, so old bookmarks an
 
 Built by **DX5536** with Claude Code.
 
-Bundled third-party libraries, each under its own licence: [pdf.js](https://github.com/mozilla/pdf.js) (Apache-2.0) and [pdf-lib](https://github.com/Hopding/pdf-lib) (MIT) in PrintNest and Folio, and [three.js](https://github.com/mrdoob/three.js) r149 (MIT) in Folio.
+Bundled third-party libraries, each under its own licence: [pdf.js](https://github.com/mozilla/pdf.js) (Apache-2.0) and [pdf-lib](https://github.com/Hopding/pdf-lib) (MIT) in PrintNest, Folio and PressQuote, and [three.js](https://github.com/mrdoob/three.js) r149 (MIT) in Folio.

@@ -22,7 +22,7 @@ This folder is the GitHub repository [DX5536/LetterpressPrintTools](https://gith
 - Each tool header has a `.studio-home` link back to `index.html`; keep it when restyling.
 - Each page also carries the author credit: `<meta name="author" content="DX5536">`, a comment with the repo URL in `<head>`, and a `.studio-gh` link (GitHub mark + "DX5536") at the right end of the header. Keep all three when restyling or adding a tool, so a downloaded copy always points back to the repo.
 - Folio was first assembled from a source file plus the vendored libraries; that step is gone. Edit `Folio_v1.html` directly like the other tools.
-- One colour per tool, shared by its Studio card (`--c` in `index.html`), its accent tokens and its tab icon: PrintNest #2fb592 / #3cc9a8, Guillotine #d99a2b / #E0A030, Folio #8b6ad8 / #a98bf0, PaintMixer #e5007e (CMYK set), Stouffer #3d6fd1 / #1045ab. Tab titles end in " · Letterpress Studio".
+- One colour per tool, shared by its Studio card (`--c` in `index.html`), its accent tokens and its tab icon: PrintNest #2fb592 / #3cc9a8, Guillotine #d99a2b / #E0A030, Folio #8b6ad8 / #a98bf0, PaintMixer #e5007e (CMYK set), Stouffer #3d6fd1 / #1045ab, PressQuote #7cb342 (text #3f6a12 light / #9ccc65 dark). Tab titles end in " · Letterpress Studio".
 
 ## Testing
 
@@ -33,6 +33,7 @@ This folder is the GitHub repository [DX5536/LetterpressPrintTools](https://gith
 - PaintMixer: set a target → recipe appears → Weigh it out.
 - Guillotine: change sheet/finished size → program updates → Run at machine.
 - Folio: Try a sample → turn pages → each product type → Check panel → Order PDF; for a saddle booklet, the imposed PDF.
+- PressQuote: change quantities and options → tiers and breakdown update → Save quote (gets Q-YYYY-NNN) → Quote PDF / Job ticket PDF (each must stay one page; text shrinks before a second page) → status chips → saved list Open/Copy/Delete/Undo. Its `cost()` is pure and has self-checks; keep unit × qty = net. **Bought-in items (suppliers) are internal: they may appear in the breakdown and on the job ticket, never in `layQuote`, `jobLine` or the e-mail text.**
 - Studio home: Download backup, Restore from file, Undo.
 
-Hard-reload (`?v=N`) after edits; the static server lets the browser cache pages.
+Hard-reload (`?v=N`) after edits; the static server lets the browser cache pages. Self-checks are `console.assert` messages ending in "changed": filter the console by that word (not by the page URL) to see them.

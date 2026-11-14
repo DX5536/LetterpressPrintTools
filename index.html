@@ -47,7 +47,7 @@ header{display:flex;align-items:center;gap:12px}
 .flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 22px;font-size:12.5px;color:var(--ink-3);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .flow i{width:22px;height:1px;background:var(--line-2)}
 
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,188px),1fr));gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
 .tool{position:relative;display:flex;flex-direction:column;gap:10px;padding:22px 20px 18px;border-radius:16px;background:var(--card);
   border:1px solid var(--line);color:inherit;text-decoration:none;overflow:hidden;
   box-shadow:0 1px 0 rgba(var(--shadow),.04),0 8px 24px -12px rgba(var(--shadow),.25);
@@ -108,7 +108,7 @@ footer{margin-top:40px;color:var(--ink-3);font-size:12.5px;text-align:center;lin
     <p class="in" style="--i:2">Offline tools for the shop floor and the client meeting. Nothing is uploaded; your settings and logs stay in this browser.</p>
   </div>
 
-  <div class="flow in" style="--i:3" aria-hidden="true"><span>Artwork</span><i></i><span>Paper</span><i></i><span>Proof</span><i></i><span>Ink</span><i></i><span>Plate</span></div>
+  <div class="flow in" style="--i:3" aria-hidden="true"><span>Artwork</span><i></i><span>Paper</span><i></i><span>Proof</span><i></i><span>Ink</span><i></i><span>Plate</span><i></i><span>Quote</span></div>
 
   <nav class="grid" aria-label="Tools">
     <a class="tool in" style="--i:4;--c:#2fb592" href="PrintNest_v7_2.html" data-tool="nest">
@@ -151,9 +151,17 @@ footer{margin-top:40px;color:var(--ink-3);font-size:12.5px;text-align:center;lin
       <p>Read a 21-step gauge, correct the exposure, run the timer and keep a plate log.</p>
       <div class="meta"><span id="mStouffer">Exposure log</span><span>Step wedge</span></div>
     </a>
+    <a class="tool in" style="--i:9;--c:#7cb342" href="PressQuote_v1.html" data-tool="quote">
+      <span class="last">Last used</span>
+      <span class="step">6 · Quote <kbd>6</kbd></span>
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"/><path d="M14.5 8.5a2.5 2.5 0 1 0 0 4.5M9 10h4M9 11.8h4"/></svg></span>
+      <h2>PressQuote</h2>
+      <p>Price a job from paper, plates, press time and finishing, then print the client quote and the job ticket.</p>
+      <div class="meta"><span>Quantity tiers</span><span>Job ticket</span></div>
+    </a>
   </nav>
 
-  <section class="box in" style="--i:10" aria-labelledby="bkTitle">
+  <section class="box in" style="--i:11" aria-labelledby="bkTitle">
     <h3 id="bkTitle">Studio backup</h3>
     <p>Save the inks, presets, machines and plate logs of every tool into one file, and bring them back on another computer. PrintNest keeps its settings in the page address, so bookmark it instead.</p>
     <div class="rows" id="rows"></div>
@@ -164,14 +172,14 @@ footer{margin-top:40px;color:var(--ink-3);font-size:12.5px;text-align:center;lin
     </div>
   </section>
 
-  <footer>Press <b>1</b>–<b>5</b> to open a tool. Works offline, open this file straight from the folder.<br>Made by <b>DX5536</b> · <a href="https://github.com/DX5536/LetterpressPrintTools" target="_blank" rel="noopener">source, updates and issues on GitHub</a></footer>
+  <footer>Press <b>1</b>–<b>6</b> to open a tool. Works offline, open this file straight from the folder.<br>Made by <b>DX5536</b> · <a href="https://github.com/DX5536/LetterpressPrintTools" target="_blank" rel="noopener">source, updates and issues on GitHub</a></footer>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-const PREFIX = { cmyk_: 'PaintMixer', pga3_: 'Guillotine Assistant', paperGuillotine: 'Guillotine Assistant', stoufferCalc_: 'Stouffer Calculator', folio_: 'Folio' };
+const PREFIX = { cmyk_: 'PaintMixer', pga3_: 'Guillotine Assistant', paperGuillotine: 'Guillotine Assistant', stoufferCalc_: 'Stouffer Calculator', folio_: 'Folio', pressquote_: 'PressQuote' };
 const KNOWN = k => Object.keys(PREFIX).some(p => k.startsWith(p));
 const ls = {
   get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },

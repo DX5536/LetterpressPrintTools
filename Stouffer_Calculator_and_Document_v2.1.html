@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stouffer Calculator · Letterpress Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231045ab'/%3E%3Ctext x='50' y='68' font-size='58' font-family='Georgia,serif' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f3f5f9; --bg-card:#ffffff; --bg-alt:#f7f9fc; --text:#141821; --muted:#5a6373;
+    --border:#dfe4ec; --accent:#1045ab; --accent-hover:#0c3688; --accent-soft:#e8eefb; --on-accent:#fff;
+    --danger:#b93a2c; --danger-soft:#fbeae7; --success:#1c7f47; --success-soft:#e5f5ec; --warn:#b45f06; --warn-soft:#fdf1e0;
+    --shadow:0 1px 2px rgba(18,24,38,.06),0 4px 14px rgba(18,24,38,.05);
+    --input-bg:#fff; --radius:12px;
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  [data-theme="dark"]{
+    --bg:#0e1014; --bg-card:#161920; --bg-alt:#1c2029; --text:#e9ecf1; --muted:#98a1b0;
+    --border:#2a303b; --accent:#6f9dff; --accent-hover:#8fb3ff; --accent-soft:#1a2644; --on-accent:#0b1020;
+    --danger:#f08a7c; --danger-soft:#3a211e; --success:#5fd08f; --success-soft:#16301f; --warn:#f0b057; --warn-soft:#33260f;
+    --shadow:0 1px 2px rgba(0,0,0,.5),0 6px 18px rgba(0,0,0,.35);
+    --input-bg:#1f242e;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:14.5px;line-height:1.5;transition:background .25s var(--ease),color .25s var(--ease);}
+  a{color:var(--accent);}
+  .num{font-variant-numeric:tabular-nums;}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px;}
+
+  header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg-card) 88%,transparent);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border);}
+  .header-inner{max-width:1240px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:18px;}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0;}
+  .brand .logo-mark{width:104px;flex-shrink:0;}
+  .brand .logo-mark svg{display:block;width:100%;height:auto;}
+  [data-theme="dark"] .brand .logo-mark svg path{fill:#8fb3ff !important;}
+  .brand-titles h1{font-size:15.5px;margin:0;font-weight:700;white-space:nowrap;}
+  .brand-titles p{margin:0;font-size:11.5px;color:var(--muted);white-space:nowrap;}
+  nav.top{display:flex;gap:2px;margin-left:auto;}
+  nav.top a{padding:7px 11px;border-radius:8px;color:var(--muted);text-decoration:none;font-size:13px;font-weight:600;
+    transition:background .2s var(--ease),color .2s var(--ease);}
+  nav.top a:hover{background:var(--bg-alt);color:var(--text);}
+  nav.top a.active{background:var(--accent-soft);color:var(--accent);}
+  .theme-btn{display:flex;align-items:center;gap:6px;background:var(--bg-alt);border:1px solid var(--border);color:var(--text);
+    padding:7px 12px;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:600;flex-shrink:0;}
+  .theme-btn svg{width:15px;height:15px;transition:transform .5s var(--ease);}
+  .theme-btn:hover svg{transform:rotate(40deg);}
+
+  .shell{max-width:1240px;margin:0 auto;padding:0 20px 70px;}
+  .intro{margin:20px 0 4px;color:var(--muted);font-size:13px;max-width:820px;}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:22px;align-items:start;}
+  .col-side{position:sticky;top:70px;display:flex;flex-direction:column;gap:18px;}
+  .col-side .card{margin:0;}
+  section{scroll-margin-top:74px;}
+
+  .card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:18px 20px 20px;margin:18px 0;}
+  .card h2{font-size:12.5px;margin:0 0 14px;text-transform:uppercase;letter-spacing:.7px;color:var(--accent);
+    display:flex;align-items:center;gap:8px;}
+  .card h2 .badge{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;
+    background:var(--accent);color:var(--on-accent);font-size:11px;font-weight:700;}
+  .card h2 .spacer{flex:1;}
+  .hint{font-size:12px;color:var(--muted);}
+  h3.sub{font-size:13px;margin:16px 0 8px;}
+
+  html.anim .reveal{opacity:0;transform:translateY(14px);}
+  html.anim .reveal.in{opacity:1;transform:none;transition:opacity .55s var(--ease),transform .55s var(--ease);}
+
+  .field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;min-width:0;}
+  .field>label,.lbl{font-size:12px;font-weight:600;color:var(--muted);}
+  .row{display:flex;flex-wrap:wrap;gap:14px;}
+  .row .field{flex:1 1 150px;margin-bottom:0;}
+  .row+.row{margin-top:12px;}
+  input[type=text],input[type=number],input[type=datetime-local],input[type=search],select,textarea{
+    background:var(--input-bg);border:1px solid var(--border);color:var(--text);padding:8px 10px;border-radius:8px;
+    font-size:14px;font-family:inherit;width:100%;min-width:0;
+    transition:border-color .15s var(--ease),box-shadow .15s var(--ease),background .25s var(--ease);}
+  input:hover:not(:disabled),textarea:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--border));}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent);}
+  input:disabled{opacity:.5;cursor:not-allowed;}
+  textarea{resize:vertical;min-height:64px;}
+  .conv-note{font-size:12px;color:var(--muted);white-space:nowrap;}
+  .inline{display:flex;gap:8px;align-items:center;}
+
+  .pills{display:flex;flex-wrap:wrap;gap:8px;}
+  .pill{display:flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:9px;padding:8px 12px;cursor:pointer;
+    font-size:13.5px;background:var(--bg-alt);transition:all .18s var(--ease);user-select:none;}
+  .pill:hover{border-color:var(--accent);}
+  .pill:active{transform:scale(.97);}
+  .pill:has(input:checked){border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600;}
+  .pill input{margin:0;accent-color:var(--accent);}
+  .check{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);cursor:pointer;}
+  .check input{accent-color:var(--accent);width:15px;height:15px;}
+
+  .ref{margin-top:12px;border:1px dashed var(--border);border-radius:10px;padding:12px 14px;background:var(--bg-alt);}
+  .ref-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 16px;margin:8px 0;}
+  .ref-grid div span{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);}
+  .ref-grid div b{font-size:13px;font-weight:600;}
+
+  .time-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;}
+  .tg{border:1px solid var(--border);border-radius:10px;padding:10px 12px 12px;background:var(--bg-alt);
+    transition:border-color .2s var(--ease);}
+  .tg:focus-within{border-color:var(--accent);}
+  .tg-head{display:flex;align-items:center;gap:6px;margin-bottom:8px;}
+  .tg-title{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);flex:1;}
+  .hms{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+  .hms label{position:relative;display:block;}
+  .hms input{padding-right:30px;-moz-appearance:textfield;appearance:textfield;}
+  .hms input::-webkit-outer-spin-button,.hms input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .hms label span{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--muted);pointer-events:none;}
+  .tg .conv-note{display:block;margin-top:6px;min-height:17px;}
+  .icon-btn{border:1px solid var(--border);background:var(--bg-card);color:var(--muted);border-radius:7px;cursor:pointer;
+    font-size:11.5px;font-weight:600;padding:3px 8px;transition:all .15s var(--ease);}
+  .icon-btn:hover{border-color:var(--accent);color:var(--accent);}
+  .icon-btn:active{transform:scale(.94);}
+
+  /* step strip */
+  .seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+  .seg button{border:0;background:var(--bg-alt);color:var(--muted);padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;
+    transition:all .15s var(--ease);}
+  .seg button.on{background:var(--accent);color:var(--on-accent);}
+  .strip-wrap{position:relative;padding:24px 0 24px;margin-top:6px;}
+  .strip{display:grid;grid-template-columns:repeat(21,1fr);border:1.5px solid var(--text);border-radius:6px;overflow:hidden;}
+  .strip button{border:0;padding:0;height:46px;cursor:pointer;font-size:11px;font-weight:700;font-family:inherit;
+    transition:filter .15s var(--ease),transform .15s var(--ease);position:relative;}
+  .strip button:hover{filter:brightness(1.12) saturate(1.2);transform:scaleY(1.08);z-index:1;}
+  .strip button.held::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--success);}
+  .flag{position:absolute;left:0;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:5px;white-space:nowrap;
+    transform:translateX(-50%);transition:left .45s var(--ease),opacity .2s var(--ease);pointer-events:none;}
+  .flag::after{content:"";position:absolute;left:50%;margin-left:-4px;border:4px solid transparent;}
+  #flagT{top:0;background:var(--accent);color:var(--on-accent);}
+  #flagT::after{top:100%;border-top-color:var(--accent);}
+  #flagR{bottom:0;background:var(--warn);color:#fff;}
+  #flagR::after{bottom:100%;border-bottom-color:var(--warn);}
+  .flag.off{opacity:0;}
+  .stepper{display:flex;gap:6px;}
+  .stepper button{width:36px;flex-shrink:0;border:1px solid var(--border);background:var(--bg-alt);color:var(--text);border-radius:8px;
+    font-size:17px;cursor:pointer;transition:all .12s var(--ease);}
+  .stepper button:hover{border-color:var(--accent);color:var(--accent);}
+  .stepper button:active{transform:scale(.9);}
+
+  /* result */
+  .result-card{border-color:var(--accent);}
+  .checklist{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:7px;}
+  .checklist li{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted);transition:color .2s var(--ease);}
+  .checklist li i{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border);display:inline-flex;align-items:center;
+    justify-content:center;font-style:normal;font-size:11px;color:transparent;transition:all .25s var(--ease);}
+  .checklist li.done{color:var(--text);}
+  .checklist li.done i{background:var(--success);border-color:var(--success);color:#fff;transform:scale(1.08);}
+  .verdict{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;margin-bottom:10px;}
+  .verdict.under{background:var(--warn-soft);color:var(--warn);}
+  .verdict.over{background:var(--danger-soft);color:var(--danger);}
+  .verdict.hit{background:var(--success-soft);color:var(--success);}
+  .big-label{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);}
+  .big-time{font-size:34px;font-weight:750;line-height:1.15;color:var(--accent);letter-spacing:-.5px;}
+  .big-sub{font-size:12.5px;color:var(--muted);margin-bottom:12px;}
+  .kv{display:grid;grid-template-columns:1fr auto;gap:5px 12px;font-size:13px;border-top:1px solid var(--border);padding-top:10px;margin:0;}
+  .kv dt{color:var(--muted);} .kv dd{margin:0;font-weight:600;text-align:right;}
+  .pop{animation:pop .4s var(--ease);}
+  @keyframes pop{0%{transform:scale(.96);opacity:.5}100%{transform:none;opacity:1}}
+
+  .btn{padding:9px 14px;border-radius:9px;border:1px solid var(--border);background:var(--bg-card);color:var(--text);cursor:pointer;
+    font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:inherit;
+    transition:transform .12s var(--ease),border-color .15s var(--ease),background .15s var(--ease),box-shadow .15s var(--ease);}
+  .btn:hover{border-color:var(--accent);}
+  .btn:active{transform:scale(.96);}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);}
+  .btn-primary:hover{background:var(--accent-hover);box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 35%,transparent);}
+  .btn-ghost{background:transparent;}
+  .btn-danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 50%,var(--border));background:transparent;}
+  .btn-danger:hover{background:var(--danger-soft);border-color:var(--danger);}
+  .btn-sm{padding:5px 9px;font-size:12px;border-radius:7px;}
+  .btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+  .btn-row .btn{flex:1 1 auto;}
+  kbd{font-family:inherit;font-size:10.5px;border:1px solid currentColor;border-radius:4px;padding:0 4px;opacity:.7;}
+
+  /* timer */
+  .timer{display:flex;gap:14px;align-items:center;}
+  .ring{position:relative;width:118px;height:118px;flex-shrink:0;}
+  .ring svg{width:100%;height:100%;transform:rotate(-90deg);}
+  .ring circle{fill:none;stroke-width:8;}
+  .ring .track{stroke:var(--bg-alt);}
+  .ring .prog{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .25s linear,stroke .3s var(--ease);}
+  .ring .readout{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .ring .readout b{font-size:23px;font-weight:750;letter-spacing:-.3px;}
+  .ring .readout span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;}
+  .timer.done .prog{stroke:var(--success);}
+  .timer.done .ring{animation:pulse 1s var(--ease) 3;}
+  @keyframes pulse{50%{transform:scale(1.06)}}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;}
+  .chip{border:1px solid var(--border);background:var(--bg-alt);color:var(--muted);border-radius:999px;padding:4px 10px;font-size:11.5px;
+    font-weight:600;cursor:pointer;transition:all .15s var(--ease);font-family:inherit;}
+  .chip:hover{border-color:var(--accent);color:var(--accent);}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);}
+
+  .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px;}
+  .tools .card{margin:0;}
+  table{width:100%;border-collapse:collapse;font-size:12.8px;}
+  thead th{text-align:left;padding:7px 8px;border-bottom:2px solid var(--border);color:var(--muted);text-transform:uppercase;
+    font-size:10.5px;letter-spacing:.3px;}
+  tbody td{padding:8px;border-bottom:1px solid var(--border);vertical-align:middle;}
+  tbody tr{transition:background .15s var(--ease);}
+  tbody tr:hover{background:var(--bg-alt);}
+  .empty td{text-align:center;color:var(--muted);padding:30px 8px;}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;}
+  .tag.under{background:var(--warn-soft);color:var(--warn);} .tag.over{background:var(--danger-soft);color:var(--danger);}
+  .tag.hit{background:var(--success-soft);color:var(--success);}
+  .out{background:var(--accent-soft);border-radius:9px;padding:10px 12px;font-size:13px;margin-top:10px;}
+  .out b{color:var(--accent);}
+  .log-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;}
+  .log-bar input{flex:1 1 200px;}
+
+  #wedgePreview{width:100%;max-width:960px;}
+  #wedgePreview svg{display:block;width:100%;height:auto;}
+  #toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;}
+  .toast{background:var(--text);color:var(--bg-card);padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600;
+    box-shadow:0 8px 28px rgba(0,0,0,.3);display:flex;gap:12px;align-items:center;animation:toastIn .35s var(--ease);}
+  .toast.out-anim{animation:toastOut .25s var(--ease) forwards;}
+  .toast button{background:transparent;border:0;color:inherit;font-weight:800;text-decoration:underline;cursor:pointer;font-size:13px;font-family:inherit;}
+  @keyframes toastIn{from{opacity:0;transform:translateY(14px)}} @keyframes toastOut{to{opacity:0;transform:translateY(10px)}}
+  footer{margin-top:28px;text-align:center;font-size:12px;color:var(--muted);}
+  #fileImportInput{display:none;}
+
+  @media (max-width:1000px){
+    .layout{grid-template-columns:1fr;} .col-side{position:static;}
+    nav.top{display:none;} .brand-titles p{display:none;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important;}
+    html.anim .reveal{opacity:1;transform:none;}
+  }
+
+  #printReport,#printWedge{display:none;}
+  @page{size:A4;margin:12mm 16mm;}
+  @media print{
+    html,body{background:#fff !important;margin:0;padding:0;}
+    #appRoot,#toasts{display:none !important;}
+    #printReport{display:none !important;}
+    #printWedge{display:none !important;}
+    body[data-print-mode="report"] #printReport{display:block !important;color:#000;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+    #printReport *{color:#000 !important;box-sizing:border-box;}
+    body[data-print-mode="wedge"] #printWedge{display:flex !important;align-items:center;justify-content:center;width:100%;height:100%;}
+    #printWedge svg{display:block;}
+    .pr-header{display:flex;align-items:flex-start;gap:18px;border-bottom:2.5px solid #1045ab;padding-bottom:10px;margin-bottom:14px;}
+    .pr-header .pr-logo{width:122px;flex-shrink:0;padding-top:2px;}
+    .pr-header .pr-logo svg{display:block;width:100%;height:auto;}
+    .pr-header .pr-titles{flex:1;}
+    .pr-header h1{font-size:21px;margin:0;line-height:1.2;}
+    .pr-header .pr-sub{font-size:12.5px;margin:3px 0 0;color:#444 !important;}
+    .pr-meta{font-size:11.5px;color:#444 !important;text-align:right;line-height:1.65;white-space:nowrap;}
+    .pr-section-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#1045ab !important;margin:13px 0 5px;border-bottom:1.5px solid #ccc;padding-bottom:3px;}
+    .pr-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 28px;font-size:13.5px;}
+    .pr-grid > div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dotted #d5d5d5;padding:4px 0;}
+    .pr-grid .pr-label{color:#555 !important;flex-shrink:0;}
+    .pr-grid .pr-value{font-weight:600;text-align:right;}
+    .pr-grid .pr-value .pr-value-sub{display:block;font-size:10.5px;font-weight:400;color:#777 !important;}
+    .pr-result{border:1.8px solid #1045ab;border-radius:8px;padding:11px 18px;margin-top:2px;}
+    .pr-result-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px 28px;}
+    .pr-result-grid .pr-label{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:#555 !important;margin-bottom:2px;}
+    .pr-result-grid .pr-value{display:block;font-size:17px;font-weight:700;}
+    .pr-result-grid .pr-value-sub{display:block;font-size:11px;font-weight:400;color:#777 !important;margin-top:2px;}
+    .pr-result-grid .pr-big{font-size:25px;color:#1045ab !important;}
+    .pr-hit{margin:0;font-size:14px;font-weight:700;color:#1f8a4c !important;}
+    .pr-notes{font-size:13px;white-space:pre-wrap;border:1px solid #ddd;border-radius:8px;padding:10px 14px;min-height:56px;}
+    .pr-notes-lines{border:1px solid #ddd;border-radius:8px;padding:13px 16px 5px;}
+    .pr-notes-lines .pr-line{border-bottom:1px solid #cfcfcf;height:24px;}
+    .pr-glue-space{min-height:5cm;}
+    .pr-footer{margin-top:6px;font-size:9.5px;color:#888 !important;border-top:1px solid #e2e2e2;padding-top:7px;text-align:center;}
+  }
+</style>
+<style>.studio-home{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;color:inherit;opacity:.7;flex-shrink:0;transition:opacity .15s,background .15s}.studio-home:hover,.studio-home:focus-visible{opacity:1;background:rgba(127,127,127,.16)}@media print{.studio-home{display:none}}</style>
+</head>
+<body>
+<div id="appRoot">
+<header>
+  <div class="header-inner">
+    <a href="index.html" class="studio-home" aria-label="All studio tools" title="All studio tools"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></a>
+    <div class="brand">
+      <div class="logo-mark"><svg width="100%" height="100%" viewBox="0 0 1696 480" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
+          <g transform="matrix(1,0,0,1,-3.444207,-1.999329)">
+            <path d="M398,36.01C346.89,43.32 328.08,46.771 297.886,54.377C270.102,61.375 241.985,69.535 232.482,73.358C229.192,74.682 219.075,78.334 210,81.473C166.633,96.475 101.342,134.713 68.173,164.534C49.704,181.139 26.314,217.367 21.386,237C18.722,247.613 19.861,265.771 23.991,278.5C39.082,325.024 66.416,345.953 107.031,342.083C113.339,341.482 124.8,340.53 132.5,339.968C140.2,339.406 154.6,338.043 164.5,336.94C174.4,335.836 195.695,333.823 211.821,332.465C245.265,329.649 295.773,324.697 313.5,322.496C348.248,318.181 368.131,317.256 375.983,319.588C388.472,323.296 389.999,329.881 382.03,345.659C364.237,380.889 330.235,402.164 272.113,414.436C254.636,418.126 250.045,417.955 246.104,413.465C242.133,408.943 242.188,407.653 247,392.5C251.778,377.453 251.854,375.988 248.082,371.766L245.165,368.5L163.054,368.233C70.356,367.931 79.079,367.105 70.463,377C48.015,402.779 44.528,419.881 59.166,432.41C68.293,440.222 80.983,442.06 130.308,442.712C188.498,443.481 253.098,438.465 301.982,429.382C325.07,425.091 371.152,407.085 396.749,392.351C424.437,376.413 454.104,348.93 465.172,328.963C480.859,300.666 489.914,245.608 481.657,228.732C473.154,211.352 456.595,206.991 410.33,209.948C402.173,210.469 385.15,211.387 372.5,211.987C359.85,212.588 339.6,213.733 327.5,214.531C315.4,215.33 291.775,216.661 275,217.49C242.551,219.093 230.548,219.776 176,223.126C137.135,225.513 132.999,225.249 122.606,219.71C104.307,209.956 102.976,184.893 119.877,168.332C130.729,157.699 183.365,130.749 226,113.996C275.196,94.665 308.493,83.62 342.5,75.354C348,74.017 358.35,71.276 365.5,69.262C381.551,64.742 396.115,63.997 399.993,67.498C402.429,69.698 402.433,68.449 399.915,90.649C396.881,117.394 404.968,141.068 420.954,152.236C427.739,156.977 429.406,156.943 439.921,151.853C459.96,142.154 480.583,114.558 485.675,90.63C494.037,51.331 456.103,27.699 398,36.01M1172.12,35.579C1143.068,43.392 1122.578,70.415 1114.173,112C1112.251,121.508 1106.541,148.653 1099.448,182C1095.903,198.669 1097.213,197.325 1083.365,198.5L1071.576,199.5L1070.839,203C1069.812,207.875 1067.881,225.215 1068.317,225.65C1068.513,225.847 1072.134,226.447 1076.363,226.983C1085.965,228.2 1087.604,229.075 1088.419,233.42C1089.553,239.465 1084.435,271.134 1071.519,338C1052.872,434.532 1050.664,447.156 1052.239,448.221C1053.65,449.175 1105.15,448.141 1106.116,447.139C1106.905,446.319 1115.62,405.915 1127.486,348.053C1143.271,271.085 1151.776,235.434 1154.976,232.828C1156.164,231.86 1159.654,230.923 1163.264,230.603C1212.359,226.253 1218.021,226.905 1217.982,236.905C1217.954,244.025 1211.241,284.582 1203.979,321.5C1201.815,332.5 1199.574,344.65 1198.997,348.5C1198.421,352.35 1194.829,372.375 1191.015,393C1182.861,437.097 1181.153,447.235 1181.708,448.25C1182.464,449.633 1235.639,449.15 1236.729,447.75C1237.264,447.063 1238.2,444.025 1238.808,441C1239.416,437.975 1241.299,429.2 1242.992,421.5C1244.686,413.8 1248.516,395.125 1251.504,380C1254.492,364.875 1258.776,343.725 1261.024,333C1263.272,322.275 1265.513,311.475 1266.003,309C1268.305,297.388 1277.017,255.725 1278.475,249.358C1282.725,230.805 1294.369,224.625 1314.988,229.979C1319.107,231.048 1322.759,231.603 1323.104,231.212C1323.449,230.82 1324.497,225.325 1325.432,219C1326.368,212.675 1327.357,206.566 1327.631,205.425C1328.114,203.413 1327.591,203.318 1310.496,202.306C1300.267,201.701 1292.394,200.794 1291.747,200.147C1290.927,199.327 1291.1,196.45 1292.404,189.266C1293.379,183.895 1295.677,171.175 1297.512,161C1310.506,88.922 1318.873,62 1328.278,62C1336.588,62 1340.846,69.521 1342.996,88C1344.233,98.633 1345.084,100.328 1347.404,96.787C1351.229,90.949 1352.008,63.635 1348.618,54.239C1342.704,37.848 1328.639,32.077 1305.338,36.482C1279.309,41.403 1256,65.473 1248.186,95.5C1247.041,99.9 1244.297,112.275 1242.088,123C1239.879,133.725 1236.761,148.35 1235.159,155.5C1233.191,164.325 1231.263,173.158 1229.373,182C1227.705,189.836 1225.813,196.187 1224.863,197.137C1222.295,199.705 1164.918,201.264 1162.495,198.831C1161.539,197.872 1164.026,184.079 1173.64,137C1178.301,114.175 1182.789,91.728 1183.614,87.118C1185.859,74.571 1192.351,63.188 1198.121,61.678C1202.948,60.416 1208.466,70.585 1213.082,89.25C1215.456,98.851 1217.301,100.442 1218.878,94.25C1225.256,69.216 1222.156,47.862 1211.128,40.865C1200.918,34.386 1184.716,32.191 1172.12,35.579M601,131.677C595.601,132.228 566.098,135.946 560.608,136.768C554.676,137.656 555.242,136.741 548.074,157L542.235,173.5L538.367,174.682C536.24,175.332 531.956,176.146 528.847,176.492C523.92,177.039 523.053,177.466 522.102,179.81C520.61,183.486 515.026,202.235 515.011,203.614C515.004,204.321 518.493,204.91 524.564,205.228C529.824,205.503 534.639,206.239 535.264,206.864C536.111,207.711 535.064,213.771 531.138,230.75C506.959,335.309 505.824,341.871 510.523,350C514.949,357.659 517.86,358.241 548.5,357.597C574.813,357.045 580.616,356.475 601.248,352.417C609.181,350.857 610.997,350.171 610.998,348.731C611,347.281 610.504,347.101 608.25,347.731C598.473,350.465 579.234,347.071 574.212,341.726C566.884,333.926 567.008,324.93 574.868,294C598.565,200.747 596.469,208.345 598.83,207.113C599.749,206.633 604.89,205.92 610.255,205.527C617.044,205.03 620.61,204.309 621.983,203.156C625.581,200.136 629.579,179.613 626.899,177.917C626.13,177.429 621.9,177.017 617.5,177C613.1,176.983 608.87,176.571 608.101,176.083C606.183,174.869 607.105,167.759 611.504,149.843C616.591,129.127 617.114,130.033 601,131.677M1637.333,178.613C1629.401,182.807 1623.428,187.044 1613.175,195.75C1604.938,202.744 1604.58,202.847 1598.758,199.877C1591.911,196.384 1565.062,196.38 1535.013,199.868C1528.566,200.617 1527.495,202.52 1531.879,205.438C1538.333,209.734 1539.314,215.904 1536.509,234.574C1535.203,243.263 1515.866,348.002 1514.528,353.633C1513.901,356.269 1519.413,356.805 1551.465,357.225L1572.431,357.5L1575.115,342.767C1585.05,288.226 1602.191,239.274 1620.701,212.578C1632.201,195.993 1636.983,198.723 1636.994,221.879L1637,233.258L1642.039,232.589C1650.098,231.52 1651.87,230.469 1654.004,225.491C1659.159,213.464 1660.656,188.753 1656.682,181.267C1652.974,174.28 1647.062,173.469 1637.333,178.613M1444.5,186.18C1416.234,188.518 1397.412,192.663 1383.127,199.697C1338.511,221.663 1309.917,273.052 1317.514,317.619C1323.4,352.155 1351.922,366.183 1405.576,360.931C1436.186,357.935 1457.386,344.398 1471.245,319C1476.34,309.662 1476.715,308 1473.723,308C1471.821,308 1469.596,310.296 1463.183,318.875C1447.459,339.911 1436.184,347.184 1418.27,347.847C1391.971,348.82 1377.061,339.05 1372.949,318.148C1371.349,310.016 1372.273,296.433 1374.816,290.683L1376.73,286.356L1398.615,281.56C1433.868,273.835 1454.684,266.401 1469.792,256.141C1494.465,239.386 1501.579,212.563 1485.697,196.167C1477.019,187.209 1465.583,184.437 1444.5,186.18M746.5,197.61C742.65,197.807 730.05,198.425 718.5,198.983C684.093,200.646 672.11,205.328 651.411,225.201C628.911,246.802 618.679,270.009 618.654,299.5C618.635,320.605 622.846,332.125 634.884,343.905C652.152,360.803 695.234,366.902 737,358.36C779.253,349.719 809.642,319.062 820.969,273.649C827.936,245.72 825.134,229.202 811.008,214.921C797.384,201.147 778.167,195.991 746.5,197.61M1025,199.957C1000.806,203.848 991.044,205.623 990.425,206.242C990.134,206.533 987.699,215.31 985.014,225.747C975.644,262.166 966.298,280.451 947.158,299.818C937.509,309.581 920.297,322.194 914.261,323.925C911.227,324.795 904.781,323.186 902.625,321.02C900.163,318.547 901.53,302.191 906.263,277.5C921.308,199.012 921.115,201.273 912.908,199.632C909.922,199.034 846.996,203.671 846.114,204.553C845.897,204.77 847.297,206.693 849.225,208.827C857.418,217.896 857.534,216.854 839.827,293.5C830.095,335.628 832.32,343.933 855.86,353.331C863.035,356.196 879.585,357.322 888.181,355.529C903.822,352.268 923.851,339.56 946.938,318.25C953.753,311.959 957.724,309 959.349,309L961.739,309L962.193,330.75C962.925,365.792 961.723,365.088 1009.5,358.446C1042.4,353.871 1040.464,354.265 1038.966,352.459C1038.3,351.656 1037.224,351 1036.575,351C1031.045,351 1022.181,339.153 1021.296,330.58C1020.468,322.56 1028.371,288.593 1042.953,237.5C1048.879,216.734 1051.28,205.618 1050.836,201C1050.39,196.36 1047.973,196.262 1025,199.957M1425.024,204.603C1406.32,209.629 1386.538,235.242 1381.322,261.187C1378.657,274.443 1381.351,276.096 1399.643,272.422C1427.195,266.888 1453,240.831 1453,218.543C1453,206.545 1440.667,200.399 1425.024,204.603M727.318,206.938C703.834,215.392 684.471,245.18 679.405,280.647C673.089,324.861 682.191,349.333 705,349.463C727.414,349.591 749.104,321.276 757.884,280.426C767.718,234.672 764.712,213.526 747.454,207.069C740.661,204.527 734.132,204.485 727.318,206.938M499.758,388.696C489.419,392.926 483.931,396.344 490.25,394.619C491.488,394.281 613.473,394.492 761.33,395.089C909.186,395.685 1030.347,395.986 1030.576,395.758C1030.804,395.529 1031.27,393.312 1031.61,390.831L1032.228,386.319L963.864,385.662C926.264,385.3 809.1,384.754 703.5,384.448L511.5,383.892L499.758,388.696M1291.651,389.17C1291.308,390.452 1291.021,392.864 1291.014,394.532L1291,397.563L1297.75,397.566C1301.463,397.567 1363,397.681 1434.5,397.818L1564.5,398.068L1565.367,393.484C1565.844,390.964 1566.069,388.757 1565.867,388.58C1565.665,388.404 1504.024,387.94 1428.887,387.55L1292.275,386.841L1291.651,389.17M417,421.004C403.049,426.614 389.09,432.206 375.123,437.778L355.747,445.5L434.123,446.122C477.23,446.464 626.35,447.046 765.5,447.415L1018.5,448.087L1020.209,439.793C1022.355,429.382 1024.897,417.992 1025.541,415.91C1026.095,414.122 954.271,413.526 611,412.475L439.5,411.95L417,421.004M1290.411,416.5C1289.513,419.183 1283,447.406 1283,448.614C1283,449.789 1303.501,450 1417.461,450L1551.923,450L1552.903,446.25C1553.442,444.188 1554.816,438.45 1555.957,433.5C1557.097,428.55 1558.433,422.783 1558.925,420.684C1559.561,417.977 1559.484,416.757 1558.66,416.484C1555.812,415.539 1290.727,415.555 1290.411,416.5" style="fill:rgb(16,69,171);"/>
+            <g transform="matrix(1.57088,0,0,1.41657,-669.621229,29.216577)">
+              <g transform="matrix(32.598577,0,0,32.598577,1451.617575,91.607506)">
+                <path d="M0.259,-0L0.259,-0.631L0.023,-0.631L0.023,-0.716L0.591,-0.716L0.591,-0.631L0.354,-0.631L0.354,-0L0.259,-0Z" style="fill:rgb(16,69,171);fill-rule:nonzero;"/>
+              </g>
+              <g transform="matrix(29.396367,0,0,32.598577,1475.344118,91.607506)">
+                <path d="M0.074,-0L0.074,-0.716L0.217,-0.716L0.386,-0.209C0.402,-0.162 0.413,-0.126 0.42,-0.103C0.429,-0.129 0.441,-0.167 0.458,-0.218L0.63,-0.716L0.757,-0.716L0.757,-0L0.666,-0L0.666,-0.599L0.458,-0L0.373,-0L0.166,-0.609L0.166,-0L0.074,-0Z" style="fill:rgb(16,69,171);fill-rule:nonzero;"/>
+              </g>
+            </g>
+          </g>
+        </svg></div>
+      <div class="brand-titles">
+        <h1>Stouffer Calculator &amp; Document</h1>
+        <p>Photopolymer exposure log &middot; v2</p>
+      </div>
+    </div>
+    <nav class="top" aria-label="Sections">
+      <a href="#sec-setup">Setup</a>
+      <a href="#sec-process">Process</a>
+      <a href="#sec-reading">Reading</a>
+      <a href="#sec-tools">Tools</a>
+      <a href="#sec-wedge">Wedge</a>
+      <a href="#sec-log">Log</a>
+    </nav>
+    <button class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle dark mode"></button>
+  </div>
+</header>
+
+<div class="shell">
+  <p class="intro">Record a test exposure, read the Stouffer 21-step gauge, and get the corrected time. Each step on the gauge is a density change of 0.15, which is a factor of &radic;2 in exposure, so the correction is exact for any number of steps and for half steps.</p>
+
+  <div class="layout">
+    <div class="col-main">
+      <form id="mainForm" onsubmit="return false;" oninput="scheduleDraft()" onchange="scheduleDraft()">
+
+      <section class="card reveal" id="sec-setup">
+        <h2><span class="badge">1</span> Session &amp; plate</h2>
+        <div class="row">
+          <div class="field" style="flex:0 1 250px;">
+            <label for="dateTimeInput">Date &amp; time</label>
+            <input type="datetime-local" id="dateTimeInput" disabled>
+            <label class="check"><input type="checkbox" id="manualDateTimeCheckbox" onchange="toggleManualDateTime()"> Set manually (otherwise stamped on save)</label>
+          </div>
+          <div class="field" style="flex:1 1 320px;">
+            <span class="lbl">Plate</span>
+            <div class="pills">
+              <label class="pill"><input type="radio" name="plateType" value="TOYOBO KF95GC" checked onchange="onPlateChange()"> TOYOBO KF95GC</label>
+              <label class="pill"><input type="radio" name="plateType" value="Alibaba Plates" onchange="onPlateChange()"> Alibaba Plates</label>
+              <label class="pill"><input type="radio" name="plateType" value="custom" onchange="onPlateChange()"> Custom</label>
+            </div>
+            <div id="customPlateField" style="display:none;margin-top:8px;">
+              <input type="text" id="customPlateName" placeholder="Custom plate name, e.g. MacDermid ITP 60" aria-label="Custom plate name">
+            </div>
+          </div>
+        </div>
+        <div class="ref" id="plateRef"></div>
+      </section>
+
+      <section class="card reveal">
+        <h2><span class="badge">2</span> UV light source</h2>
+        <div class="row">
+          <div class="field" style="flex:2 1 200px;"><label for="lampType">Lamp type</label>
+            <input type="text" id="lampType" placeholder="e.g. 4 &times; 8 W actinic tubes, 350&ndash;400 nm" list="lampList">
+            <datalist id="lampList"><option value="4 × 8 W UV-A actinic tubes (350–400 nm)"><option value="2 × 8 W UV-A actinic tubes (350–400 nm)"><option value="4 × 15 W UV-A actinic tubes (350–400 nm)"><option value="365 nm UV LED array"><option value="Metal halide"></datalist></div>
+          <div class="field"><label for="wattInput">Watt</label><input type="number" id="wattInput" min="0" step="any" inputmode="decimal" placeholder="32"></div>
+          <div class="field"><label for="voltInput">Volt</label><input type="number" id="voltInput" min="0" step="any" inputmode="decimal" placeholder="230"></div>
+          <div class="field"><label for="lampDistance">Lamp&ndash;plate distance (mm)</label>
+            <div class="inline"><input type="number" id="lampDistance" min="0" step="any" inputmode="decimal" placeholder="50" oninput="updateLampDistanceConversion()"><span class="conv-note" id="lampDistanceNote"></span></div></div>
+        </div>
+      </section>
+
+      <section class="card reveal" id="sec-process">
+        <h2><span class="badge">3</span> Exposure, washout, dry &amp; post-cure</h2>
+        <div class="time-grid" id="timeGrid"></div>
+        <p class="hint" style="margin:10px 0 0;">Only the main exposure feeds the correction. Use &ldquo;Timer&rdquo; on any step to count it down.</p>
+      </section>
+
+      <section class="card reveal" id="sec-reading">
+        <h2><span class="badge">4</span> Stouffer gauge reading <span class="spacer"></span>
+          <span class="seg" role="group" aria-label="Clicking a step sets">
+            <button type="button" id="modeR" class="on" onclick="setStripMode('R')">Click sets result</button>
+            <button type="button" id="modeT" onclick="setStripMode('T')">Click sets target</button>
+          </span></h2>
+        <div class="strip-wrap">
+          <span class="flag off" id="flagT">Target</span>
+          <div class="strip" id="strip"></div>
+          <span class="flag off" id="flagR">Result</span>
+        </div>
+        <div class="row">
+          <div class="field"><label for="targetStep">Target step</label>
+            <div class="stepper"><button type="button" onclick="bump('targetStep',-1)" aria-label="Target minus one">&minus;</button>
+              <input type="number" id="targetStep" min="1" max="21" step="0.5" inputmode="decimal" placeholder="e.g. 17" oninput="calculateCorrection()">
+              <button type="button" onclick="bump('targetStep',1)" aria-label="Target plus one">+</button></div>
+            <span class="hint">The highest solid step your plate maker recommends.</span></div>
+          <div class="field"><label for="resultedStep">Resulted step</label>
+            <div class="stepper"><button type="button" onclick="bump('resultedStep',-1)" aria-label="Result minus one">&minus;</button>
+              <input type="number" id="resultedStep" min="1" max="21" step="0.5" inputmode="decimal" placeholder="e.g. 15" oninput="calculateCorrection()">
+              <button type="button" onclick="bump('resultedStep',1)" aria-label="Result plus one">+</button></div>
+            <span class="hint">The highest step that stayed solid after washout. Use .5 for a partly held step.</span></div>
+        </div>
+      </section>
+
+      <section class="card reveal">
+        <h2><span class="badge">5</span> Notes</h2>
+        <textarea id="notesInput" placeholder="Film side, contact, water temperature, what the relief looked like&hellip;" aria-label="Notes"></textarea>
+      </section>
+      </form>
+    </div>
+
+    <aside class="col-side">
+      <section class="card result-card reveal" aria-live="polite">
+        <h2>Correction</h2>
+        <div id="resultEmpty">
+          <p class="hint" style="margin:0;">Fill in three things to get the corrected exposure:</p>
+          <ul class="checklist">
+            <li id="chkExp"><i>&#10003;</i> Main exposure time</li>
+            <li id="chkTarget"><i>&#10003;</i> Target step</li>
+            <li id="chkResult"><i>&#10003;</i> Resulted step</li>
+          </ul>
+        </div>
+        <div id="resultBody" style="display:none;">
+          <span class="verdict" id="verdict"></span>
+          <div class="big-label">Recommended exposure</div>
+          <div class="big-time num" id="newTime">&mdash;</div>
+          <div class="big-sub num" id="newTimeSec"></div>
+          <dl class="kv num">
+            <dt>Original exposure</dt><dd id="kvOrig"></dd>
+            <dt>Multiplier</dt><dd id="kvMult"></dd>
+            <dt>Change</dt><dd id="kvDelta"></dd>
+          </dl>
+          <div class="btn-row">
+            <button class="btn btn-sm" id="btnNext" onclick="useAsNextExposure()" title="Save this test, then start a new one with the corrected time">Save &amp; start next test</button>
+            <button class="btn btn-sm" onclick="timerLoadCustom(lastCorrection.correctedSeconds,'Corrected')">Send to timer</button>
+          </div>
+        </div>
+        <div class="btn-row" style="border-top:1px solid var(--border);padding-top:12px;">
+          <button class="btn btn-primary" onclick="saveEntry()">Save entry <kbd>Ctrl S</kbd></button>
+          <button class="btn" onclick="printReport()">Print / PDF</button>
+          <button class="btn btn-ghost" onclick="resetForm()">New</button>
+        </div>
+      </section>
+
+      <section class="card reveal">
+        <h2>Timer</h2>
+        <div class="chips" id="timerChips"></div>
+        <div class="timer" id="timerBox">
+          <div class="ring">
+            <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52"/><circle class="prog" id="ringProg" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="0"/></svg>
+            <div class="readout"><b class="num" id="timerRead">0:00</b><span id="timerLabel">Idle</span></div>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div class="btn-row" style="margin-top:0;">
+              <button class="btn btn-primary btn-sm" id="timerStart" onclick="timerToggle()">Start</button>
+              <button class="btn btn-sm" onclick="timerReset()">Reset</button>
+            </div>
+            <label class="check" style="margin-top:9px;"><input type="checkbox" id="timerSound" checked> Beep when done</label>
+            <p class="hint" style="margin:6px 0 0;">Handy when the unit only has a mechanical dial.</p>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <section id="sec-tools" style="margin-top:22px;">
+    <div class="tools">
+      <div class="card reveal">
+        <h2>Test strip planner</h2>
+        <p class="hint" style="margin:0 0 10px;">No reading yet, or no gauge to hand? Expose one strip in sections. Run the timer, cover one more section with opaque card, run again.</p>
+        <div class="row">
+          <div class="field"><label for="tsBase">Shortest time (s)</label><input type="number" id="tsBase" min="1" step="1" value="120" oninput="renderPlanner()"></div>
+          <div class="field"><label for="tsCount">Sections</label><input type="number" id="tsCount" min="2" max="9" step="1" value="5" oninput="renderPlanner()"></div>
+          <div class="field"><label for="tsStep">Spacing</label>
+            <select id="tsStep" onchange="renderPlanner()"><option value="0.5">&frac12; step (&times;1.19)</option><option value="1" selected>1 step (&times;1.41)</option><option value="2">2 steps (&times;2)</option></select></div>
+        </div>
+        <div style="overflow-x:auto;margin-top:10px;"><table><thead><tr><th>Run</th><th>Timer</th><th>Then cover</th><th>Section total</th><th></th></tr></thead><tbody id="plannerBody"></tbody></table></div>
+      </div>
+
+      <div class="card reveal">
+        <h2>UV dose &amp; distance</h2>
+        <h3 class="sub" style="margin-top:0;">Dose (needs a UV-A radiometer)</h3>
+        <div class="row">
+          <div class="field"><label for="irr">Irradiance at the plate (mW/cm&sup2;)</label><input type="number" id="irr" min="0" step="any" placeholder="e.g. 3" oninput="renderUV()"></div>
+          <div class="field"><label for="doseTarget">Target dose (mJ/cm&sup2;)</label><input type="number" id="doseTarget" min="0" step="any" placeholder="e.g. 720" oninput="renderUV()"></div>
+        </div>
+        <div class="out num" id="doseOut">Dose = irradiance &times; seconds. Enter an irradiance to see what your exposure delivers.</div>
+        <h3 class="sub">Moving the lamp</h3>
+        <div class="row">
+          <div class="field"><label for="distNew">New lamp&ndash;plate distance (mm)</label><input type="number" id="distNew" min="0" step="any" placeholder="e.g. 80" oninput="renderUV()"></div>
+        </div>
+        <div class="out num" id="distOut">Uses the distance from section 2 and the main exposure time.</div>
+        <p class="hint" style="margin:8px 0 0;">The distance estimate uses the inverse-square law, which fits a single small lamp. A bank of tubes close to the glass falls off more slowly, so treat it as an upper bound and confirm with the gauge.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card reveal" id="sec-wedge">
+    <h2>Step wedge generator</h2>
+    <p class="hint" style="margin:0 0 12px;">Prints a grayscale wedge laid out like the Stouffer T2115 (21 steps, 0.15 density per step). The PDF is mirrored and upright with a black cut border. An inkjet wedge is a visual stand-in: its UV density is not calibrated, so use a real gauge for numbers you rely on.</p>
+    <div class="row">
+      <div class="field" style="max-width:150px;"><label for="wedgeSteps">Steps</label><input type="number" id="wedgeSteps" min="2" max="61" step="1" value="21" oninput="updateWedgePreview()"></div>
+      <div class="field" style="flex:0 1 auto;"><span class="lbl">Sizing</span>
+        <div class="pills">
+          <label class="pill"><input type="radio" name="wedgeSizeMode" value="auto" checked onchange="updateWedgePreview()"> Auto (max 20.5 cm)</label>
+          <label class="pill"><input type="radio" name="wedgeSizeMode" value="manual" onchange="updateWedgePreview()"> Manual height</label>
+        </div></div>
+      <div class="field" id="wedgeManualHeightField" style="max-width:160px;display:none;"><label for="wedgeManualHeight">Total height (mm)</label><input type="number" id="wedgeManualHeight" min="10" step="any" placeholder="150" oninput="updateWedgePreview()"></div>
+      <div class="field" id="wedgeManualWidthField" style="max-width:190px;display:none;">
+        <label class="check"><input type="checkbox" id="wedgeManualWidthCheckbox" onchange="updateWedgePreview()"> Set width manually (mm)</label>
+        <input type="number" id="wedgeManualWidth" min="1" step="any" placeholder="12" oninput="updateWedgePreview()" disabled aria-label="Manual width in mm"></div>
+    </div>
+    <p class="hint num" id="wedgeInfo" style="margin:10px 0;"></p>
+    <div style="border:1px solid var(--border);border-radius:10px;padding:14px;background:var(--bg-alt);display:flex;justify-content:center;"><div id="wedgePreview"></div></div>
+    <div class="btn-row"><button class="btn btn-primary" style="flex:0 0 auto;" onclick="printWedge()">Export step wedge PDF</button></div>
+  </section>
+
+  <section class="card reveal" id="sec-log">
+    <h2>Saved sessions <span class="spacer"></span><span class="hint num" id="logCount" style="text-transform:none;letter-spacing:0;"></span></h2>
+    <div class="log-bar">
+      <input type="search" id="logSearch" placeholder="Search plate, lamp, notes, date&hellip;" oninput="renderLog()" aria-label="Search saved sessions">
+      <button class="btn btn-sm btn-ghost" onclick="exportJSON()">Export JSON</button>
+      <button class="btn btn-sm btn-ghost" onclick="exportCSV()">Export CSV</button>
+      <button class="btn btn-sm btn-ghost" onclick="document.getElementById('fileImportInput').click()">Import</button>
+      <input type="file" id="fileImportInput" accept="application/json" onchange="importJSON(this.files[0])">
+    </div>
+    <div style="overflow-x:auto;"><table>
+      <thead><tr><th>Date &amp; time</th><th>Plate</th><th>Lamp</th><th>Exposure</th><th>Target &rarr; result</th><th>Corrected</th><th>Actions</th></tr></thead>
+      <tbody id="logTableBody"></tbody></table></div>
+  </section>
+
+  <footer>Runs entirely offline. Data stays in this browser; use Export / Import to move it between computers.</footer>
+</div>
+<div id="toasts" aria-live="polite"></div>
+</div>
+
+<div id="printReport"></div>
+<div id="printWedge"></div>
+
+<script>
+  'use strict';
+  var entries = [];
+  var totalExposureSeconds = null;
+  var lastCorrection = null;
+  var STORAGE_KEY = 'stoufferCalc_entries_v1';
+  var THEME_KEY = 'stoufferCalc_theme_v1';
+  var DRAFT_KEY = 'stoufferCalc_draft_v2';
+  var BASE_TITLE = document.title;
+  var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function $(id){ return document.getElementById(id); }
+
+  var moonIcon = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  var sunIcon = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+  // Reference starting points. Sources: Boxcar Press KF95 data sheet (Printight KF type),
+  // Chinese platemaking guides for domestic solid photopolymer plates. Always confirm with the gauge.
+  var PLATES = {
+    'TOYOBO KF95GC': {
+      target: 17,
+      note: 'Toyobo Printight KF95GC: 0.95 mm, polyester base, water wash, sensitive at 300–400 nm, about 67 Shore D.',
+      rows: [
+        ['Target step', '17–18 solid (some printers work at 14–16)'],
+        ['Main exposure', '1:30–3:00 on a platemaker; several times longer on small tube units'],
+        ['Washout', '4–5 min, water below 23 °C'],
+        ['Dry', '10–40 min at about 80 °C'],
+        ['Post-cure', 'about 5 min']
+      ]
+    },
+    'Alibaba Plates': {
+      target: 16,
+      note: 'Generic Chinese water-wash plate. No maker data sheet, so these are working values from Chinese platemaking guides.',
+      rows: [
+        ['Target step', 'about 16 solid (working value, not a maker spec)'],
+        ['Main exposure', '5–8 min on low-power tubes; 90–120 s on a platemaker'],
+        ['Washout', '5–10 min, water 30–45 °C'],
+        ['Dry', '15–30 min at 50–70 °C'],
+        ['Post-cure', 'equal to or longer than the main exposure']
+      ]
+    }
+  };
+
+  var PHASES = [
+    { p: 'exposure', label: 'Main exposure' },
+    { p: 'washout', label: 'Washout' },
+    { p: 'dry', label: 'Dry', temp: true },
+    { p: 'postcure', label: 'Post-cure' }
+  ];
+  function phaseLabel(p){ for(var i=0;i<PHASES.length;i++){ if(PHASES[i].p===p) return PHASES[i].label; } return p; }
+
+  // ---------- formatting ----------
+  function formatDuration(totalSeconds){
+    if(totalSeconds === null || totalSeconds === undefined || isNaN(totalSeconds)) return '—';
+    var neg = totalSeconds < 0;
+    var t = Math.abs(totalSeconds);
+    var hr = Math.floor(t/3600);
+    var min = Math.floor((t - hr*3600)/60);
+    var sec = Math.round((t - hr*3600 - min*60)*10)/10;
+    if(sec >= 60){ min += 1; sec -= 60; }
+    if(min >= 60){ hr += 1; min -= 60; }
+    var secStr = Number.isInteger(sec) ? String(sec) : sec.toFixed(1);
+    var parts = [];
+    if(hr > 0) parts.push(hr + 'h');
+    if(min > 0) parts.push(min + 'min');
+    if(sec > 0 || parts.length === 0) parts.push(secStr + 's');
+    return (neg ? '-' : '') + parts.join(' ');
+  }
+  function formatSecondsRaw(totalSeconds){
+    if(totalSeconds === null || totalSeconds === undefined || isNaN(totalSeconds)) return '—';
+    var t = Math.round(totalSeconds*100)/100;
+    var str = Number.isInteger(t) ? String(t) : t.toFixed(2).replace(/0+$/,'').replace(/\.$/,'');
+    return str + 's';
+  }
+  function trimNum(n){ return n.toFixed(3).replace(/0+$/,'').replace(/\.$/,''); }
+  function clock(sec){
+    var s = Math.max(0, Math.ceil(sec - 1e-6));
+    var h = Math.floor(s/3600), m = Math.floor((s%3600)/60), r = s%60;
+    var mm = (h > 0 && m < 10 ? '0' : '') + m, ss = (r < 10 ? '0' : '') + r;
+    return (h > 0 ? h + ':' : '') + mm + ':' + ss;
+  }
+  function escapeHtml(str){
+    var d = document.createElement('div');
+    d.textContent = str == null ? '' : String(str);
+    return d.innerHTML;
+  }
+
+  // ---------- toasts ----------
+  function toast(msg, actionLabel, actionFn, ms){
+    var box = $('toasts');
+    var t = document.createElement('div');
+    t.className = 'toast';
+    var span = document.createElement('span');
+    span.textContent = msg;
+    t.appendChild(span);
+    var closed = false;
+    function close(){
+      if(closed) return; closed = true;
+      t.classList.add('out-anim');
+      setTimeout(function(){ if(t.parentNode) t.parentNode.removeChild(t); }, 260);
+    }
+    if(actionLabel){
+      var b = document.createElement('button');
+      b.textContent = actionLabel;
+      b.onclick = function(){ actionFn(); close(); };
+      t.appendChild(b);
+    }
+    box.appendChild(t);
+    while(box.children.length > 3) box.removeChild(box.firstChild);
+    setTimeout(close, ms || (actionLabel ? 6500 : 2600));
+  }
+
+  // ---------- date / plate ----------
+  function nowLocalDateTimeValue(){
+    var d = new Date();
+    var local = new Date(d.getTime() - d.getTimezoneOffset()*60000);
+    return local.toISOString().slice(0,16);
+  }
+  function refreshAutoDateTime(){ $('dateTimeInput').value = nowLocalDateTimeValue(); }
+  function toggleManualDateTime(){
+    var manual = $('manualDateTimeCheckbox').checked;
+    $('dateTimeInput').disabled = !manual;
+    if(!manual) refreshAutoDateTime();
+  }
+  function currentPlateType(){
+    var r = document.querySelector('input[name="plateType"]:checked');
+    return r ? r.value : '';
+  }
+  function onPlateChange(){
+    $('customPlateField').style.display = (currentPlateType() === 'custom') ? 'block' : 'none';
+    renderPlateRef();
+  }
+  function renderPlateRef(){
+    var ref = PLATES[currentPlateType()];
+    var box = $('plateRef');
+    if(!ref){
+      box.innerHTML = '<span class="hint">No reference data for a custom plate. Ask the supplier for the target step, or find a working time with the test strip planner below.</span>';
+      return;
+    }
+    var rows = ref.rows.map(function(r){ return '<div><span>' + r[0] + '</span><b>' + escapeHtml(r[1]) + '</b></div>'; }).join('');
+    box.innerHTML = '<span class="hint">' + escapeHtml(ref.note) + '</span><div class="ref-grid">' + rows + '</div>' +
+      '<button type="button" class="btn btn-sm" onclick="applyPlateTarget()">Use target step ' + ref.target + '</button> ' +
+      '<span class="hint">Starting points only. Your lamp and film decide the real time.</span>';
+  }
+  function applyPlateTarget(){
+    var ref = PLATES[currentPlateType()];
+    if(!ref) return;
+    $('targetStep').value = ref.target;
+    calculateCorrection(); scheduleDraft();
+    toast('Target step set to ' + ref.target);
+  }
+
+  // ---------- times ----------
+  function buildTimeGroups(){
+    $('timeGrid').innerHTML = PHASES.map(function(ph){
+      var p = ph.p;
+      var units = [['Hour','h'],['Minute','min'],['Second','s']].map(function(u){
+        return '<label><input type="number" id="' + p + u[0] + '" min="0" step="any" inputmode="decimal" placeholder="0" aria-label="' + ph.label + ' ' + u[0].toLowerCase() + 's" oninput="onTimeInput(\'' + p + '\')"><span>' + u[1] + '</span></label>';
+      }).join('');
+      var temp = ph.temp ? '<div class="field" style="margin:0 0 8px;"><label for="dryTemp" style="font-weight:400;">Temperature (°C)</label><input type="number" id="dryTemp" step="any" inputmode="decimal" placeholder="e.g. 60"></div>' : '';
+      return '<div class="tg"><div class="tg-head"><span class="tg-title">' + ph.label + '</span>' +
+        '<button type="button" class="icon-btn" onclick="timerLoadPhase(\'' + p + '\')">Timer</button></div>' + temp +
+        '<div class="hms">' + units + '</div><span class="conv-note num" id="' + p + 'ConversionNote"></span></div>';
+    }).join('');
+  }
+  function getGenericTimeSeconds(prefix){
+    var hRaw = $(prefix + 'Hour').value, mRaw = $(prefix + 'Minute').value, sRaw = $(prefix + 'Second').value;
+    if(hRaw === '' && mRaw === '' && sRaw === '') return null;
+    return (parseFloat(hRaw) || 0)*3600 + (parseFloat(mRaw) || 0)*60 + (parseFloat(sRaw) || 0);
+  }
+  function setPhaseSeconds(p, total){
+    total = Math.round(total);
+    var h = Math.floor(total/3600), m = Math.floor((total%3600)/60), s = total%60;
+    $(p + 'Hour').value = h ? h : '';
+    $(p + 'Minute').value = (h || m) ? m : '';
+    $(p + 'Second').value = s;
+  }
+  function onTimeInput(p){
+    var total = getGenericTimeSeconds(p);
+    $(p + 'ConversionNote').textContent = total === null ? '' : '= ' + formatSecondsRaw(total) + (total >= 60 ? '  ·  ' + formatDuration(total) : '');
+    if(p === 'exposure'){
+      totalExposureSeconds = total;
+      calculateCorrection();
+    }
+    renderTimerChips();
+  }
+  function updateLampDistanceConversion(){
+    var raw = $('lampDistance').value, val = parseFloat(raw);
+    $('lampDistanceNote').textContent = (raw === '' || isNaN(val)) ? '' : '= ' + trimNum(val/10) + ' cm';
+    renderUV();
+  }
+
+  // ---------- step strip ----------
+  var stripMode = 'R';
+  function buildStrip(){
+    var html = '';
+    for(var k = 1; k <= 21; k++){
+      var l = 96 - (k - 1) * 4.4;
+      html += '<button type="button" style="background:hsl(220,6%,' + l.toFixed(1) + '%);color:' + (l > 55 ? '#111' : '#fff') + '" onclick="setStep(' + k + ')" aria-label="Step ' + k + '">' + k + '</button>';
+    }
+    $('strip').innerHTML = html;
+  }
+  function setStripMode(m){
+    stripMode = m;
+    $('modeR').classList.toggle('on', m === 'R');
+    $('modeT').classList.toggle('on', m === 'T');
+  }
+  function setStep(k){
+    $(stripMode === 'T' ? 'targetStep' : 'resultedStep').value = k;
+    calculateCorrection(); scheduleDraft();
+  }
+  function bump(id, d){
+    var v = parseFloat($(id).value);
+    if(isNaN(v)){
+      var other = parseFloat($(id === 'targetStep' ? 'resultedStep' : 'targetStep').value);
+      v = isNaN(other) ? 16 : other;
+    } else { v += d; }
+    $(id).value = Math.min(21, Math.max(1, v));
+    calculateCorrection(); scheduleDraft();
+  }
+  function stepVal(id){
+    var raw = $(id).value, v = parseFloat(raw);
+    return (raw === '' || isNaN(v)) ? null : v;
+  }
+  function placeFlag(el, v, text){
+    if(v === null || v < 0.5 || v > 21.5){ el.classList.add('off'); return; }
+    el.classList.remove('off');
+    el.textContent = text + ' ' + v;
+    el.style.left = ((v - 0.5) / 21 * 100) + '%';
+  }
+  function updateStrip(t, r){
+    placeFlag($('flagT'), t, 'Target');
+    placeFlag($('flagR'), r, 'Result');
+    var cells = $('strip').children;
+    for(var i = 0; i < cells.length; i++) cells[i].classList.toggle('held', r !== null && (i + 1) <= r);
+  }
+
+  // ---------- correction ----------
+  // One gauge step = 0.15 density = a factor of sqrt(2) in exposure.
+  // 2^(n/2) reproduces the printed table exactly (1.41, 2.0, 2.83, 4.0 / 0.71, 0.50, 0.35, 0.25)
+  // and stays consistent beyond 4 steps and for half steps.
+  function stepMultiplier(diff){ return Math.pow(2, diff / 2); }
+  console.assert(stepMultiplier(2) === 2 && stepMultiplier(-2) === 0.5 && Math.abs(stepMultiplier(1) - Math.SQRT2) < 1e-12, 'Stouffer exposure maths changed');
+
+  var tweenRaf = null;
+  function showTime(sec){
+    $('newTime').textContent = formatDuration(Math.round(sec));
+    $('newTimeSec').textContent = '= ' + formatSecondsRaw(Math.round(sec * 10) / 10);
+  }
+  function tweenTime(from, to){
+    if(tweenRaf) cancelAnimationFrame(tweenRaf);
+    if(REDUCED || !isFinite(from) || from === to || !window.requestAnimationFrame){ showTime(to); return; }
+    var start = null, dur = 420;
+    function frame(ts){
+      if(start === null) start = ts;
+      var k = Math.min(1, (ts - start) / dur);
+      var e = 1 - Math.pow(1 - k, 4);
+      showTime(from + (to - from) * e);
+      if(k < 1) tweenRaf = requestAnimationFrame(frame); else showTime(to);
+    }
+    tweenRaf = requestAnimationFrame(frame);
+  }
+
+  function calculateCorrection(){
+    var t = stepVal('targetStep'), r = stepVal('resultedStep');
+    var hasExp = totalExposureSeconds !== null && totalExposureSeconds > 0;
+    $('chkExp').classList.toggle('done', hasExp);
+    $('chkTarget').classList.toggle('done', t !== null);
+    $('chkResult').classList.toggle('done', r !== null);
+    updateStrip(t, r);
+
+    if(!hasExp || t === null || r === null){
+      $('resultEmpty').style.display = '';
+      $('resultBody').style.display = 'none';
+      lastCorrection = null;
+      renderUV();
+      return;
+    }
+    var diff = Math.round((t - r) * 100) / 100;
+    var mult = stepMultiplier(diff);
+    var corrected = totalExposureSeconds * mult;
+    var wasHidden = $('resultBody').style.display === 'none';
+    var prev = (lastCorrection && !wasHidden) ? lastCorrection.correctedSeconds : totalExposureSeconds;
+    lastCorrection = { diff: diff, multiplier: mult, correctedSeconds: corrected, source: diff === 0 ? 'exact match' : '√2 per step' };
+
+    var n = Math.abs(diff), plural = n !== 1 ? 's' : '';
+    var v = $('verdict');
+    if(diff === 0){ v.className = 'verdict hit'; v.textContent = 'On target at step ' + t; }
+    else if(diff > 0){ v.className = 'verdict under'; v.textContent = 'Under-exposed by ' + n + ' step' + plural + ' — expose longer'; }
+    else { v.className = 'verdict over'; v.textContent = 'Over-exposed by ' + n + ' step' + plural + ' — expose less'; }
+
+    $('kvOrig').textContent = formatDuration(totalExposureSeconds) + '  (' + formatSecondsRaw(totalExposureSeconds) + ')';
+    $('kvMult').textContent = '×' + trimNum(mult);
+    var delta = corrected - totalExposureSeconds;
+    $('kvDelta').textContent = diff === 0 ? 'none' : (delta > 0 ? '+' : '−') + formatDuration(Math.abs(Math.round(delta))) + '  (' + (delta > 0 ? '+' : '−') + Math.abs(Math.round((mult - 1) * 100)) + '%)';
+    $('btnNext').style.display = diff === 0 ? 'none' : '';
+
+    $('resultEmpty').style.display = 'none';
+    $('resultBody').style.display = '';
+    if(wasHidden){ $('resultBody').classList.remove('pop'); void $('resultBody').offsetWidth; $('resultBody').classList.add('pop'); }
+    tweenTime(prev, corrected);
+    renderUV();
+  }
+
+  function useAsNextExposure(){
+    if(!lastCorrection) return;
+    var sec = Math.round(lastCorrection.correctedSeconds);
+    if(!saveEntry(true)) return;
+    setPhaseSeconds('exposure', sec);
+    $('resultedStep').value = '';
+    if(!$('manualDateTimeCheckbox').checked) refreshAutoDateTime();
+    onTimeInput('exposure');
+    scheduleDraft();
+    toast('Saved. Next test set to ' + formatDuration(sec) + '.');
+  }
+
+  // ---------- timer ----------
+  var timer = { key: null, label: 'Idle', total: 0, remaining: 0, running: false, endAt: 0, iv: null };
+  var RING_C = 326.73;
+  var audioCtx = null;
+  function ensureAudio(){
+    try{
+      if(!audioCtx){ var AC = window.AudioContext || window.webkitAudioContext; if(AC) audioCtx = new AC(); }
+      if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }catch(e){}
+  }
+  function beep(){
+    if(!$('timerSound').checked || !audioCtx) return;
+    try{
+      for(var i = 0; i < 3; i++){
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        var t0 = audioCtx.currentTime + i * 0.32;
+        o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.25, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.24);
+        o.start(t0); o.stop(t0 + 0.26);
+      }
+    }catch(e){}
+  }
+  function renderTimerChips(){
+    $('timerChips').innerHTML = PHASES.map(function(ph){
+      var s = getGenericTimeSeconds(ph.p);
+      return '<button type="button" class="chip' + (timer.key === ph.p ? ' on' : '') + '" onclick="timerLoadPhase(\'' + ph.p + '\')">' + ph.label + (s ? ' · ' + clock(s) : '') + '</button>';
+    }).join('');
+  }
+  function renderTimer(){
+    $('timerRead').textContent = clock(timer.remaining);
+    $('timerLabel').textContent = timer.label;
+    var frac = timer.total > 0 ? timer.remaining / timer.total : 0;
+    $('ringProg').setAttribute('stroke-dashoffset', (RING_C * (1 - frac)).toFixed(2));
+    $('timerStart').textContent = timer.running ? 'Pause' : ((timer.remaining > 0 && timer.remaining < timer.total) ? 'Resume' : 'Start');
+    document.title = timer.running ? clock(timer.remaining) + ' ' + timer.label + ' — ' + BASE_TITLE : BASE_TITLE;
+    renderTimerChips();
+  }
+  function timerStop(){
+    if(timer.iv){ clearInterval(timer.iv); timer.iv = null; }
+    timer.running = false;
+    if(wakeLock){ try{ wakeLock.release(); }catch(e){} wakeLock = null; }
+  }
+  // keep the screen on while an exposure runs, so the countdown stays visible from the lamp
+  var wakeLock = null;
+  function keepAwake(){
+    try{ if(navigator.wakeLock && timer.running) navigator.wakeLock.request('screen').then(function(l){ if(timer.running) wakeLock = l; else l.release(); }).catch(function(){}); }catch(e){}
+  }
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible' && timer.running && !wakeLock) keepAwake(); });
+  function timerSet(sec, label, key){
+    timerStop();
+    timer.total = timer.remaining = Math.max(0, Math.round(sec || 0));
+    timer.label = label; timer.key = key || null;
+    $('timerBox').classList.remove('done');
+    renderTimer();
+  }
+  function timerLoadPhase(p){
+    var s = getGenericTimeSeconds(p);
+    if(!s){ toast('Enter a ' + phaseLabel(p).toLowerCase() + ' time first.'); return; }
+    timerSet(s, phaseLabel(p), p);
+  }
+  function timerLoadCustom(sec, label){
+    if(!(sec > 0)) return;
+    timerSet(sec, label, 'custom');
+    toast(label + ': ' + clock(Math.round(sec)) + ' loaded into the timer.');
+  }
+  function timerTick(){
+    timer.remaining = Math.max(0, (timer.endAt - Date.now()) / 1000);
+    if(timer.remaining <= 0){
+      timerStop();
+      $('timerBox').classList.add('done');
+      beep();
+      toast(timer.label + ' finished.', null, null, 5000);
+    }
+    renderTimer();
+  }
+  function timerToggle(){
+    if(timer.running){
+      timer.remaining = Math.max(0, (timer.endAt - Date.now()) / 1000);
+      timerStop();
+    } else {
+      if(!(timer.remaining > 0)){
+        if(timer.total > 0) timer.remaining = timer.total;
+        else { toast('Pick a step above, or send a time to the timer first.'); return; }
+      }
+      ensureAudio();
+      $('timerBox').classList.remove('done');
+      timer.endAt = Date.now() + timer.remaining * 1000;
+      timer.running = true;
+      timer.iv = setInterval(timerTick, 200);
+      keepAwake();
+    }
+    renderTimer();
+  }
+  function timerReset(){
+    timerStop();
+    timer.remaining = timer.total;
+    $('timerBox').classList.remove('done');
+    renderTimer();
+  }
+
+  // ---------- test strip planner ----------
+  function renderPlanner(){
+    var base = parseFloat($('tsBase').value), count = parseInt($('tsCount').value, 10), step = parseFloat($('tsStep').value);
+    var body = $('plannerBody');
+    if(!(base > 0) || !(count >= 2)){ body.innerHTML = '<tr class="empty"><td colspan="5">Enter a shortest time and at least 2 sections.</td></tr>'; return; }
+    count = Math.min(9, count);
+    var f = stepMultiplier(step), rows = '', prev = 0;
+    for(var i = 0; i < count; i++){
+      var total = Math.round(base * Math.pow(f, i));
+      var add = total - prev; prev = total;
+      var letter = String.fromCharCode(65 + i);
+      rows += '<tr><td>' + (i + 1) + '</td><td class="num"><b>' + clock(add) + '</b> <span class="hint">(' + add + 's)</span></td>' +
+        '<td>' + (i < count - 1 ? 'Section ' + letter : 'Done') + '</td><td class="num">' + letter + ': ' + formatDuration(total) + '</td>' +
+        '<td><button type="button" class="icon-btn" onclick="timerLoadCustom(' + add + ',\'Strip run ' + (i + 1) + '\')">Timer</button></td></tr>';
+    }
+    body.innerHTML = rows;
+  }
+
+  // ---------- UV tools ----------
+  function renderUV(){
+    var irr = parseFloat($('irr').value), target = parseFloat($('doseTarget').value);
+    var exp = totalExposureSeconds, parts = [];
+    if(irr > 0){
+      if(exp > 0) parts.push('This exposure delivers <b>' + Math.round(irr * exp) + ' mJ/cm²</b>.');
+      if(lastCorrection && lastCorrection.diff !== 0) parts.push('The corrected time delivers <b>' + Math.round(irr * lastCorrection.correctedSeconds) + ' mJ/cm²</b>.');
+      if(target > 0) parts.push(Math.round(target) + ' mJ/cm² needs <b>' + formatDuration(Math.round(target / irr)) + '</b> (' + formatSecondsRaw(Math.round(target / irr)) + ').');
+      if(!parts.length) parts.push('Enter a main exposure time or a target dose.');
+    } else {
+      parts.push('Dose = irradiance × seconds. Enter an irradiance to see what your exposure delivers.');
+    }
+    $('doseOut').innerHTML = parts.join(' ');
+
+    var d1 = parseFloat($('lampDistance').value), d2 = parseFloat($('distNew').value);
+    if(d1 > 0 && d2 > 0 && exp > 0){
+      var k = Math.pow(d2 / d1, 2);
+      $('distOut').innerHTML = d1 + ' mm → ' + d2 + ' mm: about <b>×' + trimNum(k) + '</b>, so ' + formatDuration(exp) + ' becomes up to <b>' + formatDuration(Math.round(exp * k)) + '</b>.';
+    } else {
+      $('distOut').textContent = 'Uses the distance from section 2 and the main exposure time.';
+    }
+  }
+
+  // ---------- data ----------
+  function collectFormData(){
+    var plateType = currentPlateType();
+    var plateName = plateType;
+    if(plateType === 'custom') plateName = $('customPlateName').value.trim() || 'Custom (unnamed)';
+    return {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2,7),
+      dateTime: $('dateTimeInput').value,
+      plateType: plateType, plateName: plateName,
+      lampType: $('lampType').value.trim(),
+      watt: $('wattInput').value, volt: $('voltInput').value, lampDistance: $('lampDistance').value,
+      exposureHour: $('exposureHour').value, exposureMinute: $('exposureMinute').value, exposureSecond: $('exposureSecond').value,
+      exposureTotalSec: totalExposureSeconds,
+      washoutHour: $('washoutHour').value, washoutMinute: $('washoutMinute').value, washoutSecond: $('washoutSecond').value,
+      washoutTotalSec: getGenericTimeSeconds('washout'),
+      dryTemp: $('dryTemp').value,
+      dryHour: $('dryHour').value, dryMinute: $('dryMinute').value, drySecond: $('drySecond').value,
+      dryTotalSec: getGenericTimeSeconds('dry'),
+      postcureHour: $('postcureHour').value, postcureMinute: $('postcureMinute').value, postcureSecond: $('postcureSecond').value,
+      postcureTotalSec: getGenericTimeSeconds('postcure'),
+      targetStep: $('targetStep').value, resultedStep: $('resultedStep').value,
+      correction: lastCorrection,
+      notes: $('notesInput').value.trim()
+    };
+  }
+  function applyData(e, isDraft){
+    if(isDraft && !e.manualDate){
+      $('manualDateTimeCheckbox').checked = false;
+      toggleManualDateTime();
+    } else {
+      $('manualDateTimeCheckbox').checked = true;
+      $('dateTimeInput').disabled = false;
+      $('dateTimeInput').value = e.dateTime || '';
+    }
+    var matched = false;
+    document.querySelectorAll('input[name="plateType"]').forEach(function(r){
+      if(r.value === e.plateType){ r.checked = true; matched = true; }
+    });
+    if(!matched) document.querySelector('input[name="plateType"][value="custom"]').checked = true;
+    $('customPlateName').value = (currentPlateType() === 'custom' && e.plateName !== 'Custom (unnamed)') ? (e.plateName || '') : '';
+    onPlateChange();
+
+    $('lampType').value = e.lampType || '';
+    $('wattInput').value = e.watt || '';
+    $('voltInput').value = e.volt || '';
+    $('lampDistance').value = e.lampDistance || '';
+    $('dryTemp').value = e.dryTemp || '';
+    $('targetStep').value = e.targetStep || '';
+    $('resultedStep').value = e.resultedStep || '';
+    $('notesInput').value = e.notes || '';
+    PHASES.forEach(function(ph){
+      ['Hour','Minute','Second'].forEach(function(u){ $(ph.p + u).value = e[ph.p + u] || ''; });
+      onTimeInput(ph.p);
+    });
+    updateLampDistanceConversion();
+    calculateCorrection();
+  }
+  function persistEntries(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); }
+    catch(err){ toast('Could not save to this browser\'s storage.'); }
+  }
+  var draftTimer = null;
+  function scheduleDraft(){
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(function(){
+      try{
+        var d = collectFormData();
+        d.manualDate = $('manualDateTimeCheckbox').checked;
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+      }catch(err){}
+    }, 400);
+  }
+  function saveEntry(quiet){
+    if(!$('manualDateTimeCheckbox').checked) refreshAutoDateTime();
+    var data = collectFormData();
+    if(!data.dateTime){ toast('Set a date and time before saving.'); $('dateTimeInput').focus(); return false; }
+    entries.unshift(data);
+    persistEntries();
+    renderLog(data.id);
+    if(!quiet) toast('Entry saved to the log.');
+    return true;
+  }
+  function tagFor(e){
+    if(!e.correction || e.correction.diff == null) return '';
+    var d = e.correction.diff;
+    if(d === 0) return ' <span class="tag hit">on target</span>';
+    return ' <span class="tag ' + (d > 0 ? 'under' : 'over') + '">' + (d > 0 ? '+' : '') + d + '</span>';
+  }
+  function renderLog(flashId){
+    var tbody = $('logTableBody');
+    var q = ($('logSearch').value || '').trim().toLowerCase();
+    var list = entries.filter(function(e){
+      if(!q) return true;
+      return [e.dateTime, e.plateName, e.plateType, e.lampType, e.notes].join(' ').toLowerCase().indexOf(q) !== -1;
+    });
+    $('logCount').textContent = entries.length ? (q ? list.length + ' of ' + entries.length : entries.length + (entries.length === 1 ? ' session' : ' sessions')) : '';
+    if(entries.length === 0){
+      tbody.innerHTML = '<tr class="empty"><td colspan="7">Nothing saved yet. Fill in a test above and press <b>Save entry</b>; it will appear here and can be loaded back or printed later.</td></tr>';
+      return;
+    }
+    if(list.length === 0){
+      tbody.innerHTML = '<tr class="empty"><td colspan="7">No saved session matches “' + escapeHtml(q) + '”.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = list.map(function(e){
+      var corrected = (e.correction && e.correction.correctedSeconds != null) ? formatDuration(Math.round(e.correction.correctedSeconds)) : '—';
+      var lamp = [e.lampType, [e.watt ? e.watt + 'W' : '', e.volt ? e.volt + 'V' : ''].filter(Boolean).join('/')].filter(Boolean).join(' · ');
+      return '<tr' + (e.id === flashId ? ' class="pop"' : '') + '>' +
+        '<td class="num">' + escapeHtml(e.dateTime ? e.dateTime.replace('T', ' ') : '—') + '</td>' +
+        '<td>' + escapeHtml(e.plateName || e.plateType || '—') + '</td>' +
+        '<td>' + escapeHtml(lamp || '—') + '</td>' +
+        '<td class="num">' + formatDuration(e.exposureTotalSec) + '</td>' +
+        '<td class="num">' + escapeHtml(e.targetStep || '—') + ' → ' + escapeHtml(e.resultedStep || '—') + tagFor(e) + '</td>' +
+        '<td class="num">' + corrected + '</td>' +
+        '<td><div class="inline"><button class="btn btn-sm" onclick="loadEntry(\'' + e.id + '\')">Load</button>' +
+        '<button class="btn btn-sm btn-danger" onclick="deleteEntry(\'' + e.id + '\')">Delete</button></div></td></tr>';
+    }).join('');
+  }
+  function loadEntry(id){
+    var e = entries.find(function(x){ return x.id === id; });
+    if(!e) return;
+    applyData(e, false);
+    scheduleDraft();
+    window.scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' });
+    toast('Loaded the session from ' + (e.dateTime || '').replace('T', ' ') + '.');
+  }
+  function deleteEntry(id){
+    var idx = entries.findIndex(function(x){ return x.id === id; });
+    if(idx === -1) return;
+    var removed = entries.splice(idx, 1)[0];
+    persistEntries(); renderLog();
+    toast('Session deleted.', 'Undo', function(){
+      entries.splice(Math.min(idx, entries.length), 0, removed);
+      persistEntries(); renderLog(removed.id);
+    });
+  }
+  function download(name, text, type){
+    var blob = new Blob([text], { type: type });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+  function exportJSON(){
+    var payload = { exportedAt: new Date().toISOString(), tool: 'Stouffer Calculator & Document', entries: entries };
+    download('stouffer-calculator-backup-' + new Date().toISOString().slice(0,10) + '.json', JSON.stringify(payload, null, 2), 'application/json');
+    toast('Backup exported (' + entries.length + ' sessions).');
+  }
+  function exportCSV(){
+    if(!entries.length){ toast('Nothing to export yet.'); return; }
+    var cols = [['dateTime','Date & time'],['plateName','Plate'],['lampType','Lamp'],['watt','Watt'],['volt','Volt'],['lampDistance','Distance (mm)'],
+      ['exposureTotalSec','Exposure (s)'],['washoutTotalSec','Washout (s)'],['dryTemp','Dry temp (C)'],['dryTotalSec','Dry (s)'],['postcureTotalSec','Post-cure (s)'],
+      ['targetStep','Target step'],['resultedStep','Resulted step'],['_mult','Multiplier'],['_corr','Corrected exposure (s)'],['notes','Notes']];
+    var cell = function(v){ v = v == null ? '' : String(v); return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var lines = [cols.map(function(c){ return cell(c[1]); }).join(',')];
+    entries.forEach(function(e){
+      lines.push(cols.map(function(c){
+        if(c[0] === '_mult') return cell(e.correction ? trimNum(e.correction.multiplier) : '');
+        if(c[0] === '_corr') return cell(e.correction ? Math.round(e.correction.correctedSeconds * 10) / 10 : '');
+        return cell(e[c[0]]);
+      }).join(','));
+    });
+    download('stouffer-calculator-log-' + new Date().toISOString().slice(0,10) + '.csv', '﻿' + lines.join('\r\n'), 'text/csv');
+    toast('CSV exported.');
+  }
+  function importJSON(file){
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(evt){
+      var imported;
+      try{
+        var parsed = JSON.parse(evt.target.result);
+        imported = Array.isArray(parsed) ? parsed : parsed.entries;
+        if(!Array.isArray(imported)) throw new Error('no entries array found');
+      }catch(err){
+        toast('That file is not a Stouffer Calculator backup.', null, null, 4500);
+        $('fileImportInput').value = '';
+        return;
+      }
+      // Always merge (the old OK/Cancel prompt replaced the whole log on Cancel); Undo restores the previous log.
+      var before = entries.slice();
+      var ids = new Set(entries.map(function(e){ return e.id; }));
+      var added = 0;
+      imported.forEach(function(e){
+        if(!e || typeof e !== 'object') return;
+        // ids go into onclick attributes, so keep them to safe characters
+        e.id = String(e.id || '').replace(/[^a-z0-9]/gi, '') || (Date.now().toString(36) + Math.random().toString(36).slice(2,7));
+        if(!ids.has(e.id)){ ids.add(e.id); entries.push(e); added++; }
+      });
+      entries.sort(function(a, b){ return String(b.dateTime || '').localeCompare(String(a.dateTime || '')); });
+      persistEntries(); renderLog();
+      $('fileImportInput').value = '';
+      toast(added + ' new session(s) merged.', added ? 'Undo' : null, function(){ entries = before; persistEntries(); renderLog(); toast('Import undone.'); });
+    };
+    reader.readAsText(file);
+  }
+  function resetForm(){
+    var prev = collectFormData(); prev.manualDate = $('manualDateTimeCheckbox').checked;
+    $('mainForm').reset();
+    document.querySelector('input[name="plateType"][value="TOYOBO KF95GC"]').checked = true;
+    onPlateChange();
+    toggleManualDateTime();
+    PHASES.forEach(function(ph){ onTimeInput(ph.p); });
+    updateLampDistanceConversion();
+    calculateCorrection();
+    try{ localStorage.removeItem(DRAFT_KEY); }catch(err){}
+    toast('Blank entry ready.', 'Undo', function(){ applyData(prev, true); scheduleDraft(); });
+  }
+
+  // ---------- theme ----------
+  function applyTheme(theme){
+    document.documentElement.setAttribute('data-theme', theme);
+    try{ localStorage.setItem(THEME_KEY, theme); }catch(err){}
+    $('themeToggleBtn').innerHTML = theme === 'dark' ? (sunIcon + ' Light') : (moonIcon + ' Dark');
+  }
+  function toggleTheme(){
+    applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  }
+
+  // ---------- print report ----------
+  function buildPrintReportHTML(){
+    var plateType = currentPlateType();
+    var plateName = plateType === 'custom' ? ($('customPlateName').value.trim() || 'Custom (unnamed)') : plateType;
+    var lampType = $('lampType').value.trim() || '—';
+    var watt = $('wattInput').value, volt = $('voltInput').value;
+    var wv = [watt ? watt + ' W' : '', volt ? volt + ' V' : ''].filter(Boolean).join('  /  ') || '—';
+    var distRaw = $('lampDistance').value;
+    var distDisplay = distRaw ? (distRaw + ' mm (= ' + trimNum(parseFloat(distRaw)/10) + ' cm)') : '—';
+    var exposureDisplay = totalExposureSeconds != null ? formatDuration(totalExposureSeconds) : '—';
+    var exposureSub = totalExposureSeconds != null ? ('(= ' + formatSecondsRaw(totalExposureSeconds) + ')') : '';
+    var washoutSec = getGenericTimeSeconds('washout');
+    var washoutDisplay = washoutSec != null ? formatDuration(washoutSec) : '—';
+    var dryTempRaw = $('dryTemp').value;
+    var drySec = getGenericTimeSeconds('dry');
+    var dryDisplay = [dryTempRaw ? dryTempRaw + '°C' : '', drySec != null ? formatDuration(drySec) : ''].filter(Boolean).join(', ') || '—';
+    var postcureSec = getGenericTimeSeconds('postcure');
+    var postcureDisplay = postcureSec != null ? formatDuration(postcureSec) : '—';
+    var target = $('targetStep').value || '—';
+    var resulted = $('resultedStep').value || '—';
+    var dt = $('dateTimeInput').value;
+    var dtDisplay = dt ? dt.replace('T', '  ') : '—';
+    var notes = $('notesInput').value.trim();
+    var logoEl = document.querySelector('.brand .logo-mark');
+    var logoSvg = logoEl ? logoEl.innerHTML : '';
+
+    var resultHtml;
+    if(lastCorrection){
+      if(lastCorrection.diff === 0){
+        resultHtml = '<div class="pr-result"><p class="pr-hit">Target achieved — no correction needed. Resulted step matches target step ' + escapeHtml(target) + '.</p></div>';
+      } else {
+        var diff = lastCorrection.diff, increasing = diff > 0, n = Math.abs(diff);
+        resultHtml =
+          '<div class="pr-result"><div class="pr-result-grid">' +
+            '<div><span class="pr-label">Step Difference</span><span class="pr-value">' + (diff > 0 ? '+' : '') + diff + ' step' + (n !== 1 ? 's' : '') + ' (' + (increasing ? 'Increase' : 'Decrease') + ')</span></div>' +
+            '<div><span class="pr-label">Correction Multiplier</span><span class="pr-value">&times;' + trimNum(lastCorrection.multiplier) + '</span></div>' +
+            '<div><span class="pr-label">Original Exposure</span><span class="pr-value">' + formatDuration(totalExposureSeconds) + '<span class="pr-value-sub">(= ' + formatSecondsRaw(totalExposureSeconds) + ')</span></span></div>' +
+            '<div><span class="pr-label">Recommended New Exposure</span><span class="pr-value pr-big">' + formatDuration(Math.round(lastCorrection.correctedSeconds)) + '</span><span class="pr-value-sub">(= ' + formatSecondsRaw(Math.round(lastCorrection.correctedSeconds * 10) / 10) + ')</span></div>' +
+          '</div></div>';
+      }
+    } else {
+      resultHtml = '<div class="pr-result"><p style="margin:0;font-size:13px;color:#555;">No correction calculated — enter exposure time, target, and resulted Stouffer values.</p></div>';
+    }
+
+    var notesHtml = notes
+      ? '<div class="pr-notes">' + escapeHtml(notes) + '</div>'
+      : '<div class="pr-notes-lines"><div class="pr-line"></div><div class="pr-line"></div><div class="pr-line"></div></div>';
+    var notesTitle = 'Notes' + (notes ? '' : ' <span style="font-weight:400;text-transform:none;color:#999;">(space for handwritten notes)</span>');
+    var reportDateStr = new Date().toLocaleString();
+
+    return (
+      '<div class="pr-header">' +
+        '<div class="pr-logo">' + logoSvg + '</div>' +
+        '<div class="pr-titles"><h1>Stouffer Calculator &amp; Document</h1><p class="pr-sub">Photopolymer Exposure Test Report</p></div>' +
+        '<div class="pr-meta">Session: ' + escapeHtml(dtDisplay) + '<br>Printed: ' + reportDateStr + '</div>' +
+      '</div>' +
+      '<div class="pr-section-title" style="margin-top:0;">Plate &amp; Light Source</div>' +
+      '<div class="pr-grid">' +
+        '<div><span class="pr-label">Photopolymer Plate</span><span class="pr-value">' + escapeHtml(plateName || '—') + '</span></div>' +
+        '<div><span class="pr-label">UV Lamp Type</span><span class="pr-value">' + escapeHtml(lampType) + '</span></div>' +
+        '<div><span class="pr-label">Lamp Power</span><span class="pr-value">' + escapeHtml(wv) + '</span></div>' +
+        '<div><span class="pr-label">Lamp&ndash;Plate Distance</span><span class="pr-value">' + escapeHtml(distDisplay) + '</span></div>' +
+      '</div>' +
+      '<div class="pr-section-title">Exposure, Washout, Dry &amp; Post-cure Time</div>' +
+      '<div class="pr-grid">' +
+        '<div><span class="pr-label">Main Exposure Time</span><span class="pr-value">' + exposureDisplay + (exposureSub ? '<span class="pr-value-sub">' + exposureSub + '</span>' : '') + '</span></div>' +
+        '<div><span class="pr-label">Washout Time</span><span class="pr-value">' + washoutDisplay + '</span></div>' +
+        '<div><span class="pr-label">Dry Time</span><span class="pr-value">' + escapeHtml(dryDisplay) + '</span></div>' +
+        '<div><span class="pr-label">Post-cure Time</span><span class="pr-value">' + postcureDisplay + '</span></div>' +
+      '</div>' +
+      '<div class="pr-section-title">Stouffer Gauge Reading</div>' +
+      '<div class="pr-grid">' +
+        '<div><span class="pr-label">Target Stouffer Value</span><span class="pr-value">' + escapeHtml(target) + '</span></div>' +
+        '<div><span class="pr-label">Resulted Stouffer Value</span><span class="pr-value">' + escapeHtml(resulted) + '</span></div>' +
+      '</div>' +
+      '<div class="pr-section-title">Exposure Correction Result</div>' +
+      resultHtml +
+      '<div class="pr-section-title">' + notesTitle + '</div>' +
+      notesHtml +
+      '<div class="pr-glue-space"></div>' +
+      '<div class="pr-footer">Stouffer Calculator &amp; Document &mdash; generated offline &mdash; ' + reportDateStr + '</div>'
+    );
+  }
+  function clearDynamicPageSize(){
+    var styleTag = $('dynamicPageSize');
+    if(styleTag) styleTag.remove();
+  }
+  function prepareReport(){
+    clearDynamicPageSize();
+    document.body.setAttribute('data-print-mode', 'report');
+    $('printReport').innerHTML = buildPrintReportHTML();
+    var dt = $('dateTimeInput').value;
+    document.title = 'Stouffer Calculator and Document - ' + (dt ? dt.slice(0,10) : new Date().toISOString().slice(0,10));
+  }
+  function printReport(){ prepareReport(); window.print(); }
+  window.addEventListener('beforeprint', function(){
+    if(!document.body.getAttribute('data-print-mode')) prepareReport();
+  });
+  window.addEventListener('afterprint', function(){
+    document.body.removeAttribute('data-print-mode');
+    clearDynamicPageSize();
+    renderTimer();
+  });
+
+  // ---------- step wedge generator ----------
+  var WEDGE_WIDTH_MM = 12, WEDGE_HEAD_MM = 15, WEDGE_TAIL_MM = 8.5, WEDGE_MID_MM = 5;
+  var WEDGE_AUTO_MAX_MM = 205, WEDGE_MARGIN_MM = 3, WEDGE_BORDER_MM = 0.6, WEDGE_DMAX = 3.0;
+
+  function computeWedgeNaturalHeight(n){
+    if(n < 2) n = 2;
+    return WEDGE_HEAD_MM + WEDGE_TAIL_MM + Math.max(0, n - 2) * WEDGE_MID_MM;
+  }
+  function computeWedgeLayout(n, manualHeightMm, manualWidthMm){
+    n = Math.max(2, Math.round(n));
+    var natural = computeWedgeNaturalHeight(n);
+    var target = (manualHeightMm && manualHeightMm > 0) ? manualHeightMm : Math.min(natural, WEDGE_AUTO_MAX_MM);
+    var scale = target / natural;
+    return {
+      steps: n, head: WEDGE_HEAD_MM * scale, tail: WEDGE_TAIL_MM * scale, mid: WEDGE_MID_MM * scale, total: target,
+      width: (manualWidthMm && manualWidthMm > 0) ? manualWidthMm : (WEDGE_WIDTH_MM * scale)
+    };
+  }
+  function wedgeStepGray(k, n){
+    if(k <= 1) return 255;
+    if(k >= n) return 0;
+    var g = Math.round(255 * Math.pow(10, -(WEDGE_DMAX * (k - 1) / (n - 1))));
+    return Math.max(0, Math.min(255, g));
+  }
+  function getGrayscaleLogoInnerSVG(){
+    var el = document.querySelector('.brand .logo-mark svg');
+    if(!el) return '';
+    return el.innerHTML.replace(/rgb\(16,\s*69,\s*171\)/g, '#171717');
+  }
+  function buildWedgeSVG(n, layout, mirror, horizontal){
+    var stripLen = layout.total, thickness = layout.width;
+    var m = WEDGE_MARGIN_MM, b = WEDGE_BORDER_MM;
+    var pageLen = stripLen + 2 * m, pageThick = thickness + 2 * m;
+    var pos = m, content = '';
+    var numberFontSize = Math.min(layout.mid * 0.6, thickness * 0.55);
+    var logoInner = getGrayscaleLogoInnerSVG();
+    var logoNaturalW = 1696, logoNaturalH = 480;
+
+    for(var k = 1; k <= n; k++){
+      var stepSize = (k === 1) ? layout.head : (k === n ? layout.tail : layout.mid);
+      var gray = wedgeStepGray(k, n);
+      var fill = 'rgb(' + gray + ',' + gray + ',' + gray + ')';
+      if(horizontal){
+        content += '<rect x="' + pos.toFixed(3) + '" y="' + m + '" width="' + stepSize.toFixed(3) + '" height="' + thickness.toFixed(3) + '" fill="' + fill + '"/>';
+      } else {
+        content += '<rect x="' + m + '" y="' + pos.toFixed(3) + '" width="' + thickness.toFixed(3) + '" height="' + stepSize.toFixed(3) + '" fill="' + fill + '"/>';
+      }
+      if(k === 1){
+        var maxLogoW, maxLogoH;
+        if(horizontal){ maxLogoW = stepSize * 0.7; maxLogoH = thickness * 0.55; }
+        else { maxLogoW = thickness * 0.74; maxLogoH = stepSize * 0.55; }
+        var logoScale = Math.min(maxLogoW / logoNaturalW, maxLogoH / logoNaturalH);
+        var logoW = logoNaturalW * logoScale, logoH = logoNaturalH * logoScale;
+        var cx, cy;
+        if(horizontal){ cx = pos + stepSize/2; cy = m + thickness/2; }
+        else { cx = m + thickness/2; cy = pos + stepSize/2; }
+        content += '<g transform="translate(' + (cx - logoW/2).toFixed(3) + ',' + (cy - logoH/2).toFixed(3) + ') scale(' + logoScale.toFixed(6) + ')">' + logoInner + '</g>';
+      } else {
+        var textColor = gray > 128 ? '#000' : '#fff';
+        var tx, ty, anchor;
+        if(horizontal){ tx = pos + stepSize/2; ty = m + thickness/2; anchor = 'middle'; }
+        else { tx = m + thickness - (thickness * 0.12); ty = pos + stepSize/2; anchor = 'end'; }
+        content += '<text x="' + tx.toFixed(3) + '" y="' + ty.toFixed(3) + '" fill="' + textColor + '" font-size="' + numberFontSize.toFixed(3) + '" font-family="Helvetica,Arial,sans-serif" text-anchor="' + anchor + '" dominant-baseline="central">' + k + '</text>';
+      }
+      pos += stepSize;
+    }
+    if(horizontal){
+      content += '<rect x="' + m + '" y="' + m + '" width="' + stripLen.toFixed(3) + '" height="' + thickness.toFixed(3) + '" fill="none" stroke="#000" stroke-width="' + b + '"/>';
+    } else {
+      content += '<rect x="' + m + '" y="' + m + '" width="' + thickness.toFixed(3) + '" height="' + stripLen.toFixed(3) + '" fill="none" stroke="#000" stroke-width="' + b + '"/>';
+    }
+    var totalW = horizontal ? pageLen : pageThick, totalH = horizontal ? pageThick : pageLen;
+    var inner = '<rect x="0" y="0" width="' + totalW.toFixed(3) + '" height="' + totalH.toFixed(3) + '" fill="#fff"/>' + content;
+    if(mirror) inner = '<g transform="translate(' + totalW.toFixed(3) + ',0) scale(-1,1)">' + inner + '</g>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + totalW.toFixed(3) + 'mm" height="' + totalH.toFixed(3) + 'mm" viewBox="0 0 ' + totalW.toFixed(3) + ' ' + totalH.toFixed(3) + '">' + inner + '</svg>';
+  }
+  function readWedgeInputs(){
+    var n = parseInt($('wedgeSteps').value, 10);
+    if(isNaN(n)) n = 21;
+    n = Math.max(2, Math.min(61, n));
+    var mode = document.querySelector('input[name="wedgeSizeMode"]:checked').value;
+    $('wedgeManualHeightField').style.display = (mode === 'manual') ? '' : 'none';
+    $('wedgeManualWidthField').style.display = (mode === 'manual') ? '' : 'none';
+    var manualH = null, manualW = null;
+    if(mode === 'manual'){
+      var v = parseFloat($('wedgeManualHeight').value);
+      if(!isNaN(v) && v > 0) manualH = v;
+    }
+    var widthOn = (mode === 'manual') && $('wedgeManualWidthCheckbox').checked;
+    $('wedgeManualWidth').disabled = !widthOn;
+    if(widthOn){
+      var vw = parseFloat($('wedgeManualWidth').value);
+      if(!isNaN(vw) && vw > 0) manualW = vw;
+    }
+    return { n: n, manualH: manualH, layout: computeWedgeLayout(n, manualH, manualW) };
+  }
+  function updateWedgePreview(){
+    var w = readWedgeInputs(), n = w.n, layout = w.layout;
+    $('wedgePreview').innerHTML = buildWedgeSVG(n, layout, false, true);
+    var scaledNote = (w.manualH === null && computeWedgeNaturalHeight(n) > WEDGE_AUTO_MAX_MM) ? ' (scaled down to fit 20.5 cm)' : '';
+    $('wedgeInfo').textContent =
+      n + ' steps · width ' + layout.width.toFixed(2) + ' mm · height ' + layout.total.toFixed(1) + ' mm (' + (layout.total / 10).toFixed(2) + ' cm)' + scaledNote +
+      ' · head ' + layout.head.toFixed(2) + ' mm · steps 2–' + (n - 1) + ': ' + layout.mid.toFixed(2) + ' mm each · final step ' + layout.tail.toFixed(2) + ' mm';
+  }
+  function printWedge(){
+    var w = readWedgeInputs(), n = w.n, layout = w.layout;
+    $('printWedge').innerHTML = buildWedgeSVG(n, layout, true, false);
+    var pageW = (layout.width + 2 * WEDGE_MARGIN_MM).toFixed(3);
+    var pageH = (layout.total + 2 * WEDGE_MARGIN_MM).toFixed(3);
+    var styleTag = $('dynamicPageSize');
+    if(!styleTag){
+      styleTag = document.createElement('style');
+      styleTag.id = 'dynamicPageSize';
+      document.head.appendChild(styleTag);
+    }
+    styleTag.textContent = '@page{ size: ' + pageW + 'mm ' + pageH + 'mm; margin:0; }';
+    document.body.setAttribute('data-print-mode', 'wedge');
+    var dateForFile = ($('dateTimeInput').value || new Date().toISOString()).slice(0, 10);
+    document.title = 'Stouffer Step Wedge ' + n + 'step - ' + dateForFile;
+    window.print();
+  }
+
+  // ---------- motion & navigation ----------
+  function initMotion(){
+    var cards = document.querySelectorAll('.reveal');
+    if(REDUCED || !('IntersectionObserver' in window)) return;
+    document.documentElement.classList.add('anim');
+    var batch = 0;
+    var io = new IntersectionObserver(function(items){
+      items.forEach(function(it){
+        if(!it.isIntersecting) return;
+        it.target.style.transitionDelay = (batch++ * 60) + 'ms';
+        it.target.classList.add('in');
+        io.unobserve(it.target);
+        setTimeout(function(){ it.target.style.transitionDelay = ''; batch = Math.max(0, batch - 1); }, 700);
+      });
+    }, { rootMargin: '0px 0px -5% 0px' });
+    cards.forEach(function(c){ io.observe(c); });
+
+    var links = document.querySelectorAll('nav.top a');
+    var spy = new IntersectionObserver(function(items){
+      items.forEach(function(it){
+        if(!it.isIntersecting) return;
+        links.forEach(function(a){ a.classList.toggle('active', a.getAttribute('href') === '#' + it.target.id); });
+      });
+    }, { rootMargin: '-40% 0px -55% 0px' });
+    links.forEach(function(a){ var s = $(a.getAttribute('href').slice(1)); if(s) spy.observe(s); });
+  }
+  document.addEventListener('keydown', function(ev){
+    if((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && !ev.altKey && ev.key && ev.key.toLowerCase() === 's'){
+      ev.preventDefault();
+      saveEntry();
+    }
+    // Space starts/pauses the timer when focus is not in a field or on a button
+    if(ev.code === 'Space' && !ev.ctrlKey && !ev.metaKey && !/^(INPUT|TEXTAREA|SELECT|BUTTON|A|SUMMARY)$/.test(ev.target.tagName) && !ev.target.isContentEditable){
+      ev.preventDefault();
+      timerToggle();
+    }
+  });
+
+  // ---------- init ----------
+  // A backup restored on the Studio home sets 'studio_restore'; reload so this tab doesn't save its old data over it.
+  window.addEventListener('storage', function(e){ if(e.key === 'studio_restore' && !timer.running) location.reload(); });
+  (function init(){
+    var storedTheme = null;
+    try{ storedTheme = localStorage.getItem(THEME_KEY); }catch(err){}
+    var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(storedTheme || (prefersDark ? 'dark' : 'light'));
+
+    try{
+      var stored = localStorage.getItem(STORAGE_KEY);
+      entries = stored ? JSON.parse(stored) : [];
+      if(!Array.isArray(entries)) entries = [];
+      // ids go into onclick attributes, and a restored backup may come from someone else
+      entries = entries.filter(function(e){ return e && typeof e === 'object'; });
+      entries.forEach(function(e){ e.id = String(e.id || '').replace(/[^a-z0-9]/gi, '') || (Date.now().toString(36) + Math.random().toString(36).slice(2,7)); });
+    }catch(e){ entries = []; }
+
+    buildTimeGroups();
+    buildStrip();
+    refreshAutoDateTime();
+    onPlateChange();
+
+    var draft = null;
+    try{ draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); }catch(e){ draft = null; }
+    if(draft && typeof draft === 'object') applyData(draft, true);
+    else { PHASES.forEach(function(ph){ onTimeInput(ph.p); }); calculateCorrection(); }
+
+    renderTimer();
+    renderPlanner();
+    renderUV();
+    renderLog();
+    updateWedgePreview();
+    initMotion();
+  })();
+</script>
+</body>
+</html>

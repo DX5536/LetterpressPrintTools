@@ -1,0 +1,34 @@
+# CLAUDE.md
+
+Guidance for Claude when working on this folder. See `README.md` for what each tool does.
+
+## Hard rules
+
+- **One file per tool, fully offline.** No CDNs, web fonts, or external requests. One agreed exception: Folio loads Google Fonts on demand when online (cover text preview); its 4 built-in fonts must keep working offline, and font names are checked to `[A-Za-z0-9 ]` before they go into the URL. Libraries are inlined (PrintNest bundles pdf.js, its worker as `<script type="text/plain" id="pdfWorkerSrc">`, and pdf-lib). Never add a build step.
+- **Never break saved data.** Storage keys are listed in `README.md`. Do not rename a key without migrating the old one (see PaintMixer's `OLD_STORE`). Every `localStorage` read/write stays in `try/catch`.
+- **Studio restore signal.** After a restore (or its undo) `index.html` writes `studio_restore`; each tool listens for that key only and reloads (Folio with files loaded stops saving and asks for a reload instead). Never reload on a tool's own keys: two open tabs would reload each other forever.
+- **Imported files are untrusted.** Validate shape and keep only expected keys/types; ids that end up in `onclick` attributes must be sanitised. Prefer merge + Undo toast over `confirm()` for anything that replaces data.
+- **Workshop calibration is user-facing truth.** Exposure maths (`2^(diff/2)` per Stouffer step), ink optics, and gauge/mm values must not change without an explicit request and a check against known values.
+- Respect `prefers-reduced-motion`, keep `:focus-visible` outlines, label every control.
+
+## Editing
+
+- The files are large. Read by line range or grep; don't read PrintNest's vendored scripts (lines ~7–67).
+- PrintNest app code is the last `<script>` (starts around line 796). Folio's app code is also the last `<script>`; three.js, pdf.js and pdf-lib come before it.
+- Folio uses `THREE.ColorManagement.legacyMode=false`; keep it, or every colour renders too light.
+- Bumping a version: copy the file to the new name, then update the link in `index.html` and the table in `README.md`.
+- Each tool header has a `.studio-home` link back to `index.html`; keep it when restyling.
+- One colour per tool, shared by its Studio card (`--c` in `index.html`), its accent tokens and its tab icon: PrintNest #2fb592 / #3cc9a8, Guillotine #d99a2b / #E0A030, Folio #8b6ad8 / #a98bf0, PaintMixer #e5007e (CMYK set), Stouffer #3d6fd1 / #1045ab. Tab titles end in " · Letterpress Studio".
+
+## Testing
+
+`.claude/launch.json` defines a `static` server (`python -m http.server 8765`). Open each page, check the console for errors, and run the main flow:
+
+- PrintNest: "Try a sample" → Order panel → Export PDF.
+- Stouffer: enter an exposure + target/result steps → correction shows → Save entry → Load/Delete/Undo.
+- PaintMixer: set a target → recipe appears → Weigh it out.
+- Guillotine: change sheet/finished size → program updates → Run at machine.
+- Folio: Try a sample → turn pages → each product type → Check panel → Order PDF; for a saddle booklet, the imposed PDF.
+- Studio home: Download backup, Restore from file, Undo.
+
+Hard-reload (`?v=N`) after edits; the static server lets the browser cache pages.

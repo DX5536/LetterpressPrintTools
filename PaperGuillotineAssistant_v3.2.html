@@ -1,0 +1,2293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guillotine Assistant · Letterpress Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d99a2b'/%3E%3Cpath d='M8 8h16v16H8z' fill='%23fff' opacity='.9'/%3E%3Cpath d='M6 15h20' stroke='%231a1206' stroke-width='2.4'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0f0f0f; --bg2:#161716; --bg3:#1f201f; --bg4:#2a2b2a;
+  --line:#272927; --line2:#383b38;
+  --text:#f0ede8; --text2:#a3aa9f; --text3:#6c7369;
+  --accent:#E0A030; --accent2:#B37A12; --accent-dim:rgba(224,160,48,.12);
+  --red:#e0453a; --blue:#3a7fe0; --magenta:#d928a8; --amber:#e3a33b;
+  --r:7px; --r-lg:12px;
+  --runbg:#0a0a0a; --stage:#f3f4f1; --mstage:#e7eae3; --blue-t:#7fa9ea;
+  color-scheme:dark;
+  --mono:"DM Mono",ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;
+  --sans:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+}
+:root[data-theme=light]{--bg:#eceee9; --bg2:#ffffff; --bg3:#f4f6f2; --bg4:#e6e9e3; --line:#dde1d9; --line2:#c5cbc1;
+  --text:#141714; --text2:#475045; --text3:#5d6459; --accent:#8F5C00; --accent2:#744A00; --accent-dim:rgba(143,92,0,.11);
+  --red:#cf3a2f; --blue:#2f6fd0; --magenta:#bf1d93; --amber:#8a5809; --blue-t:#2f6fd0;
+  --runbg:#f4f5f2; --stage:#f8f9f6; --mstage:#eceee8; color-scheme:light;}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#eceee9; --bg2:#ffffff; --bg3:#f4f6f2; --bg4:#e6e9e3; --line:#dde1d9; --line2:#c5cbc1;
+  --text:#141714; --text2:#475045; --text3:#5d6459; --accent:#8F5C00; --accent2:#744A00; --accent-dim:rgba(143,92,0,.11);
+  --red:#cf3a2f; --blue:#2f6fd0; --magenta:#bf1d93; --amber:#8a5809; --blue-t:#2f6fd0;
+  --runbg:#f4f5f2; --stage:#f8f9f6; --mstage:#eceee8; color-scheme:light;}}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--mono);font-size:14px;display:flex;flex-direction:column;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ── Top bar ── */
+.topbar{height:54px;flex-shrink:0;display:flex;align-items:center;gap:14px;padding:0 18px;background:var(--bg2);border-bottom:1px solid var(--line)}
+.logo{font-family:var(--sans);font-size:16px;font-weight:700;color:var(--accent);letter-spacing:-.4px;white-space:nowrap}
+.logo span{color:var(--text)}
+.badge{background:var(--bg3);border:1px solid var(--line2);color:var(--text3);font-size:10px;padding:2px 7px;border-radius:4px;white-space:nowrap}
+.topbar .spacer{flex:1}
+.tb-machine{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--text2)}
+.tb-machine select{width:auto;max-width:200px}
+.btn{background:var(--bg4);border:1px solid var(--line2);padding:8px 12px;border-radius:var(--r);font-size:12.5px;cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s,transform .08s}
+.btn:hover{border-color:var(--accent)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent2);color:#06110d;font-weight:700}
+:root[data-theme=light] .btn.primary{color:#fff}@media (prefers-color-scheme:light){:root:not([data-theme=dark]) .btn.primary{color:#fff}}
+.btn.primary:hover{background:var(--accent2);color:#fff}
+.btn.ghost{background:transparent}
+.btn.sm{padding:5px 9px;font-size:11.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+kbd{font-family:var(--mono);font-size:10px;border:1px solid currentColor;border-radius:3px;padding:0 4px;opacity:.6;margin-left:4px}
+
+/* ── Layout ── */
+.main{flex:1;display:grid;grid-template-columns:340px 1fr;min-height:0;height:calc(100vh - 54px)}
+.sidebar{background:var(--bg2);border-right:1px solid var(--line);overflow-y:auto}
+.content{overflow-y:auto;padding:18px 22px 40px;display:flex;flex-direction:column;gap:14px;min-width:0}
+
+/* ── Sidebar sections ── */
+details.sec{border-bottom:1px solid var(--line)}
+details.sec>summary{list-style:none;cursor:pointer;padding:12px 16px;display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--text2);user-select:none}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary .num{color:var(--accent)}
+details.sec>summary .hint{margin-left:auto;font-weight:400;text-transform:none;letter-spacing:0;color:var(--text3);font-size:11px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+details.sec>summary::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--text3);border-bottom:1.5px solid var(--text3);transform:rotate(-45deg);transition:transform .2s;margin-left:6px}
+details.sec[open]>summary::after{transform:rotate(45deg)}
+details.sec>summary .hint+*{margin-left:0}
+.sec-body{padding:0 16px 14px}
+.field{margin-bottom:9px}
+.field>label,.lbl{display:block;font-size:11.5px;color:var(--text2);margin-bottom:4px;font-family:var(--sans)}
+.field small,.note{display:block;font-size:10.5px;color:var(--text3);margin-top:3px;font-family:var(--sans);line-height:1.4}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+select,input[type=number],input[type=text]{width:100%;background:var(--bg3);border:1px solid var(--line2);padding:7px 8px;border-radius:var(--r);font-size:13px;min-height:34px}
+input[type=number]{font-variant-numeric:tabular-nums}
+select:focus,input:focus{outline:none;border-color:var(--accent)}
+input.bad{border-color:var(--red)}
+input:disabled{opacity:.55}
+.check{display:flex;align-items:flex-start;gap:8px;margin:6px 0 8px;font-size:12px;color:var(--text2);font-family:var(--sans);cursor:pointer}
+.check input{margin-top:2px;accent-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 8px}
+.chip{background:var(--bg3);border:1px solid var(--line2);border-radius:20px;padding:4px 9px;font-size:11px;cursor:pointer;color:var(--text2);transition:all .15s}
+.chip:hover{border-color:var(--accent);color:var(--text)}
+.chip.on{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+.btnrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.btnrow .btn{flex:1}
+.counter{margin-bottom:12px}
+.counter .top{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:5px;font-family:var(--sans)}
+.counter .top b{font-family:var(--mono);color:var(--text)}
+.bar{height:6px;background:var(--bg4);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s ease,background .3s}
+.bar i.warn{background:var(--amber)}.bar i.over{background:var(--red)}
+
+/* ── Stat bar ── */
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-lg)}
+.stat{padding:12px 14px;border-left:1px solid var(--line);min-width:0}
+.stat:first-child{border-left:0}
+.stat .k{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);font-family:var(--sans);white-space:nowrap}
+.stat .v{font-size:22px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .v.accent{color:var(--accent)}
+.stat .s{font-size:11px;color:var(--text2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── Layout options ── */
+.alts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.alts .lbl{margin:0 4px 0 0}
+.alt{background:var(--bg2);border:1px solid var(--line2);border-radius:var(--r);padding:7px 11px;cursor:pointer;font-size:12px;text-align:left;transition:all .15s}
+.alt:hover{border-color:var(--accent)}
+.alt b{font-size:14px}
+.alt span{color:var(--text3);margin-left:6px}
+.alt.on{border-color:var(--accent);background:var(--accent-dim)}
+.alt.on b{color:var(--accent)}
+
+/* ── Alerts ── */
+.alerts{display:flex;flex-direction:column;gap:6px}
+.alert{display:flex;gap:10px;align-items:flex-start;background:var(--bg2);border:1px solid var(--line);border-left:3px solid var(--text3);border-radius:var(--r);padding:9px 12px;font-family:var(--sans);font-size:12.5px;line-height:1.45;animation:fadeIn .25s ease}
+.alert.error{border-left-color:var(--red)}
+.alert.warn{border-left-color:var(--amber)}
+.alert.info{border-left-color:var(--blue)}
+.alert .at{font-weight:700;margin-right:4px}
+.alert.error .at{color:var(--red)}.alert.warn .at{color:var(--amber)}.alert.info .at{color:var(--blue-t)}
+.alert .ab{flex:1;color:var(--text2)}
+.alert .fx{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap}
+
+/* ── Workspace ── */
+.work{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media (min-width:1100px){.work{grid-template-columns:minmax(0,1fr) auto;align-items:start}}
+@media (min-width:1100px){
+  .prog-card{width:420px;transition:width .25s ease}
+  .prog-card.collapsed{width:52px}
+}
+.prog-card.collapsed .prog,.prog-card.collapsed #btnCopy,.prog-card.collapsed .grow{display:none}
+@media (min-width:1100px){
+  .prog-card.collapsed .card-h{flex-direction:column;border-bottom:0;height:100%;padding:12px 0;cursor:pointer;gap:14px}
+  .prog-card.collapsed .card-h h2{writing-mode:vertical-rl;white-space:nowrap}
+}
+.ptoggle{width:30px;height:30px;padding:0;display:grid;place-items:center;font-size:16px;flex-shrink:0}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.card-h{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.card-h h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--text2)}
+.card-h .grow{flex:1}
+.stage{background:var(--stage);padding:10px;display:flex;align-items:center;justify-content:center;min-height:360px}
+.stage svg{width:100%;height:auto;max-height:68vh;display:block}
+.empty{color:#666;font-family:var(--sans);font-size:14px;text-align:center;padding:40px 20px;line-height:1.5}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;padding:9px 14px;font-size:12px;color:var(--text2);font-family:var(--sans);border-top:1px solid var(--line)}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
+.prog-card{max-height:calc(100vh - 54px - 36px);display:flex;flex-direction:column}
+.prog{list-style:none;overflow-y:auto;flex:1}
+.prog li.phase{padding:10px 14px 7px;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);font-family:var(--sans);background:var(--bg2);position:sticky;top:0;z-index:1;border-bottom:1px solid var(--line)}
+.prog li.phase b{color:var(--text2)}
+.prog li.step{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s}
+.prog li.step:hover,.prog li.step.hl{background:var(--bg3)}
+.prog li.step.hl{box-shadow:inset 3px 0 0 var(--accent)}
+.sn{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--text);background:var(--bg4);font-variant-numeric:tabular-nums}
+.k-cut.ax-x .sn{background:rgba(224,69,58,.16);color:var(--red)}.k-cut.ax-y .sn{background:rgba(58,127,224,.16);color:var(--blue)}.k-trim .sn{background:rgba(217,40,168,.15);color:var(--magenta)}
+.prog li.step.hl .sn{background:var(--accent);color:#1a1206}
+.sact{font-family:var(--sans);font-size:14px;font-weight:700}
+.sdesc{font-family:var(--sans);font-size:13px;color:var(--text2);line-height:1.4;margin-top:2px}
+.sval{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.sval small{font-size:11px;color:var(--text3);margin-left:2px;font-weight:400}
+.k-cut.ax-x .sval{color:var(--red)}.k-cut.ax-y .sval{color:var(--blue)}.k-trim .sval{color:var(--magenta)}
+.k-turn .sact,.k-rotate .sact,.k-load .sact{color:var(--amber)}
+.k-done .sact{color:var(--accent)}
+.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.tag{font-size:10px;padding:1px 6px;border-radius:3px;background:var(--bg4);color:var(--text2);font-family:var(--sans)}
+.tag.warn{background:rgba(227,163,59,.15);color:var(--amber)}
+.tag.err{background:rgba(224,69,58,.15);color:#f07067}
+.tag.ok{background:var(--accent-dim);color:var(--accent)}
+
+/* ── Diagram ── */
+.dg .cells rect{fill:#fff;stroke:#2b2b2b;stroke-width:1px;vector-effect:non-scaling-stroke}
+.dg .sheet-edge{stroke:#111;stroke-width:1.8px;vector-effect:non-scaling-stroke}
+.dg .cl line{stroke-width:1.6px;vector-effect:non-scaling-stroke;transition:stroke-width .15s}
+.dg .ax-x line{stroke:var(--red)}
+.dg .ax-y line{stroke:var(--blue)}
+.dg .ax-t line{stroke:var(--magenta);stroke-dasharray:5 3}
+.dg .cl.hl line{stroke-width:4px}
+.dg .bdg line{stroke-width:.8px;vector-effect:non-scaling-stroke;stroke-dasharray:2 2;opacity:.6}
+.dg .bdg circle{fill:#fff;stroke-width:1.3px;vector-effect:non-scaling-stroke}
+.dg .bdg text{font-family:var(--sans);font-weight:700;text-anchor:middle}
+.dg .bdg.ax-x circle,.dg .bdg.ax-x line{stroke:var(--red)}.dg .bdg.ax-x text{fill:var(--red)}
+.dg .bdg.ax-y circle,.dg .bdg.ax-y line{stroke:var(--blue)}.dg .bdg.ax-y text{fill:var(--blue)}
+.dg .bdg.ax-t circle,.dg .bdg.ax-t line{stroke:var(--magenta)}.dg .bdg.ax-t text{fill:var(--magenta)}
+.dg .bdg.hl.ax-x circle{fill:var(--red)}.dg .bdg.hl.ax-y circle{fill:var(--blue)}.dg .bdg.hl.ax-t circle{fill:var(--magenta)}
+.dg .bdg.hl text{fill:#fff}
+.dg .bdg,.dg .cl{cursor:pointer}
+.dg .hlo{display:none}
+.dg .hlo.hl{display:inline;animation:fadeIn .2s ease}
+.dg .rm-piece{fill:rgba(224,160,48,.30)}
+.dg .rm-waste{fill:rgba(224,69,58,.26)}
+.dg .gbar{stroke:#151515;stroke-width:6px;vector-effect:non-scaling-stroke;stroke-linecap:butt}
+.dg .glbl{font-family:var(--sans);font-weight:800;fill:#151515;letter-spacing:.08em}
+.dg .dim line{stroke:#151515;stroke-width:1.3px;vector-effect:non-scaling-stroke}
+.dg .dim polygon{fill:#151515}
+.dg .dim rect{fill:#fff;stroke:#151515;stroke-width:1px;vector-effect:non-scaling-stroke}
+.dg .dim text{font-family:var(--sans);font-weight:800;fill:#151515;text-anchor:middle}
+.dg-run .cl.done line{stroke:#9aa197}
+.dg-run .bdg.done{opacity:.45}
+.dg-run .cl.todo,.dg-run .bdg.todo{opacity:.25}
+.dg-run .cl.hl.ax-x line,.dg-run .cl.hl.ax-y line{stroke-dasharray:1 1;animation:blade .5s cubic-bezier(.3,.7,.3,1) both}
+@keyframes blade{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ── Machine type switch ── */
+.typeseg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:12px 16px 14px;border-bottom:1px solid var(--line)}
+.seglabel{grid-column:1/-1;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--text2)}
+.typeseg button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--bg3);border:1px solid var(--line2);border-radius:var(--r);padding:8px 10px;cursor:pointer;transition:border-color .15s,background .15s,transform .08s;min-height:44px}
+.typeseg button:hover{border-color:var(--accent)}
+.typeseg button:active{transform:translateY(1px)}
+.typeseg button b{font-family:var(--sans);font-size:12.5px}
+.typeseg button span{font-family:var(--sans);font-size:10.5px;color:var(--text3)}
+.typeseg button svg{width:34px;height:22px;margin-bottom:3px;color:var(--text3);transition:color .15s}
+.typeseg button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-dim)}
+.typeseg button[aria-pressed=true] b,.typeseg button[aria-pressed=true] svg{color:var(--accent)}
+
+/* ── Views ── */
+.views{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;align-items:start}
+.mstage{background:var(--mstage);display:flex;align-items:center;justify-content:center;min-height:300px;padding:8px;cursor:pointer}
+.mstage svg{width:100%;height:auto;max-height:62vh;display:block}
+.pv-ctrl{display:flex;align-items:center;gap:6px;padding:9px 14px;border-top:1px solid var(--line)}
+.pv-ctrl .btn{min-width:42px;min-height:36px}
+.pv-txt{flex:1;min-width:0;font-family:var(--sans);font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:4px}
+.pv-txt b{color:var(--text)}
+.prog{position:relative}
+
+/* ── Machine view (top-down, operator at the bottom) ── */
+.mv text{font-family:var(--sans)}
+.mv .tbl{fill:#d4d8cf}
+.mv .tbl-front{fill:#c6cbc1}
+.mv .grid line{stroke:#bcc2b6;stroke-width:.6px;vector-effect:non-scaling-stroke}
+.mv .grid line.mj{stroke:#99a193;stroke-width:1px}
+.mv .guide{fill:#41463f}
+.mv .gauge{fill:#1d201c}
+.mv .spacer{fill:#e3a33b;stroke:#8a5e14;stroke-width:1px;vector-effect:non-scaling-stroke}
+.mv .glab{fill:#1d201c;font-weight:800;letter-spacing:.08em}
+.mv .paper{stroke:#5f675b;stroke-width:1.3px;vector-effect:non-scaling-stroke}
+.mv .sheetsh{fill:#fafaf7;stroke:#a6ada1;stroke-width:1px;vector-effect:non-scaling-stroke}
+.mv .cell{fill:#fff;stroke:#4d5650;stroke-width:.9px;vector-effect:non-scaling-stroke}
+.mv .mv-pile{transform-box:fill-box;transform-origin:center}
+.mv .housing{fill:#454b43;opacity:.3}
+.mv .bladeln{stroke:var(--red);stroke-width:2px;vector-effect:non-scaling-stroke}
+.mv .cutln{stroke:var(--red);stroke-width:4px;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-linecap:round}
+.mv .cutln.t{stroke:var(--magenta)}
+.mv .lever{fill:#2a2e29}
+.mv .dim line{stroke:#1d201c;stroke-width:1.4px;vector-effect:non-scaling-stroke}
+.mv .dim rect{fill:#1d201c}
+.mv .dim text,.mv .chip text{fill:#fff;font-weight:800;text-anchor:middle;letter-spacing:.04em}
+.mv .chip.k rect{fill:#B37A12}.mv .chip.s rect{fill:#a8721a}.mv .chip.w rect{fill:#b8382e}
+.mv .op text{fill:#41463f;font-weight:800;letter-spacing:.14em;text-anchor:middle}
+.mv .topmark path{fill:#B37A12}.mv .topmark text{fill:#B37A12;font-weight:800;text-anchor:middle}
+
+/* ── Enter motion ── */
+.content>*{animation:rise .35s ease both}
+.content>*:nth-child(2){animation-delay:.04s}.content>*:nth-child(3){animation-delay:.08s}.content>*:nth-child(4){animation-delay:.12s}
+.dg.enter .cells rect{animation:cellIn .4s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i,0) * 10ms)}
+@keyframes cellIn{from{opacity:0}to{opacity:1}}
+.prog.enter li{animation:rise .3s ease both;animation-delay:calc(var(--i,0) * 16ms)}
+.tabbar{display:none}
+.legend .check{margin:0 0 0 auto;font-size:12px;color:var(--text);white-space:nowrap}
+.dg .topmk path{fill:#8F5C00}.dg .topmk text{fill:#8F5C00;font-family:var(--sans);font-weight:800;text-anchor:middle}
+#btnTheme{width:38px;padding:0;font-size:16px;min-height:36px}
+
+/* ── Big alerts ── */
+.alert.big{font-size:15px;padding:13px 16px;border-left-width:6px;align-items:center}
+.alert.big .at{display:block;font-size:16px;margin:0 0 3px}
+.alert.big .ab{color:var(--text)}
+.alert.big.warn{background:rgba(227,163,59,.11);border-color:rgba(227,163,59,.45);border-left-color:var(--amber)}
+.alert.big.error{background:rgba(224,69,58,.11);border-color:rgba(224,69,58,.45);border-left-color:var(--red)}
+.alert.big .btn{font-size:13px;min-height:36px}
+
+/* ── View tabs & sheet finder ── */
+.viewtabs{display:inline-flex;gap:3px;padding:3px;background:var(--bg2);border:1px solid var(--line);border-radius:9px;align-self:flex-start}
+.viewtabs button{background:none;border:0;padding:7px 16px;border-radius:6px;font-family:var(--sans);font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;transition:background .15s,color .15s;min-height:34px}
+.viewtabs button:hover{color:var(--text)}
+.viewtabs button[aria-selected=true]{background:var(--accent-dim);color:var(--accent)}
+body[data-view=finder] .content>[data-pane],body[data-view=finder] .work{display:none!important}
+body:not([data-view=finder]) #finder{display:none}
+#finder{display:flex;flex-direction:column;gap:14px;animation:fadeIn .25s ease}
+.fd-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 12px;padding:14px 14px 4px}
+.fd-form .check{grid-column:1/-1}
+.fd-note{padding:0 14px 12px;font-family:var(--sans);font-size:12.5px;color:var(--text2);line-height:1.45}
+.fd-note b{color:var(--text)}
+.fd-note.warn{color:var(--amber)}
+.fd-tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(480px,1fr));gap:14px;align-items:start}
+.fd-wrap{overflow-x:auto}
+table.fd{width:100%;border-collapse:collapse;font-size:13.5px}
+table.fd th{text-align:left;font-family:var(--sans);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--text3);padding:8px 10px;border-bottom:1px solid var(--line);font-weight:600;white-space:nowrap}
+table.fd td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.fd td small{display:block;font-family:var(--sans);font-size:11px;color:var(--text3)}
+table.fd tbody tr{animation:rise .3s ease both;animation-delay:calc(var(--i,0) * 22ms)}
+table.fd tbody tr:first-child td{background:var(--accent-dim)}
+table.fd td.big{font-size:16px;font-weight:700}
+.thumb{width:46px;height:46px;display:block}
+.thumb .sh{fill:var(--stage);stroke:var(--text3);stroke-width:1px;vector-effect:non-scaling-stroke}
+.thumb .c{fill:#fff;stroke:#5a625c;stroke-width:.7px;vector-effect:non-scaling-stroke}
+.ubar{height:5px;background:var(--bg4);border-radius:3px;margin-top:4px;overflow:hidden;width:72px}
+.ubar i{display:block;height:100%;background:var(--accent);transform-origin:left;animation:grow .5s cubic-bezier(.2,.8,.3,1) both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:none}}
+.tagx{font-family:var(--sans);font-size:10.5px;padding:1px 6px;border-radius:3px;background:rgba(224,69,58,.15);color:var(--red);margin-left:4px}
+
+/* ── Run mode ── */
+#run{position:fixed;inset:0;background:var(--runbg);z-index:50;display:grid;grid-template-rows:auto 1fr auto;animation:fadeIn .2s ease}
+#run[hidden]{display:none}
+.run-top{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);font-family:var(--sans)}
+.run-top .title{font-weight:700}
+.run-top .meta{color:var(--text2);font-size:13px}
+.run-body{display:grid;grid-template-columns:minmax(300px,.85fr) minmax(0,1.3fr);gap:20px;padding:20px;min-height:0}
+.run-mini{margin-top:18px;background:var(--stage);border-radius:var(--r);padding:6px;max-width:320px}
+.run-mini svg{width:100%;height:auto;max-height:24vh;display:block}
+.run-mini-l{font-family:var(--sans);font-size:11px;color:var(--text3);margin-top:14px;text-transform:uppercase;letter-spacing:.06em}
+.run-info{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.run-step{font-family:var(--sans);color:var(--text2);font-size:15px;letter-spacing:.05em;text-transform:uppercase}
+.run-act{font-family:var(--sans);font-size:clamp(28px,4vw,46px);font-weight:800;margin-top:6px}
+.run-val{font-size:clamp(70px,12vw,170px);font-weight:700;line-height:1;margin:12px 0 4px;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.run-val small{font-size:.28em;color:var(--text3);margin-left:8px;letter-spacing:0}
+.run-val.ax-x{color:var(--red)}.run-val.ax-y{color:var(--blue)}.run-val.ax-t{color:var(--magenta)}.run-val.none{color:var(--text3);font-size:clamp(40px,6vw,80px)}
+.run-desc{font-family:var(--sans);font-size:clamp(16px,1.8vw,22px);color:var(--text);line-height:1.4;max-width:34em}
+.run-info .tags{margin-top:12px}.run-info .tag{font-size:13px;padding:4px 10px}
+.anim{animation:rise .28s ease both}
+.run-dg{background:var(--mstage);border-radius:var(--r-lg);display:flex;align-items:center;justify-content:center;padding:10px;min-height:0;overflow:hidden;cursor:pointer}
+.run-dg svg{max-width:100%;max-height:calc(100vh - 230px);width:100%;height:100%}
+.run-nav{display:grid;grid-template-columns:1fr 2fr;gap:12px;padding:14px 20px 18px;border-top:1px solid var(--line)}
+.run-nav .btn{font-size:20px;padding:18px;font-family:var(--sans);font-weight:700}
+.progress{height:4px;background:var(--bg4);grid-column:1/-1;border-radius:3px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--accent);transition:width .3s ease}
+.run-hint{grid-column:1/-1;text-align:center;color:var(--text3);font-size:11.5px;font-family:var(--sans)}
+.finish{position:absolute;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:2}
+.finish[hidden]{display:none}
+.finish .box{background:var(--bg2);border:1px solid var(--line2);border-radius:var(--r-lg);padding:26px;max-width:440px;font-family:var(--sans);animation:rise .25s ease}
+.finish h3{font-size:22px;margin-bottom:8px}
+.finish p{color:var(--text2);line-height:1.5;margin-bottom:16px}
+
+#run .run-body{overflow:hidden}
+#run .run-info{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+@media (max-height:820px){
+  .run-mini,.run-mini-l{display:none}
+  .run-val{font-size:clamp(56px,16vh,170px);margin:6px 0 2px}
+  .run-act{font-size:clamp(22px,5vh,46px)}
+  .run-desc{font-size:clamp(14px,2.6vh,22px)}
+  .run-top{padding:8px 16px}
+  .run-nav{padding:8px 16px 10px}
+  .run-nav .btn{padding:12px;font-size:18px}
+  .run-body{padding:12px 16px;gap:14px}
+  .run-dg svg{max-height:calc(100vh - 170px)}
+}
+@media (max-height:560px){.run-hint{display:none}}
+/* ── Toast ── */
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--bg4);border:1px solid var(--line2);padding:10px 16px;border-radius:var(--r);font-family:var(--sans);font-size:13px;opacity:0;pointer-events:none;transition:all .25s;z-index:60}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:var(--line2);border-radius:6px}
+
+@media (max-width:900px){
+  .main{grid-template-columns:1fr;height:auto}
+  .sidebar{border-right:0;overflow:visible}
+  .content{overflow:visible;padding:12px}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stat{padding:10px 12px}
+  .stat .v{font-size:19px}
+  .stat:nth-child(4){border-left:0}
+  .stat:nth-child(n+4){border-top:1px solid var(--line)}
+  .tb-machine label{display:none}
+  .viewtabs{display:none}
+  .fd-tables{grid-template-columns:1fr}
+  .prog-card{max-height:none}
+  .ptoggle{display:none}
+  .views{grid-template-columns:1fr}
+  .mstage{min-height:240px}
+  .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bg2);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  .tabbar button{background:none;border:0;padding:8px 4px 10px;font-family:var(--sans);font-size:12px;color:var(--text3);display:flex;flex-direction:column;align-items:center;gap:3px;min-height:58px;cursor:pointer;transition:color .15s}
+  .tabbar button svg{width:22px;height:22px}
+  .tabbar button[aria-selected=true]{color:var(--accent)}
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  body[data-tab=setup] .content,body:not([data-tab=setup]) .sidebar{display:none}
+  body[data-tab=plan] [data-pane=program],body[data-tab=program] [data-pane=plan]{display:none}
+  [data-pane],.sidebar{animation:fadeIn .2s ease}
+  select,input[type=number],input[type=text]{font-size:16px;min-height:44px}
+  .btn{min-height:40px}
+  .check input{width:20px;height:20px}
+  details.sec>summary{padding:15px 16px;font-size:12px}
+}
+@media (max-width:900px), (orientation:portrait) and (max-width:1300px){
+  .run-body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:12px;padding:14px}
+  .run-info{justify-content:flex-start}
+  .run-mini,.run-mini-l{display:none}
+  .run-dg svg{max-height:100%}
+}
+@media (max-width:600px){
+  table.fd .hs{display:none}
+  .fd-form{grid-template-columns:1fr 1fr}
+  .run-top{padding:10px 12px}.run-top .meta{display:none}
+  .run-act{font-size:24px;margin-top:2px}
+  .run-val{font-size:clamp(56px,19vw,110px);margin:6px 0 2px}
+  .run-desc{font-size:15px}
+  .run-info .tag{font-size:12px}
+  .run-nav{padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+  .run-nav .btn{font-size:18px;padding:14px}
+  .run-hint{display:none}
+}
+@media (max-width:560px){
+  .topbar{gap:8px;padding:0 10px}.badge,.tb-machine{display:none}
+  .logo{font-size:14px}
+  .topbar .btn{padding:8px 9px;font-size:12px}
+  .topbar kbd,#btnPrint{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+@media (min-width:1100px) and (min-height:640px){
+  .work{flex:1 1 0;min-height:540px;align-items:stretch}
+  .views{grid-auto-rows:minmax(0,1fr);min-height:0;align-items:stretch}
+  .views>.card{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .stage,.mstage{flex:1;min-height:0}
+  .stage svg,.mstage svg{height:100%;max-height:none}
+  .prog-card{max-height:none!important;min-height:0}
+}
+
+@media (min-width:1100px) and (max-width:1480px) and (min-height:640px){.work{min-height:900px}}
+/* ── Print ── */
+#printSheet{display:none}
+@media print{
+  @page{size:A4;margin:9mm}
+  :root{color-scheme:light!important}
+  html,body{background:#fff!important;color:#000;height:auto;display:block;padding:0!important}
+  .topbar,.main,#run,#toast,.tabbar{display:none!important}
+  #printSheet{display:block;font-family:var(--sans);color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printSheet h1{font-size:15pt;margin-bottom:1mm}
+  #printSheet .pm{font-size:8.5pt;color:#444}
+  #printSheet .ptop{display:grid;grid-template-columns:minmax(0,1fr) 62mm;gap:4mm;margin:3mm 0 2mm;align-items:start}
+  #printSheet .pdg{border:1px solid #ccc;padding:1.5mm;background:#f3f4f1}
+  #printSheet .pdg svg{width:100%;height:auto;max-height:118mm;display:block}
+  #printSheet .pfacts{font-size:8.5pt}
+  #printSheet .pfacts div{display:flex;justify-content:space-between;gap:3mm;border-bottom:1px dotted #bbb;padding:.75mm 0}
+  #printSheet .pfacts span{color:#555}
+  #printSheet .pfacts b{text-align:right}
+  #printSheet .pfacts .hd{font-weight:700;text-transform:uppercase;font-size:7.5pt;color:#555;border:0;padding-top:2mm}
+  #printSheet .pal{margin-top:2.5mm;border:1.5px solid #c4820f;background:#fff5e0;padding:1.8mm 2.2mm;font-size:8.3pt;line-height:1.35}
+  #printSheet .pal div+div{margin-top:1mm}
+  #printSheet .pal b{color:#8a5300}
+  #printSheet h2{font-size:10.5pt;margin:2mm 0 1mm}
+  #printSheet .pprog{columns:2;column-gap:6mm;font-size:7.8pt;line-height:1.28}
+  #printSheet .pr{display:grid;grid-template-columns:6mm 1fr 15mm;gap:1.5mm;padding:.7mm 0;border-bottom:1px dotted #bbb;break-inside:avoid}
+  #printSheet .pr .v{text-align:right;font-family:var(--mono);font-weight:700;font-size:9.5pt}
+  #printSheet .pr.k-cut.ax-x .v{color:#c3271d}#printSheet .pr.k-cut.ax-y .v{color:#1f5fc0}#printSheet .pr.k-trim .v{color:#b0128a}
+  #printSheet .pr .d{color:#444}
+  #printSheet .pph{font-weight:700;font-size:7.5pt;text-transform:uppercase;margin-top:1.5mm;break-after:avoid;color:#555}
+  #printSheet .pf{font-size:7.5pt;color:#555;margin-top:2mm;border-top:1px solid #ccc;padding-top:1.5mm}
+}
+</style>
+<style>.studio-home{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;color:inherit;opacity:.7;flex-shrink:0;transition:opacity .15s,background .15s}.studio-home:hover,.studio-home:focus-visible{opacity:1;background:rgba(127,127,127,.16)}@media print{.studio-home{display:none}}</style>
+</head>
+<body>
+<header class="topbar">
+  <a href="index.html" class="studio-home" aria-label="All studio tools" title="All studio tools"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></a>
+  <div class="logo">Paper<span>Guillotine</span>Assistant</div>
+  <span class="badge">v3.2 · offline</span>
+  <div class="spacer"></div>
+  <div class="tb-machine"><label for="machineSelect">Machine</label><select id="machineSelect"></select></div>
+  <button class="btn" id="btnTheme" title="Theme: auto" aria-label="Switch light / dark theme">◐</button>
+  <button class="btn" id="btnPrint" title="Print or save as PDF (Ctrl+P)">Cut sheet / PDF</button>
+  <button class="btn primary" id="btnRun" title="Step-by-step at the machine">Run at machine<kbd>R</kbd></button>
+</header>
+
+<div class="main">
+<aside class="sidebar">
+  <div class="typeseg" role="group" aria-label="Guillotine type">
+    <span class="seglabel">Guillotine</span>
+    <button type="button" data-type="program" aria-pressed="true"><svg viewBox="0 0 34 22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="2" width="30" height="18" rx="2"/><path d="M2 13h30" stroke-width="2.6"/><path d="M6 6h22" stroke-dasharray="2 2"/></svg><b>Program / hydraulic</b><span>Load front → back gauge</span></button>
+    <button type="button" data-type="lever" aria-pressed="false"><svg viewBox="0 0 34 22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="3" width="25" height="17" rx="1.5"/><path d="M27 3v17" stroke-width="2.6"/><path d="M27 20L32 2" stroke-width="2"/><path d="M7 3v17" stroke-dasharray="2 2"/></svg><b>Manual lever</b><span>Load sideways → left stop</span></button>
+  </div>
+
+  <details class="sec" open>
+    <summary><span class="num">01</span> Sheet <span class="hint" id="hintSheet"></span></summary>
+    <div class="sec-body">
+      <div class="row2">
+        <div class="field"><label for="paperCategory">Format family</label><select id="paperCategory"></select></div>
+        <div class="field" id="paperSizeField"><label for="paperSize">Size</label><select id="paperSize"></select></div>
+      </div>
+      <div class="row2" id="customFields" hidden>
+        <div class="field"><label for="customW">Width (mm)</label><input type="number" inputmode="decimal" id="customW" min="1" step="0.1"></div>
+        <div class="field"><label for="customH">Height (mm)</label><input type="number" inputmode="decimal" id="customH" min="1" step="0.1"></div>
+      </div>
+      <div class="field"><label for="orientation">Sheet on screen</label>
+        <select id="orientation"><option value="auto">Auto — show pieces upright</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select>
+      </div>
+      <div class="field"><label for="caliper">Sheet thickness (µm)</label><input type="number" inputmode="decimal" id="caliper" min="0" step="1"><small>Used for stack height and number of lifts.</small></div>
+      <div class="row3">
+        <div class="field"><label for="gsm">Estimate from g/m²</label><input type="number" inputmode="decimal" id="gsm" min="0" step="1"></div>
+        <div class="field"><label for="stock">Stock</label>
+          <select id="stock">
+            <option value="1.25">Uncoated</option><option value="1.0">Silk / matt</option><option value="0.85">Gloss</option>
+            <option value="1.65">Cotton / letterpress</option><option value="1.35">Board</option>
+          </select></div>
+        <div class="field"><button class="btn sm" id="btnEstimate" style="min-height:34px">Use</button></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="sec" open>
+    <summary><span class="num">02</span> Finished size <span class="hint" id="hintTarget"></span></summary>
+    <div class="sec-body">
+      <div class="row3">
+        <div class="field"><label for="targetW">Width (mm)</label><input type="number" inputmode="decimal" id="targetW" min="1" step="0.1"></div>
+        <div class="field"><label for="targetH">Height (mm)</label><input type="number" inputmode="decimal" id="targetH" min="1" step="0.1"></div>
+        <div class="field"><button class="btn sm" id="btnSwap" title="Swap width and height" style="min-height:34px">⇄</button></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="tFamily">Format family</label><select id="tFamily"></select></div>
+        <div class="field" id="tSizeField"><label for="tSize">Size</label><select id="tSize"></select></div>
+      </div>
+      <small class="note" id="tNote" style="margin:-4px 0 6px"></small>
+      <label class="check"><input type="checkbox" id="allowRotate"> Allow turning pieces 90° to fit more</label>
+    </div>
+  </details>
+
+  <details class="sec" open>
+    <summary><span class="num">03</span> Gap &amp; margins <span class="hint" id="hintGap"></span></summary>
+    <div class="sec-body">
+      <div class="field"><label for="jobType">Job</label>
+        <select id="jobType"><option value="print">Printed product</option><option value="blank">Blank sheets — just cut to size</option></select></div>
+      <div class="field" id="borderField"><label for="minMargin">Unprintable border (mm)</label><input type="number" inputmode="decimal" id="minMargin" min="0" step="0.5"><small>How close to the sheet edge your printer can print — usually 3–5 mm. Pieces stay inside it.</small></div>
+      <div class="field"><label for="trimMin">Smallest trim allowed</label>
+        <select id="trimMin"><option value="5">5 mm (recommended)</option><option value="3">3 mm</option><option value="0">No limit — only warn</option></select>
+        <small>Edges thinner than this are avoided: the layout moves flush, or drops a row / column.</small></div>
+      <label class="check"><input type="checkbox" id="gapLinked"> Same gap both directions</label>
+      <div class="field" id="gapOneField"><label for="gap">Gap between pieces (mm)</label><input type="number" inputmode="decimal" id="gap" min="0" step="0.1"><small>0 = shared cut, no gap strip. Typical: 2× bleed.</small></div>
+      <div class="row2" id="gapTwoFields" hidden>
+        <div class="field"><label for="gapX">Horizontal gap</label><input type="number" inputmode="decimal" id="gapX" min="0" step="0.1"></div>
+        <div class="field"><label for="gapY">Vertical gap</label><input type="number" inputmode="decimal" id="gapY" min="0" step="0.1"></div>
+      </div>
+      <div class="field"><label for="align">Layout position</label>
+        <select id="align"><option value="auto">Auto — centred, flush if that avoids a thin trim</option><option value="center">Centred on sheet</option><option value="br">Flush to right / bottom edge</option><option value="tl">Flush to left / top edge</option></select>
+        <small>Flush puts all waste on one side — one usable offcut instead of two thin ones.</small>
+      </div>
+      <div class="field"><label for="snap">Round cut positions to</label>
+        <select id="snap"><option value="0.5">0,5 mm (recommended)</option><option value="1">1 mm</option><option value="0.1">0,1 mm</option><option value="0">Exact (no rounding)</option></select>
+        <small>Shifts the layout slightly so every gauge value is a clean number.</small></div>
+      <div class="row2">
+        <div class="field"><label for="shiftX">Print shift → (mm)</label><input type="number" inputmode="decimal" id="shiftX" step="0.1"></div>
+        <div class="field"><label for="shiftY">Print shift ↑ (mm)</label><input type="number" inputmode="decimal" id="shiftY" step="0.1"></div>
+      </div>
+      <small class="note" style="margin-top:-4px">Measured registration offset of your press. All cut positions follow it.</small>
+    </div>
+  </details>
+
+  <details class="sec" open>
+    <summary><span class="num">04</span> Cutting strategy</summary>
+    <div class="sec-body">
+      <div class="field"><label for="gapMode">Gaps &amp; margins</label>
+        <select id="gapMode">
+          <option value="auto">Auto — fewest blade strokes</option>
+          <option value="stack">Stack &amp; trim — cut once, stack, trim all together</option>
+          <option value="double">Double cut — each gap falls off directly</option>
+        </select>
+        <small>Stack &amp; trim: strips are cut with their waste attached, then stacked and trimmed in one stroke.</small></div>
+      <div class="field"><label for="axisOrder">First pass</label>
+        <select id="axisOrder"><option value="auto">Auto — fewest strokes</option><option value="x">Red lines first (gauge from right)</option><option value="y">Blue lines first (gauge from bottom)</option></select></div>
+      <label class="check"><input type="checkbox" id="squareFirst"> Square up first — trim both outer edges before cutting pieces (don't trust the raw sheet edge)</label>
+    </div>
+  </details>
+
+  <details class="sec" open>
+    <summary><span class="num">05</span> Job <span class="hint" id="hintJob"></span></summary>
+    <div class="sec-body">
+      <div class="row2">
+        <div class="field"><label for="qty">Pieces needed</label><input type="number" inputmode="numeric" id="qty" min="0" step="1" placeholder="optional"></div>
+        <div class="field"><label for="overs">Overs (%)</label><input type="number" inputmode="decimal" id="overs" min="0" step="0.5"></div>
+      </div>
+      <div class="field"><label for="sheets">Sheets</label><input type="number" inputmode="numeric" id="sheets" min="1" step="1"><small id="sheetsNote">Enter pieces needed to calculate this.</small></div>
+    </div>
+  </details>
+
+  <details class="sec">
+    <summary><span class="num">06</span> Machine <span class="hint" id="hintMachine"></span></summary>
+    <div class="sec-body">
+      <div class="field"><label for="m_name">Profile name</label><input type="text" id="m_name"></div>
+      <div class="field"><label for="m_type">Type</label><select id="m_type"><option value="program">Program / hydraulic — loaded front to back</option><option value="lever">Manual lever — loaded from the side</option></select></div>
+      <div class="row2">
+        <div class="field"><label for="m_blade">Blade / cut width (mm)</label><input type="number" inputmode="decimal" id="m_blade" min="1"></div>
+        <div class="field"><label for="m_depth">Max gauge (mm)</label><input type="number" inputmode="decimal" id="m_depth" min="1"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="m_minGauge">Min. gauge / min cut (mm)</label><input type="number" inputmode="decimal" id="m_minGauge" min="0" step="0.5"></div>
+        <div class="field"><label for="m_minTrim">Min. trim strip (mm)</label><input type="number" inputmode="decimal" id="m_minTrim" min="0" step="0.5"></div>
+      </div>
+      <small class="note" style="margin:-4px 0 9px">Min. gauge: closest the back gauge gets to the blade (spec plate). Min. trim: thinner offcuts deflect under the blade and dull it — flagged as warnings.</small>
+      <div class="row2">
+        <div class="field"><label for="m_maxStack">Max lift height (mm)</label><input type="number" inputmode="decimal" id="m_maxStack" min="1"></div>
+        <div class="field"><label for="m_maxPiles">Piles side by side</label><input type="number" inputmode="numeric" id="m_maxPiles" min="1" step="1"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="m_spacer">Spacer block (mm)</label><input type="number" inputmode="decimal" id="m_spacer" min="0" step="0.5"><small>Used for cuts closer than min. gauge.</small></div>
+        <div class="field"><label for="m_sec">Seconds / stroke</label><input type="number" inputmode="decimal" id="m_sec" min="0" step="1"><small>Incl. handling.</small></div>
+      </div>
+      <div class="field"><label for="m_dec">Decimal separator</label>
+        <select id="m_dec"><option value=".">Dot · 10.5 (like most machine displays)</option><option value=",">Comma · 10,5</option></select></div>
+      <div class="field"><label for="m_prec">Gauge display resolution</label>
+        <select id="m_prec"><option value="0.01">0,01 mm</option><option value="0.05">0,05 mm</option><option value="0.1">0,1 mm</option><option value="0.5">0,5 mm</option><option value="1">1 mm</option></select></div>
+      <div class="btnrow"><button class="btn sm" id="btnMachineNew">New profile</button><button class="btn sm" id="btnMachineDel">Delete profile</button></div>
+      <small class="note">Changes save to the selected profile automatically.</small>
+    </div>
+  </details>
+
+  <details class="sec">
+    <summary><span class="num">07</span> Presets</summary>
+    <div class="sec-body">
+      <div class="field"><label for="presetName">Preset name</label><input type="text" id="presetName" placeholder="e.g. Visitenkarten 85×55 SRA3"></div>
+      <div class="btnrow"><button class="btn sm" id="btnSavePreset">Save</button><button class="btn sm" id="btnExportPreset">Export .json</button></div>
+      <div class="field" style="margin-top:10px"><label for="presetSelect">Saved presets</label><select id="presetSelect"></select></div>
+      <div class="btnrow"><button class="btn sm" id="btnLoadPreset">Load</button><button class="btn sm" id="btnDeletePreset">Delete</button><button class="btn sm" id="btnImportPreset">Import .json</button></div>
+      <div class="btnrow" style="margin-top:12px"><button class="btn sm ghost" id="btnBackup">Backup everything</button><button class="btn sm ghost" id="btnRestore">Restore backup</button></div>
+      <div class="btnrow"><button class="btn sm ghost" id="btnReset">Reset job to defaults</button></div>
+      <input type="file" id="fileInput" accept="application/json,.json" hidden>
+    </div>
+  </details>
+
+  <details class="sec">
+    <summary><span class="num">08</span> Blade care <span class="hint" id="hintMaint"></span></summary>
+    <div class="sec-body">
+      <div class="counter"><div class="top"><span>Blade — since sharpening</span><b id="mBladeTxt">0</b></div><div class="bar"><i id="mBladeBar"></i></div></div>
+      <div class="counter"><div class="top"><span>Cutting stick — since turned</span><b id="mStickTxt">0</b></div><div class="bar"><i id="mStickBar"></i></div></div>
+      <div class="row2">
+        <div class="field"><label for="mBladeLimit">Blade interval (strokes)</label><input type="number" inputmode="numeric" id="mBladeLimit" min="1" step="500"></div>
+        <div class="field"><label for="mStickLimit">Stick interval (strokes)</label><input type="number" inputmode="numeric" id="mStickLimit" min="1" step="250"></div>
+      </div>
+      <button class="btn sm primary" id="btnLogJob" style="width:100%">Log this job</button>
+      <div class="btnrow"><button class="btn sm" id="btnBladeReset">Blade changed</button><button class="btn sm" id="btnStickReset">Stick turned</button></div>
+      <small class="note" id="maintSince"></small>
+    </div>
+  </details>
+
+</aside>
+
+<main class="content">
+  <div class="viewtabs" role="tablist" aria-label="View" id="viewtabs">
+    <button role="tab" data-view="plan" aria-selected="true">Cutting plan</button>
+    <button role="tab" data-view="finder" aria-selected="false">Sheet finder</button>
+  </div>
+  <section class="stats" aria-label="Layout summary" data-pane="plan">
+    <div class="stat"><div class="k">Pieces / sheet</div><div class="v accent" id="sPieces">–</div><div class="s" id="sGrid">–</div></div>
+    <div class="stat"><div class="k">Sheet use</div><div class="v" id="sUtil">–</div><div class="s" id="sOrient">–</div></div>
+    <div class="stat"><div class="k">Sheets</div><div class="v" id="sSheets">–</div><div class="s" id="sOut">–</div></div>
+    <div class="stat"><div class="k">Lifts</div><div class="v" id="sLifts">–</div><div class="s" id="sStack">–</div></div>
+    <div class="stat"><div class="k">Blade strokes</div><div class="v" id="sStrokes">–</div><div class="s" id="sCuts">–</div></div>
+    <div class="stat"><div class="k">Est. time</div><div class="v" id="sTime">–</div><div class="s" id="sTimeNote">–</div></div>
+  </section>
+
+  <section class="alts" id="alts" aria-label="Layout options" data-pane="plan"></section>
+  <section class="alerts" id="alerts" aria-live="polite" data-pane="plan"></section>
+
+  <div class="work">
+    <div class="views" data-pane="plan">
+      <section class="card">
+        <div class="card-h"><h2>Sheet layout</h2><div class="grow"></div><span class="note" id="dgNote" style="margin:0"></span></div>
+        <div class="stage" id="stage"></div>
+        <div class="legend">
+          <span><i style="background:var(--red)"></i>Red pass</span>
+          <span><i style="background:var(--blue)"></i>Blue pass</span>
+          <span><i style="background:var(--magenta)"></i>Stack &amp; trim</span>
+          <span><i style="background:rgba(224,160,48,.5)"></i>Falls off: piece</span>
+          <span><i style="background:rgba(224,69,58,.5)"></i>Falls off: waste</span>
+          <label class="check"><input type="checkbox" id="layoutRot"> As loaded on the machine</label>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-h"><h2>Machine view</h2><div class="grow"></div><span class="note" id="pvType" style="margin:0"></span></div>
+        <div class="mstage" id="mstage" title="Click to replay this step"></div>
+        <div class="pv-ctrl">
+          <button class="btn sm" id="pvPrev" aria-label="Previous step">‹</button>
+          <button class="btn sm primary" id="pvPlay">▶ Play</button>
+          <button class="btn sm" id="pvNext" aria-label="Next step">›</button>
+          <span class="pv-txt" id="pvTxt"></span>
+        </div>
+      </section>
+    </div>
+    <section class="card prog-card" data-pane="program">
+      <div class="card-h" id="progHead"><button class="btn sm ptoggle" id="btnProgToggle" aria-label="Collapse cut program" aria-expanded="true">›</button><h2>Cut program <span id="progCount" style="color:var(--text3)"></span></h2><div class="grow"></div><button class="btn sm" id="btnCopy">Copy</button></div>
+      <ol class="prog" id="prog"></ol>
+    </section>
+  </div>
+  <section id="finder" aria-label="Sheet finder">
+    <div class="card">
+      <div class="card-h"><h2>Sheet finder</h2><div class="grow"></div><span class="note" style="margin:0">Which sheet size wastes the least — for blanks you order cut to size</span></div>
+      <div class="fd-form">
+        <div class="field"><label for="fdW">Piece width (mm)</label><input type="number" inputmode="decimal" id="fdW" min="1" step="0.5"></div>
+        <div class="field"><label for="fdH">Piece height (mm)</label><input type="number" inputmode="decimal" id="fdH" min="1" step="0.5"></div>
+        <div class="field"><label for="fdGap">Gap (mm)</label><input type="number" inputmode="decimal" id="fdGap" min="0" step="0.5"></div>
+        <div class="field"><label for="fdEdge">Edge trim per side (mm)</label><input type="number" inputmode="decimal" id="fdEdge" min="0" step="0.5"></div>
+        <div class="field"><label for="fdMaxS">Max sheet — short (mm)</label><input type="number" inputmode="decimal" id="fdMaxS" min="10" step="10"></div>
+        <div class="field"><label for="fdMaxL">Max sheet — long (mm)</label><input type="number" inputmode="decimal" id="fdMaxL" min="10" step="10"></div>
+        <div class="field"><label for="fdStep">Supplier cuts to</label><select id="fdStep"><option value="1">1 mm</option><option value="5">5 mm</option><option value="10">10 mm</option></select></div>
+        <div class="field"><label for="fdMin">Min. pieces / sheet</label><input type="number" inputmode="numeric" id="fdMin" min="1" step="1"></div>
+        <label class="check"><input type="checkbox" id="fdFit"> <span>Must fit the active machine: <span id="fdMachine"></span></span></label>
+      </div>
+      <div class="fd-note" id="fdNote"></div>
+    </div>
+    <div class="fd-tables">
+      <section class="card"><div class="card-h"><h2>Custom sheet sizes</h2><div class="grow"></div><span class="note" style="margin:0">order these cut to size</span></div><div class="fd-wrap"><table class="fd"><thead><tr><th></th><th>Sheet</th><th>Pieces</th><th>Use</th><th class="hs">Strokes</th><th class="hs" id="fdQtyH">Sheets</th><th></th></tr></thead><tbody id="fdCustom"></tbody></table></div></section>
+      <section class="card"><div class="card-h"><h2>Standard formats</h2><div class="grow"></div><span class="note" style="margin:0">ranked by sheet use</span></div><div class="fd-wrap"><table class="fd"><thead><tr><th></th><th>Sheet</th><th>Pieces</th><th>Use</th><th class="hs">Strokes</th><th class="hs" id="fdQtyH2">Sheets</th><th></th></tr></thead><tbody id="fdStd"></tbody></table></div></section>
+    </div>
+  </section>
+</main>
+</div>
+
+<nav class="tabbar" id="tabbar" role="tablist" aria-label="Sections">
+  <button role="tab" data-tab="setup" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Setup</button>
+  <button role="tab" data-tab="plan" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16M3 12h18"/></svg>Layout</button>
+  <button role="tab" data-tab="finder" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 9v12"/><circle cx="15.5" cy="15.5" r="2.5"/></svg>Finder</button>
+  <button role="tab" data-tab="program" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h1M4 12h1M4 18h1" stroke-width="2.6" stroke-linecap="round"/></svg>Program</button>
+</nav>
+
+<div id="run" hidden role="dialog" aria-modal="true" aria-label="Run at machine">
+  <div class="run-top">
+    <span class="title" id="runTitle"></span><span class="meta" id="runMeta"></span>
+    <div class="spacer" style="flex:1"></div>
+    <button class="btn" id="runExit">Exit <kbd>Esc</kbd></button>
+  </div>
+  <div class="run-body">
+    <div class="run-info" id="runInfo">
+      <div class="run-step" id="runStep"></div>
+      <div class="run-act" id="runAct"></div>
+      <div class="run-val" id="runVal"></div>
+      <div class="run-desc" id="runDesc"></div>
+      <div class="tags" id="runTags"></div>
+      <div class="run-mini-l">Sheet layout</div>
+      <div class="run-mini" id="runMini"></div>
+    </div>
+    <div class="run-dg" id="runDg" title="Tap to replay"></div>
+  </div>
+  <div class="run-nav">
+    <div class="progress"><i id="runBar"></i></div>
+    <button class="btn" id="runPrev">← Back</button>
+    <button class="btn primary" id="runNext">Next →</button>
+    <div class="run-hint">Top view from where you stand · Space / → next · ← back · tap the picture to replay · screen stays on</div>
+  </div>
+  <div class="finish" id="runFinish" hidden>
+    <div class="box">
+      <h3>Job finished</h3>
+      <p id="finishTxt"></p>
+      <div class="btnrow"><button class="btn primary" id="finishLog">Log strokes &amp; close</button><button class="btn" id="finishClose">Close</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="printSheet"></div>
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+// ═════════ Constants & helpers ═════════
+const EPS = 1e-6;
+const r4 = v => Math.round(v * 10000) / 10000;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function fmtNum(n){
+  if(n === undefined || n === null || !isFinite(n)) return '–';
+  n = Math.round(n * 100) / 100; if(Object.is(n, -0)) n = 0;
+  const t = Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0$/, '').replace(/\.$/, '');
+  return DEC === ',' ? t.replace('.', ',') : t;
+}
+let DEC = '.';
+let PREC = 0.01;
+const fmtG = n => fmtNum(Math.round(n / PREC) * PREC);
+const plural = (n, w, p) => `${n} ${n === 1 ? w : (p || w + 's')}`;
+
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+};
+const K = { session:'pga3_session', machines:'pga3_machines', maint:'pga3_maint', presets:'paperGuillotinePresets_v1' };
+
+function toast(msg, label, fn){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  t.style.pointerEvents = label ? 'auto' : '';
+  if(label){ const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.style.cssText = 'margin-left:12px;background:none;border:0;color:var(--accent,#E0A030);font:inherit;font-weight:700;cursor:pointer';
+    b.onclick = () => { t.classList.remove('show'); fn(); }; t.appendChild(b); }
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), label ? 7000 : 2200);
+}
+function download(name, text, type='application/json'){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// ═════════ Catalogs ═════════
+const PAPER_CATALOG = {
+  "SRA": [["SRA0",900,1280],["SRA1",640,900],["SRA2",450,640],["SRA3",320,450],["SRA3+",330,488],["SRA4",225,320]],
+  "DIN A": [["A0",841,1189],["A1",594,841],["A2",420,594],["A3",297,420],["A4",210,297],["A5",148,210],["A6",105,148],["A7",74,105],["A8",52,74],["A9",37,52],["A10",26,37]],
+  "DIN B": [["B0",1000,1414],["B1",707,1000],["B2",500,707],["B3",353,500],["B4",250,353],["B5",176,250],["B6",125,176],["B7",88,125],["B8",62,88],["B9",44,62],["B10",31,44]],
+  "DIN C": [["C0",917,1297],["C1",648,917],["C2",458,648],["C3",324,458],["C4",229,324],["C5",162,229],["C6",114,162],["C7",81,114],["C8",57,81],["C9",40,57],["C10",28,40]],
+  "US / inch": [["Letter",215.9,279.4],["Legal",215.9,355.6],["Tabloid",279.4,431.8],["12×18\"",304.8,457.2],["13×19\"",330.2,482.6]],
+  "Custom": []
+};
+const rev = a => a.slice().reverse();
+const TARGET_CATALOG = {
+  "Business cards": [["Germany / EU",85,55],["USA / Canada",89,51],["Japan",91,55],["China",90,54],["Australia / Scandinavia",90,55],["Russia / East Europe",90,50],["Credit-card size",86,54],["Square 55",55,55],["Square 65",65,65],["Folded EU (open)",170,55]],
+  "DIN A": rev(PAPER_CATALOG["DIN A"]),
+  "DIN B": rev(PAPER_CATALOG["DIN B"]),
+  "DIN C (envelopes)": rev(PAPER_CATALOG["DIN C"]),
+  "Flyers & long": [["DIN lang",99,210],["DIN lang 100",100,210],["DL envelope",110,220],["Rack card 4×9\"",102,229]],
+  "Postcards & photo": [["Postcard A6",105,148],["US postcard 4×6\"",102,152],["Photo 10×15",100,150],["Photo 13×18",130,180],["Photo 5×7\"",127,178],["Square 120",120,120],["Square 148",148,148],["Square 210",210,210]],
+  "US / inch": [["Half letter",140,216],["Letter",216,279],["Legal",216,356],["Tabloid",279,432]]
+};
+
+const DEFAULTS = {
+  paperCategory:'DIN A', paperSizeName:'A4', customPaperW:210, customPaperH:297, paperOrientation:'auto',
+  targetW:85, targetH:55, allowRotate:true,
+  gapAuto:true, gap:10, gapX:10, gapY:10, jobType:'print', border:4, trimMin:5, align:'auto', shiftX:0, shiftY:0,
+  gapMode:'auto', axisOrder:'auto', squareFirst:false,
+  qty:'', overs:3, sheets:100, caliper:300, gsm:300, stock:'1.0', pick:'', snap:0.5
+};
+const DEFAULT_MACHINE = { name:'Program cutter 670', type:'program', blade:670, depth:670, minGauge:25, minTrim:3, maxStack:80, maxPiles:2, spacer:0, sec:10, prec:0.01, dec:'.' };
+const DEFAULT_LEVER = { name:'Manual lever cutter', type:'lever', blade:430, depth:430, minGauge:10, minTrim:3, maxStack:40, maxPiles:3, spacer:0, sec:20, prec:0.5, dec:'.' };
+
+const state = { pick:'', pinned:null };
+const ui = Object.assign({ theme:'auto', layoutRot:false, progCollapsed:false }, (() => { try{ return JSON.parse(localStorage.getItem('pga3_ui')) || {}; }catch(e){ return {}; } })());
+const saveUi = () => store.set('pga3_ui', ui);
+function applyTheme(){
+  const r = document.documentElement;
+  if(ui.theme === 'auto') delete r.dataset.theme; else r.dataset.theme = ui.theme;
+  const b = $('btnTheme'); if(b){ b.textContent = ui.theme === 'light' ? '☀' : ui.theme === 'dark' ? '☾' : '◐'; b.title = 'Theme: ' + ui.theme + ' (click to change)'; }
+}
+function applyProgCollapse(){
+  const c = $('progHead').parentElement, col = ui.progCollapsed;
+  c.classList.toggle('collapsed', col);
+  $('btnProgToggle').textContent = col ? '‹' : '›';
+  $('btnProgToggle').setAttribute('aria-expanded', String(!col));
+  $('btnProgToggle').setAttribute('aria-label', col ? 'Expand cut program' : 'Collapse cut program');
+}
+function layoutRot(res){
+  if(!ui.layoutRot || !res.prog || !res.prog.steps[0].mv) return 0;
+  let t = ((thetaOf(res.prog.steps[0].mv) % 360) + 540) % 360 - 180;
+  return t === -180 ? 180 : t;
+}
+let current = null;
+
+// ═════════ Inputs ═════════
+const num = (id, def = 0) => { const v = parseFloat(String($(id).value).replace(',', '.')); return isFinite(v) ? v : def; };
+
+function populateSizes(cat){
+  const sel = $('paperSize'); sel.innerHTML = '';
+  const custom = cat === 'Custom';
+  $('paperSizeField').hidden = custom; $('customFields').hidden = !custom;
+  (PAPER_CATALOG[cat] || []).forEach(([n, w, h]) => {
+    const o = document.createElement('option'); o.value = n; o.textContent = `${n} (${fmtNum(w)}×${fmtNum(h)})`; sel.appendChild(o);
+  });
+}
+function getPaper(S){
+  if(S.paperCategory === 'Custom'){
+    const w = S.customPaperW, h = S.customPaperH;
+    return { short:Math.min(w, h), long:Math.max(w, h), label:'Custom' };
+  }
+  const list = PAPER_CATALOG[S.paperCategory] || PAPER_CATALOG['DIN A'];
+  const e = list.find(x => x[0] === S.paperSizeName) || list[0];
+  return { short:Math.min(e[1], e[2]), long:Math.max(e[1], e[2]), label:e[0] };
+}
+
+function readSettings(){
+  const linked = $('gapLinked').checked, g = num('gap');
+  return {
+    paperCategory:$('paperCategory').value, paperSizeName:$('paperSize').value,
+    customPaperW:num('customW'), customPaperH:num('customH'), paperOrientation:$('orientation').value,
+    targetW:num('targetW'), targetH:num('targetH'), allowRotate:$('allowRotate').checked,
+    gapAuto:linked, gap:g, gapX:num('gapX'), gapY:num('gapY'),
+    gx: linked ? g : num('gapX'), gy: linked ? g : num('gapY'),
+    jobType:$('jobType').value, border:Math.max(0, num('minMargin')), trimMin:parseFloat($('trimMin').value) || 0,
+    minMargin: $('jobType').value === 'print' ? Math.max(0, num('minMargin')) : 0, align:$('align').value, shiftX:num('shiftX'), shiftY:num('shiftY'),
+    gapMode:$('gapMode').value, axisOrder:$('axisOrder').value, squareFirst:$('squareFirst').checked,
+    qty:Math.max(0, Math.round(num('qty'))), overs:Math.max(0, num('overs')), sheets:Math.max(1, Math.round(num('sheets', 1))),
+    caliper:Math.max(0, num('caliper')), gsm:num('gsm'), stock:$('stock').value, pick:state.pick, snap:parseFloat($('snap').value) || 0
+  };
+}
+function savableSettings(){
+  const S = readSettings(); delete S.gx; delete S.gy; delete S.minMargin;
+  S.qty = $('qty').value === '' ? '' : S.qty;
+  return S;
+}
+function applySettings(s){
+  s = Object.assign({}, DEFAULTS, s || {});
+  $('paperCategory').value = PAPER_CATALOG[s.paperCategory] ? s.paperCategory : 'DIN A';
+  populateSizes($('paperCategory').value);
+  if(s.paperSizeName && [...$('paperSize').options].some(o => o.value === s.paperSizeName)) $('paperSize').value = s.paperSizeName;
+  $('customW').value = s.customPaperW; $('customH').value = s.customPaperH;
+  $('orientation').value = s.paperOrientation || 'auto';
+  $('targetW').value = s.targetW; $('targetH').value = s.targetH;
+  $('allowRotate').checked = s.allowRotate !== false;
+  $('gapLinked').checked = s.gapAuto !== false;
+  $('gap').value = s.gap; $('gapX').value = s.gapX ?? s.gap; $('gapY').value = s.gapY ?? s.gap;
+  const legacy = s.trimMin === undefined;
+  $('jobType').value = s.jobType || ((s.minMargin || 0) > 0 ? 'print' : 'blank');
+  $('minMargin').value = s.border ?? (s.minMargin > 0 ? s.minMargin : 4);
+  $('trimMin').value = String(s.trimMin ?? 5); if(!$('trimMin').value) $('trimMin').value = '5';
+  $('align').value = legacy && s.align === 'center' ? 'auto' : (s.align || 'auto'); $('shiftX').value = s.shiftX; $('shiftY').value = s.shiftY;
+  $('gapMode').value = ['auto','stack','double'].includes(s.gapMode) ? s.gapMode : (s.gapMode === 'trim' ? 'stack' : 'auto'); $('axisOrder').value = s.axisOrder;
+  $('snap').value = String(s.snap ?? 0.5); if(!$('snap').value) $('snap').value = '0.5'; $('squareFirst').checked = !!s.squareFirst;
+  $('qty').value = s.qty === 0 ? '' : s.qty; $('overs').value = s.overs; $('sheets').value = s.sheets;
+  $('caliper').value = s.caliper; $('gsm').value = s.gsm; $('stock').value = s.stock;
+  state.pick = s.pick || '';
+  syncGapFields(); syncJob(); syncTargetFamily();
+}
+function syncJob(){ $('borderField').hidden = $('jobType').value !== 'print'; }
+function syncGapFields(){
+  const linked = $('gapLinked').checked;
+  $('gapOneField').hidden = !linked; $('gapTwoFields').hidden = linked;
+}
+
+// ═════════ Machine profiles ═════════
+let machines = null;
+function loadMachines(){
+  machines = store.get(K.machines, null);
+  if(machines && Array.isArray(machines.list)) machines.list = machines.list.filter(m => m && typeof m === 'object');
+  if(!machines || !Array.isArray(machines.list) || !machines.list.length) machines = { list:[Object.assign({}, DEFAULT_MACHINE)], active:0 };
+  machines.list.forEach(m => { if(!m.type) m.type = 'program'; if(!m.dec) m.dec = '.'; });
+  if(!machines.list.some(m => m.type === 'lever')){ machines.list.push(Object.assign({}, DEFAULT_LEVER)); store.set(K.machines, machines); }
+  machines.active = clamp(machines.active | 0, 0, machines.list.length - 1);
+}
+function refreshMachineSelect(){
+  const sel = $('machineSelect'); sel.innerHTML = '';
+  machines.list.forEach((m, i) => { const o = document.createElement('option'); o.value = i; o.textContent = m.name || `Machine ${i + 1}`; sel.appendChild(o); });
+  sel.value = machines.active;
+}
+function applyMachine(m){
+  m = Object.assign({}, DEFAULT_MACHINE, m);
+  $('m_name').value = m.name; $('m_blade').value = m.blade; $('m_depth').value = m.depth;
+  $('m_minGauge').value = m.minGauge; $('m_minTrim').value = m.minTrim; $('m_maxStack').value = m.maxStack;
+  $('m_maxPiles').value = m.maxPiles; $('m_spacer').value = m.spacer; $('m_sec').value = m.sec; $('m_prec').value = String(m.prec);
+  $('m_type').value = m.type === 'lever' ? 'lever' : 'program'; $('m_dec').value = m.dec === ',' ? ',' : '.';
+  syncTypeSeg();
+}
+function readMachine(){
+  return {
+    name:$('m_name').value.trim() || 'Machine', blade:Math.max(1, num('m_blade', 670)), depth:Math.max(1, num('m_depth', 670)),
+    minGauge:Math.max(0, num('m_minGauge')), minTrim:Math.max(0, num('m_minTrim')), maxStack:Math.max(1, num('m_maxStack', 80)),
+    maxPiles:Math.max(1, Math.round(num('m_maxPiles', 1))), spacer:Math.max(0, num('m_spacer')), sec:Math.max(0, num('m_sec')),
+    prec:parseFloat($('m_prec').value) || 0.01, type:$('m_type').value, dec:$('m_dec').value
+  };
+}
+function saveActiveMachine(){
+  machines.list[machines.active] = readMachine();
+  store.set(K.machines, machines);
+  const o = $('machineSelect').options[machines.active]; if(o) o.textContent = machines.list[machines.active].name;
+  syncTypeSeg();
+}
+function syncTypeSeg(){
+  const t = $('m_type').value || 'program';
+  document.querySelectorAll('.typeseg [data-type]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.type === t)));
+}
+function switchType(t){
+  let idx = machines.list.findIndex(m => (m.type || 'program') === t);
+  if(idx < 0){ machines.list.push(Object.assign({}, t === 'lever' ? DEFAULT_LEVER : DEFAULT_MACHINE)); idx = machines.list.length - 1; }
+  machines.active = idx; store.set(K.machines, machines);
+  refreshMachineSelect(); applyMachine(machines.list[idx]); pvStop(); render();
+  toast(t === 'lever' ? 'Manual lever cutter — loaded from the side' : 'Program cutter — loaded front to back');
+}
+
+// ═════════ Layout engine ═════════
+// Fit one axis: as many pieces as possible while every outer margin is either 0
+// or at least the minimum trim. 'auto' alignment tries centred, then flush.
+function axisFit(P, t, g, mm, align, shift, snap, T){
+  const nmax = Math.floor((P - 2 * mm + g + EPS) / (t + g));
+  if(nmax < 1) return null;
+  const aligns = align === 'auto' ? ['center', 'br', 'tl'] : [align];
+  const okM = m => m < 1e-3 || m >= T - EPS;
+  let first = null;
+  for(let n = nmax; n >= 1; n--){
+    const used = r4(n * t + (n - 1) * g), free = r4(P - used);
+    for(const al of aligns){
+      let mA = al === 'br' ? mm : al === 'tl' ? free - mm : free / 2;
+      mA += shift;
+      const clamped = mA < -EPS || mA > free + EPS;
+      mA = r4(clamp(mA, 0, free));
+      if(snap > 0){ let r = Math.round(mA / snap) * snap; if(r > free + EPS) r -= snap; mA = r4(clamp(r, 0, free)); }
+      const mB = r4(free - mA);
+      const f = { n, used, free, mA, mB, clamped, dropped:nmax - n, nmax, align:al };
+      if(!first) first = f;
+      if(!(T > 0) || (okM(mA) && okM(mB))) return f;
+    }
+  }
+  return Object.assign(first, { forced:true });
+}
+function makeLayout(S, paper, frame, rot){
+  const pw = frame === 'p' ? paper.short : paper.long, ph = frame === 'p' ? paper.long : paper.short;
+  const cw = rot ? S.targetH : S.targetW, ch = rot ? S.targetW : S.targetH;
+  const gx = S.gx, gy = S.gy, mm = S.minMargin, T = S.trimMin || 0;
+  if(cw > pw - 2 * mm + EPS || ch > ph - 2 * mm + EPS) return null;
+  // u-coordinates: X measured from RIGHT edge, Y measured from BOTTOM edge
+  const fx = axisFit(pw, cw, gx, mm, S.align, -S.shiftX, S.snap, T);
+  const fy = axisFit(ph, ch, gy, mm, S.align, S.shiftY, S.snap, T);
+  if(!fx || !fy) return null;
+  const cols = fx.n, rows = fy.n;
+  return {
+    frame, rot, key: frame + (rot ? 'r' : ''), pw, ph, cellW:cw, cellH:ch, cols, rows, count:cols * rows,
+    gx, gy, usedW:fx.used, usedH:fy.used, mAx:fx.mA, mBx:fx.mB, mAy:fy.mA, mBy:fy.mB, clamped:fx.clamped || fy.clamped,
+    dropX:fx.dropped, dropY:fy.dropped, maxCount:fx.nmax * fy.nmax, forced:!!(fx.forced || fy.forced), alignX:fx.align, alignY:fy.align,
+    paperLabel:paper.label, util:cols * rows * cw * ch / (pw * ph)
+  };
+}
+
+function axisDef(L, ax){
+  return ax === 'x'
+    ? { ax:'x', P:L.pw, n:L.cols, t:L.cellW, g:L.gx, mA:L.mAx, mB:L.mBx, len:L.ph, A:'right', B:'left' }
+    : { ax:'y', P:L.ph, n:L.rows, t:L.cellH, g:L.gy, mA:L.mAy, mB:L.mBy, len:L.pw, A:'bottom', B:'top' };
+}
+// Internal cut positions along one axis (u from edge A). mode 'double' cuts both sides of every gap;
+// 'trim' cuts each gap only once (gap stays on the strip and is removed in a trim pass).
+function axisEdges(d, mode){
+  // 'double': both sides of every gap are cut. 'stack': each strip is cut at the
+  // start of its piece and keeps the waste behind it (gap or far margin); all
+  // those strips are later stacked and trimmed in one stroke.
+  const p = d.t + d.g, out = [];
+  if(d.mA > EPS) out.push(d.mA);
+  for(let k = 0; k < d.n; k++){
+    const s = d.mA + k * p, e = s + d.t;
+    if(k > 0) out.push(s);
+    if(mode === 'double') out.push(e);
+  }
+  const uniq = [];
+  out.map(r4).sort((a, b) => a - b).forEach(v => {
+    if(v > 1e-4 && v < d.P - 1e-4 && (!uniq.length || v - uniq[uniq.length - 1] > 1e-4)) uniq.push(v);
+  });
+  return uniq;
+}
+function segClass(a, b, d){
+  const w = r4(b - a), p = d.t + d.g, end = d.mA + d.n * d.t + (d.n - 1) * d.g;
+  if(b <= d.mA + 1e-4 || a >= end - 1e-4) return { type:'waste', w };
+  const k = Math.round((a - d.mA) / p);
+  if(k >= 0 && k < d.n && Math.abs(a - (d.mA + k * p)) < 1e-3){
+    if(Math.abs(w - d.t) < 1e-3) return { type:'piece', w };
+    const nextS = k < d.n - 1 ? d.mA + (k + 1) * p : d.P;
+    if(w > d.t && b <= nextS + 1e-3) return { type:'pieceTrail', w, trail:r4(w - d.t) };
+  }
+  if(Math.abs(w - d.g) < 1e-3) return { type:'gap', w };
+  return { type:'mixed', w };
+}
+
+// Back-gauge planner for one axis. The stack stays against the gauge and the gauge moves
+// toward the blade (largest distance first), so every offcut falls off the operator side.
+// If the next position is closer than the min gauge distance, the stack is turned 180°;
+// if neither side works, a spacer block is used.
+function plan1D(d, edges, M, start, squareFirst){
+  let lo = 0, hi = d.P, side = start, rest = edges.slice();
+  const ops = []; let turns = 0, spacerN = 0, spacerShort = 0, overDepth = 0;
+  const dist = (b, sd) => sd === 'A' ? b - lo : hi - b;
+  const ok = v => v >= M.minGauge - EPS && v <= M.depth + EPS;
+  const cut = (b, sd) => {
+    if(sd !== side){ ops.push({ kind:'turn', side:sd, edgeU: sd === 'A' ? lo : hi, lo, hi }); side = sd; turns++; }
+    const dd = r4(dist(b, sd)); let spacer = 0, flag = null, need = 0;
+    if(dd < M.minGauge - EPS){
+      need = r4(M.minGauge - dd); spacer = M.spacer; spacerN++;
+      if(spacer + EPS < need){ flag = 'spacerShort'; spacerShort++; } else flag = 'spacer';
+    } else if(dd > M.depth + EPS){ flag = 'overDepth'; overDepth++; }
+    const removed = sd === 'A' ? [b, hi] : [lo, b];
+    ops.push({ kind:'cut', side:sd, u:b, d:dd, lo, hi, gauge:r4(dd + (flag && flag.startsWith('spacer') ? spacer : 0)), spacer, need, flag,
+      removed, gaugeU: sd === 'A' ? lo : hi, seg:segClass(removed[0], removed[1], d) });
+    if(sd === 'A') hi = b; else lo = b;
+    rest = rest.filter(x => Math.abs(x - b) > 1e-6);
+  };
+  const find = v => rest.find(x => Math.abs(x - v) < 1e-3);
+  if(squareFirst && rest.length >= 2){
+    const nearE = d.mA > EPS ? find(r4(d.mA)) : undefined;
+    const farE = d.mB > EPS ? find(r4(d.P - d.mB)) : undefined;
+    const other = start === 'A' ? 'B' : 'A';
+    const e1 = start === 'A' ? farE : nearE, e2 = start === 'A' ? nearE : farE;
+    if(e1 !== undefined && ok(dist(e1, start))) cut(e1, start);
+    if(e2 !== undefined && ok(dist(e2, other))) cut(e2, other);
+  }
+  while(rest.length){
+    const bA = Math.max(...rest), bB = Math.min(...rest);
+    const cur = side === 'A' ? { b:bA, sd:'A' } : { b:bB, sd:'B' };
+    const oth = side === 'A' ? { b:bB, sd:'B' } : { b:bA, sd:'A' };
+    const dc = dist(cur.b, cur.sd), dO = dist(oth.b, oth.sd);
+    if(ok(dc)) cut(cur.b, cur.sd);
+    else if(ok(dO)) cut(oth.b, oth.sd);
+    else {
+      const pick = (dc <= M.depth + EPS && (dc >= dO || dO > M.depth + EPS)) ? cur : oth;
+      cut(pick.b, pick.sd);
+    }
+  }
+  return { ops, start, turns, spacerN, spacerShort, overDepth, cuts:ops.filter(o => o.kind === 'cut').length,
+    keep:{ range:[lo, hi], seg:segClass(lo, hi, d) } };
+}
+function bestPlan(d, edges, M, sq){
+  const score = p => p.overDepth * 1e6 + p.spacerShort * 1e5 + p.spacerN * 1e3 + p.turns;
+  const a = plan1D(d, edges, M, 'A', sq), b = plan1D(d, edges, M, 'B', sq);
+  return score(b) < score(a) ? b : a;
+}
+
+function buildProgram(L, S, M, order, m1, m2){
+  const first = axisDef(L, order), second = axisDef(L, order === 'x' ? 'y' : 'x');
+  const sheets = L.sheets, H = sheets * S.caliper / 1000;
+  const p1 = bestPlan(first, axisEdges(first, m1), M, S.squareFirst);
+  const p2 = bestPlan(second, axisEdges(second, m2), M, S.squareFirst);
+  const steps = [], issues = [];
+  let strokes = 0, trimPasses = 0;
+  const lifts1 = Math.max(1, Math.ceil(H / M.maxStack - 1e-9));
+  const pilesFor = len => Math.max(1, Math.min(M.maxPiles, Math.floor((M.blade + 5) / (len + 5))));
+  const addPlan = (plan, def, lifts, phase, onStrips) => {
+    const at = steps.length;
+    plan.ops.forEach(op => steps.push(Object.assign({ ax:def.ax, def, lifts, phase, onStrips }, op)));
+    const cuts = steps.slice(at).filter(s => s.kind === 'cut');
+    if(cuts.length) cuts[cuts.length - 1].keep = plan.keep;
+  };
+  const gaugeFor = d => {
+    if(d < M.minGauge - EPS){ const need = r4(M.minGauge - d); return { spacer:M.spacer, need, flag: M.spacer + EPS < need ? 'spacerShort' : 'spacer', gauge:r4(d + M.spacer) }; }
+    if(d > M.depth + EPS) return { spacer:0, need:0, flag:'overDepth', gauge:r4(d) };
+    return { spacer:0, need:0, flag:null, gauge:r4(d) };
+  };
+  const addTrim = (def, mode, phase, onStrips, strips, stripLen) => {
+    if(mode !== 'stack') return;
+    const trailG = def.n > 1 && def.g > EPS ? def.n - 1 : 0, trailM = def.mB > EPS ? 1 : 0;
+    if(!trailG && !trailM) return;
+    const count = (trailG + trailM) * strips, piles = pilesFor(stripLen);
+    const lifts = Math.max(1, Math.ceil(count * H / (M.maxStack * piles) - 1e-9));
+    const p = def.t + def.g;
+    const region = trailG ? [r4(def.mA), r4(def.mA + p)] : [r4(def.mA + (def.n - 1) * p), def.P];
+    const us = [];
+    for(let k = 0; k < def.n; k++) if(k < def.n - 1 ? trailG : trailM) us.push(r4(def.mA + k * p + def.t));
+    const widths = []; if(trailG) widths.push(def.g); if(trailM) widths.push(def.mB);
+    steps.push(Object.assign({ kind:'trim', ax:def.ax, def, side:'A', d:r4(def.t), count, lifts, piles, phase, onStrips, us, region,
+      u:r4(region[0] + def.t), trailW:Math.min(...widths), trailMax:Math.max(...widths), unit: onStrips ? 'piece stacks' : 'strips' }, gaugeFor(def.t)));
+    strokes += lifts; trimPasses++;
+  };
+  if(p1.cuts > 0){
+    if(first.len > M.blade + EPS) issues.push({ sev:'error', t:'Sheet wider than the blade', x:`The cut line runs across ${fmtNum(first.len)} mm — your blade is ${fmtNum(M.blade)} mm.` });
+    steps.push({ kind:'load', ax:first.ax, def:first, side:p1.start, lifts:lifts1, phase:1, sheets, H });
+    addPlan(p1, first, lifts1, 1, false);
+    strokes += p1.cuts * lifts1;
+    addTrim(first, m1, 1, false, 1, first.len);
+  }
+  let piles2 = 1, lifts2 = 0;
+  if(p2.cuts > 0){
+    const strips = p1.cuts > 0 ? first.n : 1;
+    const stripW = p1.cuts > 0 ? first.t : first.P;
+    if(p1.cuts === 0 && second.len > M.blade + EPS) issues.push({ sev:'error', t:'Sheet wider than the blade', x:`The cut line runs across ${fmtNum(second.len)} mm — your blade is ${fmtNum(M.blade)} mm.` });
+    piles2 = p1.cuts > 0 ? Math.max(1, Math.min(strips, pilesFor(stripW))) : 1;
+    lifts2 = Math.max(1, Math.ceil(strips * H / (M.maxStack * piles2) - 1e-9));
+    steps.push(p1.cuts > 0
+      ? { kind:'rotate', ax:second.ax, def:second, side:p2.start, strips, piles:piles2, lifts:lifts2, phase:2 }
+      : { kind:'load', ax:second.ax, def:second, side:p2.start, lifts:lifts2, phase:2, sheets, H });
+    addPlan(p2, second, lifts2, 2, p1.cuts > 0);
+    strokes += p2.cuts * lifts2;
+    addTrim(second, m2, 2, p1.cuts > 0, strips, stripW);
+  }
+  steps.push({ kind:'done', phase:3 });
+
+  let thinN = 0;
+  const TW = Math.max(M.minTrim, S.trimMin || 0);
+  steps.forEach(s => {
+    if(s.kind === 'cut'){
+      if((s.seg.type === 'waste' || s.seg.type === 'gap') && s.seg.w < TW - EPS){ s.thin = s.seg.w; thinN++; }
+      if(s.keep && s.keep.seg.type === 'waste' && s.keep.seg.w < TW - EPS) s.keepThin = true;
+    }
+    if(s.kind === 'trim' && s.trailW < TW - EPS){ s.thin = s.trailW; thinN++; }
+  });
+  const cnt = f => steps.filter(f).length;
+  const spacerN = cnt(s => s.flag === 'spacer' || s.flag === 'spacerShort'), spacerShort = cnt(s => s.flag === 'spacerShort');
+  const overDepth = cnt(s => s.flag === 'overDepth'), turns = cnt(s => s.kind === 'turn');
+  attachMv(steps, L, first, second, p1, sheets);
+  const errors = issues.filter(i => i.sev === 'error').length;
+  const score = errors * 1e8 + overDepth * 1e7 + spacerShort * 1e6 + spacerN * 1e4 + strokes * 10 + trimPasses * 4 + turns * 3;
+  return { order, m1, m2, steps, strokes, cuts:cnt(s => s.kind === 'cut') + trimPasses, trimPasses, issues, turns, spacerN, spacerShort, overDepth,
+    thinN, lifts1, lifts2, piles2, H, sheets, first, second, p1, p2, score };
+}
+// Per-step state for the machine (top-down) view: which part of the sheet is on
+// the table, how it is oriented and where the gauge sits.
+function attachMv(steps, L, first, second, p1, sheets){
+  const c1 = [0, second.P];
+  const c2 = p1.cuts > 0 ? [r4(first.mA), r4(first.mA + first.t)] : [0, first.P];
+  let piles = 1;
+  steps.forEach((st, i) => {
+    const cross = st.phase === 1 ? c1 : c2;
+    const nx = steps.slice(i + 1).find(s => (s.kind === 'cut' || s.kind === 'trim') && s.phase === st.phase);
+    const spOf = s => s && (s.flag === 'spacer' || s.flag === 'spacerShort') ? s.spacer : 0;
+    let mv = null;
+    if(st.kind === 'load'){ piles = 1; mv = { ax:st.ax, side:st.side, lo:0, hi:st.def.P, c:cross, g: nx ? nx.d : st.def.P, sp:spOf(nx), piles, label:`${sheets} sheets` }; }
+    else if(st.kind === 'rotate'){ piles = st.piles; mv = { ax:st.ax, side:st.side, lo:0, hi:st.def.P, c:cross, g: nx ? nx.d : st.def.P, sp:spOf(nx), piles, label:`${st.strips} strips` }; }
+    else if(st.kind === 'turn') mv = { ax:st.ax, side:st.side, lo:st.lo, hi:st.hi, c:cross, g: nx ? nx.d : st.hi - st.lo, sp:spOf(nx), piles };
+    else if(st.kind === 'cut') mv = { ax:st.ax, side:st.side, lo:st.lo, hi:st.hi, c:cross, g:st.d, sp:spOf(st), b:st.u, piles, seg:st.seg };
+    else if(st.kind === 'trim') mv = { ax:st.ax, side:'A', lo:st.region[0], hi:st.region[1], c:cross, g:st.d, sp:spOf(st), b:st.u, piles:Math.min(st.piles, st.count), trim:true, label:`${st.count} ${st.unit}` };
+    else if(st.kind === 'done') mv = { ax:'y', side:'B', lo:r4(L.mAy), hi:r4(L.mAy + L.cellH), c:[r4(L.mAx), r4(L.mAx + L.cellW)], g:r4(L.cellH + 20), sp:0, piles:1, done:true };
+    st.mv = mv;
+  });
+}
+function bestProgram(L, S, M){
+  const orders = S.axisOrder === 'auto' ? ['x', 'y'] : [S.axisOrder];
+  const modes = d => {
+    const reach = d.t <= M.depth + EPS && (d.t >= M.minGauge - EPS || d.t + M.spacer >= M.minGauge - EPS);
+    if(d.n < 2 || S.gapMode === 'double' || !reach) return ['double'];
+    if(S.gapMode === 'stack') return ['stack'];
+    return ['double', 'stack'];
+  };
+  let best = null, bestD = null;
+  orders.forEach(o => {
+    const f = axisDef(L, o), s = axisDef(L, o === 'x' ? 'y' : 'x');
+    modes(f).forEach(m1 => modes(s).forEach(m2 => {
+      const p = buildProgram(L, S, M, o, m1, m2);
+      if(!best || p.score < best.score) best = p;
+      if(m1 === 'double' && m2 === 'double' && (!bestD || p.score < bestD.score)) bestD = p;
+    }));
+  });
+  if(bestD && best !== bestD && !bestD.issues.length) best.doubleStrokes = bestD.strokes;
+  return best;
+}
+
+function mixedExtra(L, S){
+  if(!S.allowRotate || Math.abs(L.cellW - L.cellH) < EPS) return 0;
+  const mm = S.minMargin, tw = L.cellH, th = L.cellW; let best = 0;
+  const sw = L.pw - L.usedW - 2 * mm - L.gx;
+  if(sw > 0){ const c = Math.floor((sw + L.gx + EPS) / (tw + L.gx)), r = Math.floor((L.ph - 2 * mm + L.gy + EPS) / (th + L.gy)); if(c > 0 && r > 0) best = Math.max(best, c * r); }
+  const sh = L.ph - L.usedH - 2 * mm - L.gy;
+  if(sh > 0){ const c = Math.floor((L.pw - 2 * mm + L.gx + EPS) / (tw + L.gx)), r = Math.floor((sh + L.gy + EPS) / (th + L.gy)); if(c > 0 && r > 0) best = Math.max(best, c * r); }
+  return best;
+}
+
+function computeAll(){
+  const S = readSettings(), M = readMachine(); PREC = M.prec;
+  const res = { S, M, alerts:[] };
+  const paper = getPaper(S); res.paper = paper;
+  if(!(paper.short > 0 && paper.long > 0)) return Object.assign(res, { error:'Enter a sheet size.' });
+  if(!(S.targetW > 0 && S.targetH > 0)) return Object.assign(res, { error:'Enter the finished size.' });
+  if(S.gx < 0 || S.gy < 0 || S.minMargin < 0) return Object.assign(res, { error:'Gaps and margins can’t be negative.' });
+  const frames = S.paperOrientation === 'portrait' ? ['p'] : S.paperOrientation === 'landscape' ? ['l'] : ['p', 'l'];
+  const rots = S.allowRotate ? [false, true] : [false];
+  let cands = [];
+  frames.forEach(f => rots.forEach(r => { const L = makeLayout(S, paper, f, r); if(L) cands.push(L); }));
+  if(!cands.length) return Object.assign(res, { error:`${fmtNum(S.targetW)}×${fmtNum(S.targetH)} mm doesn’t fit on ${paper.label} (${fmtNum(paper.long)}×${fmtNum(paper.short)} mm)${S.minMargin > 0 ? ` with ${fmtNum(S.minMargin)} mm edge margins` : ''}.` });
+  cands.forEach(L => {
+    L.sheets = S.qty > 0 ? Math.max(1, Math.ceil(S.qty * (1 + S.overs / 100) / L.count)) : S.sheets;
+    L.prog = bestProgram(L, S, M);
+  });
+  cands.sort((a, b) => b.count - a.count || a.prog.score - b.prog.score || (a.rot - b.rot) || (a.frame === 'p' ? -1 : 1));
+  const seen = new Set();
+  cands = cands.filter(L => {
+    const k = (L.frame === 'p' ? [L.cols, L.rows, L.cellW, L.cellH, L.gx, L.gy] : [L.rows, L.cols, L.cellH, L.cellW, L.gy, L.gx]).join('|');
+    if(seen.has(k)) return false; seen.add(k); return true;
+  });
+  const L = cands.find(c => c.key === state.pick) || cands[0];
+  if(S.trimMin > 0){
+    const S0 = Object.assign({}, S, { trimMin:0 }); let b0 = null;
+    frames.forEach(f => rots.forEach(r => { const x = makeLayout(S0, paper, f, r); if(x && (!b0 || x.count > b0.count)) b0 = x; }));
+    if(b0 && b0.count > cands[0].count){
+      const ms = [b0.mAx, b0.mBx, b0.mAy, b0.mBy].filter(m => m > 1e-3 && m < S.trimMin - EPS);
+      res.ruleCost = { count:b0.count, thin: ms.length ? Math.min(...ms) : null };
+    }
+  }
+  Object.assign(res, { cands, L, prog:L.prog });
+  res.alerts = buildAlerts(res);
+  return res;
+}
+
+// ═════════ Alerts ═════════
+function buildAlerts(res){
+  const { S, M, L, prog } = res, out = [];
+  prog.issues.forEach(i => out.push({ sev:i.sev, t:i.t, x:i.x }));
+  if(prog.overDepth) out.push({ sev:'error', t:'Beyond gauge travel', x:`${plural(prog.overDepth, 'cut')} need more than the ${fmtNum(M.depth)} mm max gauge.` });
+  if(prog.spacerShort){
+    const need = Math.max(...prog.steps.filter(s => s.flag === 'spacerShort').map(s => s.need));
+    out.push({ sev:'error', t:'Closer than min. gauge', x:`${plural(prog.spacerShort, 'cut')} can’t be reached from either side (min. gauge ${fmtNum(M.minGauge)} mm). Use a spacer block of at least ${fmtNum(need)} mm.`, fx:[['Set spacer ' + fmtNum(Math.ceil(need)) + ' mm', 'spacer:' + Math.ceil(need)]] });
+  } else if(prog.spacerN){
+    out.push({ sev:'info', t:'Spacer block', x:`${plural(prog.spacerN, 'cut')} use the ${fmtNum(M.spacer)} mm spacer block — gauge values already include it.` });
+  }
+  if(L.clamped) out.push({ sev:'warn', t:'Print shift too large', x:'The shift pushes the layout off the sheet; it was limited to the sheet edge.' });
+  const TW = Math.max(M.minTrim, S.trimMin || 0);
+  if(res.ruleCost && L === res.cands[0]){
+    const rc = res.ruleCost;
+    out.push({ sev:'info', t:`${L.count} instead of ${rc.count} pieces`, x:`Fitting ${rc.count} would leave ${rc.thin != null ? `a ${fmtNum(rc.thin)} mm` : 'a thin'} trim at the sheet edge. A row/column was dropped so every trim is at least ${fmtNum(S.trimMin)} mm.`, fx:[[`Allow thin trims (${rc.count} pcs)`, 'trimMin:0']] });
+  }
+  if(L.alignX !== 'center' && S.align === 'auto' || L.alignY !== 'center' && S.align === 'auto')
+    out.push({ sev:'info', t:'Flush layout', x:`Centring would leave trims under ${fmtNum(S.trimMin)} mm, so the layout sits flush to one edge — all waste comes off in one clean strip.` });
+  const thin = [];
+  const chk = (w, name) => { if(w > 1e-3 && w < TW - EPS) thin.push(`${name} ${fmtNum(w)} mm`); };
+  chk(L.mBx, 'left margin'); chk(L.mAx, 'right margin'); chk(L.mBy, 'top margin'); chk(L.mAy, 'bottom margin');
+  if(thin.length){
+    const fx = [];
+    if(!(S.trimMin > 0)) fx.push(['Avoid trims under 5 mm', 'trimMin:5']);
+    if(S.align === 'center') fx.push(['Auto position', 'align:auto']);
+    out.push({ sev:'warn', big:true, t:'⚠ Thin trim', x:`${thin.join(', ')} — below ${fmtNum(TW)} mm. Thin offcuts bend away from the blade, cut crooked and dull it.`, fx });
+  }
+  const gapThin = [S.gx, S.gy].some((g, i) => g > EPS && g < TW - EPS && (i === 0 ? L.cols : L.rows) > 1);
+  if(gapThin) out.push({ sev:'warn', big:true, t:'⚠ Thin gap strips', x:`The gap is below ${fmtNum(TW)} mm, so every gap strip is a thin trim. Use 0 (one shared cut) or at least ${fmtNum(TW)} mm.`, fx:[['Gap 0', 'gap:0'], ['Gap ' + fmtNum(TW), 'gap:' + TW]] });
+  if(S.gapMode === 'stack' && [prog.first, prog.second].some(d => d.n > 1 && d.t < M.minGauge - EPS && d.t + M.spacer < M.minGauge - EPS))
+    out.push({ sev:'info', t:'Stack & trim not possible', x:`Pieces narrower than the ${fmtNum(M.minGauge)} mm min. gauge can’t be trimmed at the gauge — cutting each gap twice there.` });
+  if(prog.doubleStrokes && prog.doubleStrokes > prog.strokes)
+    out.push({ sev:'info', t:'Stacked cuts', x:`Strips are cut with their waste attached, then stacked and trimmed together — ${prog.doubleStrokes - prog.strokes} fewer blade strokes than cutting every gap twice.` });
+  if(S.snap > 0){
+    const off = v => Math.abs(v / S.snap - Math.round(v / S.snap)) > 1e-6;
+    const bad = [['width', L.cellW], ['height', L.cellH], ['gap', L.gx], ['gap', L.gy]].filter(([, v]) => off(v));
+    if(bad.length){
+      const [nm, v] = bad[0], lo = Math.floor(v / S.snap) * S.snap, hi = lo + S.snap;
+      out.push({ sev:'warn', t:'Uneven gauge values', x:`The ${nm} ${fmtNum(v)} mm is not a multiple of ${fmtNum(S.snap)} mm, so some gauge values will be uneven. Use ${fmtNum(lo)} or ${fmtNum(hi)} mm if you can.` });
+    }
+    const edge = [L.pw, L.ph].filter(off);
+    if(edge.length && !bad.length) out.push({ sev:'info', t:'Uneven sheet size', x:`The sheet (${fmtNum(edge[0])} mm) is not on a ${fmtNum(S.snap)} mm grid — gauge values after turning the stack may be uneven. Square up first to fix that.` });
+  }
+  if(L.mAx + EPS < S.minMargin || L.mBx + EPS < S.minMargin || L.mAy + EPS < S.minMargin || L.mBy + EPS < S.minMargin)
+    out.push({ sev:'warn', t:'Below min. margin', x:'The print shift moves pieces into the minimum edge margin.' });
+  const extra = mixedExtra(L, S);
+  if(extra > 0) out.push({ sev:'info', t:`+${extra} possible`, x:`The leftover strip fits ${plural(extra, 'more piece')} turned 90° (mixed layout). Not included in the program — cut that strip separately.` });
+  if(prog.H > M.maxStack + EPS) out.push({ sev:'info', t:'Several lifts', x:`${prog.sheets} sheets ≈ ${fmtNum(prog.H)} mm stack — split into ${prog.lifts1} lifts of max ${fmtNum(M.maxStack)} mm. Run each pass once per lift.` });
+  const mt = loadMaint();
+  if(mt.blade >= mt.bladeLimit) out.push({ sev:'warn', t:'Blade due', x:`${mt.blade.toLocaleString('de-DE')} strokes since sharpening (interval ${mt.bladeLimit.toLocaleString('de-DE')}).` });
+  if(mt.stick >= mt.stickLimit) out.push({ sev:'warn', t:'Cutting stick', x:`${mt.stick.toLocaleString('de-DE')} strokes since the cutting stick was turned — turn or replace it.` });
+  return out;
+}
+
+// ═════════ Step text ═════════
+const isLever = () => !!(current && current.M.type === 'lever');
+const gaugeWord = () => isLever() ? 'the left stop' : 'the back gauge (far side)';
+const guideWord = () => isLever() ? 'Push it against the top fence.' : 'Jog it against the left side guide.';
+const edgeName = (def, side) => (side === 'A' ? def.A : def.B).toUpperCase();
+function flagTags(st, v){
+  if(st.flag === 'spacer') v.tags.push(['ok', `spacer ${fmtNum(st.spacer)} mm in front of the gauge`]);
+  if(st.flag === 'spacerShort') v.tags.push(['err', `needs spacer ≥ ${fmtNum(st.need)} mm`]);
+  if(st.flag === 'overDepth') v.tags.push(['err', 'beyond max gauge']);
+  if(st.thin !== undefined) v.tags.push(['warn', `thin trim ${fmtNum(st.thin)} mm`]);
+}
+function stepView(st, prog){
+  const v = { act:'', val:null, desc:'', tags:[] };
+  const passName = st.ax === 'x' ? 'red' : 'blue';
+  switch(st.kind){
+    case 'load':
+      v.act = 'Load';
+      v.desc = `${plural(st.sheets, 'sheet')}${st.H > 0 ? ` (≈${fmtNum(st.H)} mm)` : ''}, printed side up. The layout’s ${edgeName(st.def, st.side)} edge goes against ${gaugeWord()}. ${guideWord()}`;
+      if(st.lifts > 1) v.tags.push(['warn', `${st.lifts} lifts — repeat this pass per lift`]);
+      break;
+    case 'turn':
+      v.act = 'Turn 180°';
+      v.desc = `Spin the stack end-for-end, printed side stays up — the layout’s ${edgeName(st.def, st.side)} edge against ${gaugeWord()}.`;
+      break;
+    case 'rotate':
+      v.act = 'Rotate 90°';
+      v.desc = `Stack all ${st.strips} strips${st.piles > 1 ? ` (up to ${st.piles} piles side by side)` : ''}, printed side up — the layout’s ${edgeName(st.def, st.side)} edge against ${gaugeWord()}.`;
+      if(st.lifts > 1) v.tags.push(['warn', `${st.lifts} lifts`]);
+      break;
+    case 'cut': {
+      v.act = `Cut · ${passName}`; v.val = st.gauge;
+      const w = fmtNum(st.seg.w), unit = st.onStrips ? 'Pieces' : 'Strip';
+      v.desc = ({
+        piece: `${unit} ${w} mm ${st.onStrips ? 'fall off — finished' : 'falls off — set aside'}.`,
+        pieceTrail: `${unit} + ${fmtNum(st.seg.trail)} mm waste ${st.onStrips ? 'fall' : 'falls'} off — set aside for the stack trim.`,
+        waste: `Offcut ${w} mm — discard.`,
+        gap: `Gap strip ${w} mm — discard.`,
+        mixed: `Section ${w} mm falls off.`
+      })[st.seg.type];
+      if(st.keep){
+        const k = st.keep.seg, kw = fmtNum(k.w), what = st.onStrips ? 'pieces' : 'strip';
+        v.desc += k.type === 'waste' ? ` Left at the gauge: ${kw} mm offcut — discard.` :
+                  k.type === 'piece' ? ` Left at the gauge: ${what} ${kw} mm — keep.` :
+                  k.type === 'pieceTrail' ? ` Left at the gauge: ${what} + ${fmtNum(k.trail)} mm waste — set aside for the stack trim.` :
+                  ` Left at the gauge: ${kw} mm.`;
+      }
+      flagTags(st, v);
+      if(st.keepThin) v.tags.push(['warn', 'thin offcut left at the gauge']);
+      break;
+    }
+    case 'trim': {
+      v.act = 'Stack & trim'; v.val = st.gauge;
+      const ww = st.trailW !== st.trailMax ? `${fmtNum(st.trailW)}–${fmtNum(st.trailMax)}` : fmtNum(st.trailW);
+      v.desc = `Gather the ${st.count} ${st.unit} you set aside and stack them${st.piles > 1 ? ` (up to ${st.piles} piles side by side)` : ''}, clean piece edge against ${gaugeWord()}. One cut trims the ${ww} mm waste off all of them.`;
+      if(st.lifts > 1) v.tags.push(['', `${st.lifts} lifts`]);
+      flagTags(st, v);
+      break;
+    }
+    case 'done':
+      v.act = 'Done';
+      v.desc = `${(current.L.count * prog.sheets).toLocaleString('de-DE')} pieces · ${plural(prog.strokes, 'blade stroke')}.`;
+      break;
+  }
+  return v;
+}
+
+// ═════════ Diagram ═════════
+let svgUid = 0;
+function buildSvg(res, mode, rot = 0){
+  const L = res.L, prog = res.prog, uid = 'g' + (++svgUid);
+  const pw = L.pw, ph = L.ph, big = Math.max(pw, ph);
+  const R = clamp(big * 0.026, 3.6, 16), pad = R * 7.6;
+  const cr = (cx, cy, inner) => rot ? `<g transform="rotate(${-rot} ${r4(cx)} ${r4(cy)})">${inner}</g>` : inner;
+  const vb = Math.abs(rot) === 90 ? [pw / 2 - ph / 2 - pad, ph / 2 - pw / 2 - pad, ph + 2 * pad, pw + 2 * pad] : [-pad, -pad, pw + 2 * pad, ph + 2 * pad];
+  const X = u => r4(pw - u), Y = u => r4(ph - u);
+  const colSpan = [X(L.mAx + L.usedW), X(L.mAx)], rowSpan = [Y(L.mAy + L.usedH), Y(L.mAy)];
+  const hs = r4(big * 0.012);
+  let s = `<svg class="dg dg-${mode}" viewBox="${vb.map(r4).join(' ')}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${L.count} pieces on ${esc(L.paperLabel)}">`;
+  s += `<defs><pattern id="${uid}" width="${hs}" height="${hs}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${hs}" height="${hs}" fill="#e9ebe6"/><line x1="0" y1="0" x2="0" y2="${hs}" stroke="#d0d4cd" stroke-width="${r4(hs * 0.45)}"/></pattern></defs>`;
+  s += `<g transform="rotate(${rot} ${r4(pw / 2)} ${r4(ph / 2)})">`;
+  s += `<rect x="0" y="0" width="${pw}" height="${ph}" fill="url(#${uid})"/>`;
+  const px = L.cellW + L.gx, py = L.cellH + L.gy;
+  let cells = '';
+  if(L.count <= 600){
+    for(let c = 0; c < L.cols; c++) for(let r = 0; r < L.rows; r++)
+      cells += `<rect x="${X(L.mAx + c * px + L.cellW)}" y="${Y(L.mAy + r * py + L.cellH)}" width="${L.cellW}" height="${L.cellH}"/>`;
+  } else cells = `<rect x="${colSpan[0]}" y="${rowSpan[0]}" width="${L.usedW}" height="${L.usedH}"/>`;
+  s += `<g class="cells">${cells}</g>`;
+  { // TOP marker in the centre piece — turns with the sheet
+    const mc = Math.floor((L.cols - 1) / 2), mr = Math.floor((L.rows - 1) / 2);
+    const cx = X(L.mAx + mc * px + L.cellW / 2), cy = Y(L.mAy + mr * py + L.cellH / 2);
+    const z = r4(clamp(Math.min(L.cellW, L.cellH) * .14, R * .7, R * 2.2));
+    s += `<g class="topmk" transform="translate(${cx} ${cy})"><path d="M0 ${r4(-z * 1.5)} L${r4(z * .8)} ${r4(-z * .4)} L${r4(-z * .8)} ${r4(-z * .4)}Z"/><text y="${r4(z * .85)}" font-size="${z}">TOP</text></g>`;
+  }
+
+  let under = '', lines = '', over = '';
+  const bx = [], by = [];
+  const fsD = R * 1.25;
+  const gaugeBar = (ax, u, ext, i) => {
+    if(ax === 'x'){ const x = X(u), ty = r4(ph + R * 2.2); return `<line class="gbar" x1="${x}" y1="${ext[0]}" x2="${x}" y2="${ext[1]}"/>` + cr(x, ty, `<text class="glbl" x="${x}" y="${ty}" font-size="${r4(R)}" text-anchor="middle" dominant-baseline="middle">GAUGE</text>`); }
+    const y = Y(u), tx = r4(pw + R * 3.4); return `<line class="gbar" x1="${ext[0]}" y1="${y}" x2="${ext[1]}" y2="${y}"/>` + cr(tx, y, `<text class="glbl" x="${tx}" y="${y}" font-size="${r4(R)}" text-anchor="middle" dominant-baseline="middle">GAUGE</text>`);
+  };
+  const dim = (ax, u1, u2, at, label) => {
+    const head = R * 0.9, tw = label.length * fsD * 0.6 + R;
+    if(ax === 'x'){
+      const x1 = X(u1), x2 = X(u2), dir = x2 < x1 ? -1 : 1, back = r4(x2 - dir * head);
+      return `<g class="dim"><line x1="${x1}" y1="${at}" x2="${back}" y2="${at}"/><polygon points="${x2},${at} ${back},${r4(at - head * .55)} ${back},${r4(at + head * .55)}"/>` +
+        cr((x1 + x2) / 2, at - fsD * 1.1, `<rect x="${r4((x1 + x2) / 2 - tw / 2)}" y="${r4(at - fsD * 1.75)}" width="${r4(tw)}" height="${r4(fsD * 1.3)}" rx="${r4(R * .3)}"/><text x="${r4((x1 + x2) / 2)}" y="${r4(at - fsD * .72)}" font-size="${r4(fsD)}">${label}</text>`) + `</g>`;
+    }
+    const y1 = Y(u1), y2 = Y(u2), dir = y2 < y1 ? -1 : 1, back = r4(y2 - dir * head);
+    return `<g class="dim"><line x1="${at}" y1="${y1}" x2="${at}" y2="${back}"/><polygon points="${at},${y2} ${r4(at - head * .55)},${back} ${r4(at + head * .55)},${back}"/>` +
+      cr(at + R * .5 + tw / 2, (y1 + y2) / 2, `<rect x="${r4(at + R * .5)}" y="${r4((y1 + y2) / 2 - fsD * .65)}" width="${r4(tw)}" height="${r4(fsD * 1.3)}" rx="${r4(R * .3)}"/><text x="${r4(at + R * .5 + tw / 2)}" y="${r4((y1 + y2) / 2 + fsD * .35)}" font-size="${r4(fsD)}">${label}</text>`) + `</g>`;
+  };
+  const fullX = [0, ph], fullY = [0, pw];
+  prog.steps.forEach((st, i) => {
+    const n = i + 1;
+    if(st.kind === 'cut' || st.kind === 'trim'){
+      const ext = st.onStrips ? (st.ax === 'x' ? rowSpan : colSpan) : (st.ax === 'x' ? fullX : fullY);
+      const us = st.kind === 'cut' ? [st.u] : st.us;
+      const cls = st.kind === 'trim' ? 'ax-t' : 'ax-' + st.ax;
+      let seg = '';
+      us.forEach(u => {
+        seg += st.ax === 'x' ? `<line x1="${X(u)}" y1="${ext[0]}" x2="${X(u)}" y2="${ext[1]}" pathLength="1"/>` : `<line x1="${ext[0]}" y1="${Y(u)}" x2="${ext[1]}" y2="${Y(u)}" pathLength="1"/>`;
+      });
+      lines += `<g class="cl ${cls}" data-step="${i}">${seg}</g>`;
+      (st.ax === 'x' ? bx : by).push({ p: st.ax === 'x' ? X(us[0]) : Y(us[0]), n, i, cls });
+      if(st.kind === 'cut'){
+        const [a, b] = st.removed, piece = st.seg.type === 'piece' || st.seg.type === 'pieceTrail';
+        const rc = piece ? 'rm-piece' : 'rm-waste';
+        under += st.ax === 'x'
+          ? `<rect class="hlo ${rc}" data-step="${i}" x="${X(b)}" y="${ext[0]}" width="${r4(b - a)}" height="${r4(ext[1] - ext[0])}"/>`
+          : `<rect class="hlo ${rc}" data-step="${i}" x="${ext[0]}" y="${Y(b)}" width="${r4(ext[1] - ext[0])}" height="${r4(b - a)}"/>`;
+        const mid = r4((ext[0] + ext[1]) / 2);
+        over += `<g class="hlo" data-step="${i}">${gaugeBar(st.ax, st.gaugeU, ext)}${dim(st.ax, st.gaugeU, st.u, mid, fmtG(st.d) + (st.spacer && st.flag ? ' +' + fmtNum(st.spacer) : ''))}</g>`;
+      }
+    } else if(st.kind === 'load' || st.kind === 'rotate' || st.kind === 'turn'){
+      const onStrips = st.kind === 'rotate' || (st.kind === 'turn' && st.phase === 2 && prog.p1.cuts > 0);
+      const ext = onStrips ? (st.ax === 'x' ? rowSpan : colSpan) : (st.ax === 'x' ? fullX : fullY);
+      const u = st.kind === 'turn' ? st.edgeU : (st.side === 'A' ? 0 : st.def.P);
+      over += `<g class="hlo" data-step="${i}">${gaugeBar(st.ax, u, ext)}</g>`;
+    }
+  });
+  const badges = (arr, top) => {
+    arr.sort((a, b) => a.p - b.p);
+    const last = [], gapB = R * 2.25; let out = '';
+    arr.forEach(b => {
+      let row = 0; while(row < 3 && last[row] !== undefined && b.p - last[row] < gapB) row++;
+      last[row] = b.p;
+      const off = r4(R * 1.6 + row * R * 2.3), fs = r4(b.n >= 100 ? R * .78 : R * 1.08);
+      const cx = top ? b.p : -off, cy = top ? -off : b.p;
+      const lead = top ? `<line x1="${b.p}" y1="${r4(-off + R)}" x2="${b.p}" y2="0"/>` : `<line x1="${r4(-off + R)}" y1="${b.p}" x2="0" y2="${b.p}"/>`;
+      out += `<g class="bdg ${b.cls}" data-step="${b.i}">${lead}` + cr(cx, cy, `<circle cx="${cx}" cy="${cy}" r="${r4(R)}"/><text x="${cx}" y="${r4(cy + fs * .36)}" font-size="${fs}">${b.n}</text>`) + `</g>`;
+    });
+    return out;
+  };
+  s += under + lines + `<rect class="sheet-edge" x="0" y="0" width="${pw}" height="${ph}" fill="none"/>` + badges(bx, true) + badges(by, false) + over + '</g></svg>';
+  return s;
+}
+function setHighlight(root, idx){
+  if(!root) return;
+  root.querySelectorAll('.hl').forEach(e => e.classList.remove('hl'));
+  if(idx == null) return;
+  root.querySelectorAll(`[data-step="${idx}"]`).forEach(e => e.classList.add('hl'));
+}
+
+// ═════════ Machine view ═════════
+// Top-down view of the table as seen by the operator standing at the bottom.
+// Coordinates: a = along the blade, d = distance from the blade (positive = toward the gauge).
+// Program cutter: gauge at the top (far side). Lever cutter: same scene turned 90° — stop on the left, blade on the right.
+const PILEGAP = 10;
+const THETA = { xA:-90, xB:90, yA:180, yB:0 };
+const thetaOf = m => THETA[m.ax + m.side] + (isLever() ? -90 : 0);
+function mvGeom(res){
+  if(res._mvg) return res._mvg;
+  const lever = res.M.type === 'lever';
+  let maxD = 80, minD = -20, maxA = 40;
+  res.prog.steps.forEach(st => {
+    const m = st.mv; if(!m) return;
+    const W = m.c[1] - m.c[0], A = m.piles * W + (m.piles - 1) * PILEGAP;
+    maxD = Math.max(maxD, m.g + m.sp + 12); minD = Math.min(minD, m.g - (m.hi - m.lo)); maxA = Math.max(maxA, A);
+  });
+  const TL = r4(Math.max(maxA + 90, Math.min(res.M.blade, maxA * 1.5 + 90)));
+  const Db = r4(maxD + 22), Df = r4(Math.max(-minD + 50, 70));
+  const span = Math.max(TL, Db + Df), u = span / 100, fs = r4(u * 3.2), pad = r4(u * 4.5);
+  let W, H, map, op;
+  if(!lever){
+    const ox = pad + 14;
+    map = (a, d) => [r4(ox + a), r4(pad + Db - d)];
+    W = r4(TL + 2 * ox); H = r4(pad + Db + Df + pad + fs * 1.6);
+    op = [W / 2, pad + Db + Df + pad * .6 + fs];
+  } else {
+    const oy = pad + 14 + u * 7;
+    map = (a, d) => [r4(pad + Db - d), r4(oy + TL - a)];
+    W = r4(pad + Db + Df + pad); H = r4(oy + TL + 14 + pad + fs * 1.6);
+    op = [pad + (Db + Df) / 2, oy + TL + 14 + pad * .6 + fs];
+  }
+  return res._mvg = { lever, TL, Db, Df, u, fs, pad, W, H, map, op };
+}
+function mvRect(G, cls, a0, a1, d0, d1, extra = ''){
+  const [x1, y1] = G.map(a0, d0), [x2, y2] = G.map(a1, d1);
+  return `<rect class="${cls}" x="${r4(Math.min(x1, x2))}" y="${r4(Math.min(y1, y2))}" width="${r4(Math.abs(x2 - x1))}" height="${r4(Math.abs(y2 - y1))}"${extra}/>`;
+}
+function mvLine(G, cls, a0, d0, a1, d1, extra = ''){
+  const [x1, y1] = G.map(a0, d0), [x2, y2] = G.map(a1, d1);
+  return `<line class="${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"${extra}/>`;
+}
+function mvChip(x, y, text, cls, f){
+  const w = text.length * f * .62 + f * 1.1, h = f * 1.55;
+  return `<g class="${cls}"><rect x="${r4(x - w / 2)}" y="${r4(y - h / 2)}" width="${r4(w)}" height="${r4(h)}" rx="${r4(h * .28)}"/><text x="${r4(x)}" y="${r4(y + f * .36)}" font-size="${r4(f)}">${esc(text)}</text></g>`;
+}
+function mvCells(L, m){
+  const out = [], px = L.cellW + L.gx, py = L.cellH + L.gy;
+  if(L.count > 900) return out;
+  for(let c = 0; c < L.cols; c++) for(let r = 0; r < L.rows; r++){
+    const ux0 = L.mAx + c * px, uy0 = L.mAy + r * py;
+    const [u0, u1, c0, c1] = m.ax === 'x' ? [ux0, ux0 + L.cellW, uy0, uy0 + L.cellH] : [uy0, uy0 + L.cellH, ux0, ux0 + L.cellW];
+    const a = Math.max(u0, m.lo), b = Math.min(u1, m.hi), e = Math.max(c0, m.c[0]), f = Math.min(c1, m.c[1]);
+    if(b - a > 1e-3 && f - e > 1e-3) out.push({ u0:a, u1:b, c0:e, c1:f });
+  }
+  return out;
+}
+function buildMachineSvg(res, i){
+  const G = mvGeom(res), st = res.prog.steps[i], m = st.mv, L = res.L, lever = G.lever;
+  const { TL, Db, Df, u, fs } = G, uid = 'mv' + (++svgUid), hs = r4(u * 1.6);
+  const ov = lever ? [1, 0] : [0, 1], remOff = r4(u * 4);
+  let s = `<svg class="mv" viewBox="0 0 ${G.W} ${G.H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Top view of the ${lever ? 'lever cutter' : 'program cutter'}, step ${i + 1}">`;
+  s += `<defs><pattern id="${uid}" width="${hs}" height="${hs}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${hs}" height="${hs}" fill="#eef0eb"/><line x1="0" y1="0" x2="0" y2="${hs}" stroke="#c6cbc1" stroke-width="${r4(hs * .45)}"/></pattern></defs>`;
+  // table
+  s += mvRect(G, 'tbl', -12, TL + 12, 0, Db, ` rx="${r4(u * .8)}"`);
+  s += mvRect(G, 'tbl-front', -12, TL + 12, -Df, 0, lever ? ' opacity=".45"' : '');
+  if(lever){
+    let gl = '';
+    for(let d = 10; d < Db; d += 10) gl += mvLine(G, d % 50 ? '' : 'mj', 0, d, TL, d);
+    for(let a = 10; a < TL; a += 10) gl += mvLine(G, a % 50 ? '' : 'mj', a, 0, a, Db);
+    s += `<g class="grid">${gl}</g>`;
+    s += mvRect(G, 'guide', TL, TL + 9, 0, Db);
+  } else s += mvRect(G, 'guide', -9, 0, -Df * .45, Db);
+  if(!m){ return s + '</svg>'; }
+  // gauge (+ spacer)
+  const W = m.c[1] - m.c[0], A = m.piles * W + (m.piles - 1) * PILEGAP, a0 = lever ? TL - A : 0, len = m.hi - m.lo;
+  const gT = m.g + m.sp;
+  let gg = '';
+  if(!m.done){
+    if(m.sp > 0) gg += mvRect(G, 'spacer', a0, a0 + A, m.g, gT);
+    gg += mvRect(G, 'gauge', 0, TL, gT, gT + 9);
+    if(lever){ const [x, y] = G.map(TL * .5, gT + 9); gg += `<text class="glab" x="${r4(x - fs * .5)}" y="${r4(y)}" font-size="${r4(fs * .8)}" text-anchor="middle" transform="rotate(-90 ${r4(x - fs * .5)} ${r4(y)})">STOP</text>`; }
+    else { const [x, y] = G.map(TL, gT + 9); gg += `<text class="glab" x="${r4(x)}" y="${r4(y - fs * .45)}" font-size="${r4(fs * .8)}" text-anchor="end">BACK GAUGE</text>`; }
+  }
+  s += `<g class="mv-gauge">${gg}</g>`;
+  // paper stack(s)
+  const flip = (m.ax === 'x' && m.side === 'A') || (m.ax === 'y' && m.side === 'B');
+  const dOf = uu => m.side === 'A' ? m.g - (uu - m.lo) : m.g - (m.hi - uu);
+  const cells = mvCells(L, m), cut = m.b !== undefined;
+  const part = (aOff, dLo, dHi) => {
+    let p = mvRect(G, 'paper', aOff, aOff + W, dLo, dHi, ` style="fill:url(#${uid})"`);
+    cells.forEach(c => {
+      let d0 = dOf(c.u0), d1 = dOf(c.u1); if(d0 > d1) [d0, d1] = [d1, d0];
+      d0 = Math.max(d0, dLo); d1 = Math.min(d1, dHi); if(d1 - d0 < .05) return;
+      const x0 = flip ? m.c[1] - c.c1 : c.c0 - m.c[0], x1 = flip ? m.c[1] - c.c0 : c.c1 - m.c[0];
+      p += mvRect(G, 'cell', aOff + x0, aOff + x1, d0, d1);
+    });
+    return p;
+  };
+  const nP = Math.min(m.piles, 4);
+  let piles = '';
+  for(let k = 0; k < nP; k++){
+    const aOff = a0 + k * (W + PILEGAP), dLo = m.g - len, dHi = m.g, sh = u * .55;
+    let g = mvRect(G, 'sheetsh', aOff + sh * 2, aOff + W + sh * 2, dLo - sh * 2, dHi - sh * 2) + mvRect(G, 'sheetsh', aOff + sh, aOff + W + sh, dLo - sh, dHi - sh);
+    if(cut){
+      g += `<g class="mv-kept">${part(aOff, 0, dHi)}</g>`;
+      g += `<g class="mv-rem" style="transform:translate(${ov[0] * remOff}px,${ov[1] * remOff}px);opacity:.6">${part(aOff, dLo, 0)}</g>`;
+    } else g += part(aOff, dLo, dHi);
+    if(k === 0 && Math.min(W, len) > fs * 3){
+      const [cx, cy] = G.map(aOff + W / 2, cut ? dHi / 2 : (dLo + dHi) / 2), z = fs * .75;
+      g += `<g class="topmark" transform="translate(${r4(cx)} ${r4(cy)}) rotate(${thetaOf(m)})"><path d="M0 ${r4(-z * 1.4)} L${r4(z * .7)} ${r4(-z * .4)} L${r4(-z * .7)} ${r4(-z * .4)}Z"/><text y="${r4(z * .75)}" font-size="${r4(z)}">TOP</text></g>`;
+    }
+    piles += `<g class="mv-pile">${g}</g>`;
+  }
+  s += piles;
+  // blade / lever arm
+  s += `<g class="mv-house">${mvRect(G, 'housing', -12, TL + 12, -9, 2)}</g>`;
+  s += mvLine(G, 'bladeln', -12, 0, TL + 12, 0);
+  if(lever){
+    s += mvRect(G, 'lever', -12, TL + 34, -12, -4, ` rx="${r4(u)}"`);
+    const [hx, hy] = G.map(TL + 34, -8); s += `<circle class="lever" cx="${hx}" cy="${hy}" r="${r4(u * 2.6)}"/>`;
+  }
+  if(cut) s += mvLine(G, 'cutln mv-cut' + (m.trim ? ' t' : ''), a0, 0, a0 + A, 0, ' pathLength="1"');
+  // dimension: blade → gauge face
+  if(!m.done && m.g > 0){
+    const aD = lever ? a0 - u * 3.5 : a0 + A + u * 3.5, tk = u * 1.2;
+    let dm = mvLine(G, '', aD, 0, aD, m.g) + mvLine(G, '', aD - tk, 0, aD + tk, 0) + mvLine(G, '', aD - tk, m.g, aD + tk, m.g);
+    const [mx, my] = G.map(aD, m.g / 2), txt = fmtG(m.g) + (m.sp > 0 ? ' + ' + fmtNum(m.sp) : ''), f = fs * 1.15;
+    const wc = txt.length * f * .62 + f * 1.1;
+    dm += lever ? mvChip(mx, my + f * 1.3, txt, '', f) : mvChip(mx + wc / 2 + u, my, txt, '', f);
+    s += `<g class="dim mv-dim">${dm}</g>`;
+  }
+  // what falls off
+  if(cut){
+    const kind = m.trim ? ['WASTE', 'w'] : ({ piece:['KEEP', 'k'], pieceTrail:['TO STACK', 's'], waste:['WASTE', 'w'], gap:['WASTE', 'w'], mixed:['CUT ON', 's'] })[m.seg.type];
+    const [cx, cy] = G.map(a0 + Math.min(A, W) / 2, (m.g - len) / 2);
+    s += `<g class="mv-chip">${mvChip(cx + ov[0] * remOff, cy + ov[1] * remOff, kind[0], 'chip ' + kind[1], fs * .9)}</g>`;
+  }
+  if(m.done) s += `<g class="mv-chip">${mvChip(...G.map(a0 + W / 2, m.g + u * 4), (L.count * res.prog.sheets).toLocaleString('de-DE') + ' PIECES', 'chip k', fs)}</g>`;
+  s += `<g class="op"><text x="${r4(G.op[0])}" y="${r4(G.op[1])}" font-size="${r4(fs * .85)}">▲ YOU STAND HERE</text></g>`;
+  return s + '</svg>';
+}
+function animateMv(svg, res, i){
+  if(reduceMotion || !svg || !svg.animate) return;
+  const steps = res.prog.steps, st = steps[i], m = st.mv, prev = i > 0 ? steps[i - 1] : null, pm = prev && prev.mv;
+  if(!m) return;
+  const G = mvGeom(res), dv = G.lever ? [-1, 0] : [0, -1], ov = G.lever ? [1, 0] : [0, 1];
+  const E = 'cubic-bezier(.22,.8,.3,1)', EIO = 'cubic-bezier(.65,0,.35,1)';
+  const T = (k, r = 0, sc = 1, v = dv) => `translate(${r4(v[0] * k)}px,${r4(v[1] * k)}px) rotate(${r}deg) scale(${sc})`;
+  const piles = [...svg.querySelectorAll('.mv-pile')], gauge = svg.querySelector('.mv-gauge');
+  const go = (els, kf, o) => els.forEach(e => e && e.animate(kf, Object.assign({ fill:'backwards', easing:E }, o)));
+  const fade = (sel, delay, dur = 300) => go([svg.querySelector(sel)], [{ opacity:0 }, { opacity:1 }], { delay, duration:dur });
+  if(m.done){ go(piles, [{ transform:T(0, 0, .8), opacity:0 }, { transform:T(0), opacity:1 }], { duration:550 }); fade('.mv-chip', 300); return; }
+  const gPrev = pm && !pm.done ? pm.g + pm.sp : m.g + m.sp, gMove = gPrev - (m.g + m.sp);
+  let t = 0;
+  const slideIn = () => {
+    go(piles, [{ transform:T(G.u * 22, 0, 1, ov), opacity:0 }, { transform:T(0), opacity:1 }], { duration:620 });
+    if(Math.abs(gMove) > .01) go([gauge], [{ transform:T(gMove) }, { transform:T(0) }], { duration:620 });
+    t = 650;
+  };
+  const sameStack = pm && !pm.done && prev.phase === st.phase && prev.kind !== 'trim';
+  if(st.kind === 'load' || (st.kind === 'trim') || (st.kind === 'cut' && !sameStack)) slideIn();
+  else if(st.kind === 'turn' || st.kind === 'rotate'){
+    let dl = st.kind === 'turn' ? 180 : ((thetaOf(m) - thetaOf(pm)) % 360 + 540) % 360 - 180;
+    go(piles, [{ transform:T(st.kind === 'turn' ? pm.g - m.g : 0, -dl), opacity: st.kind === 'rotate' ? .45 : 1 }, { transform:T(0), opacity:1 }], { duration:760, easing:EIO });
+    if(Math.abs(gMove) > .01) go([gauge], [{ transform:T(gMove) }, { transform:T(0) }], { duration:760, easing:EIO });
+    t = 760;
+  } else if(st.kind === 'cut'){
+    const pMove = pm.g - m.g;
+    if(Math.abs(pMove) > .01 || Math.abs(gMove) > .01){
+      go(piles, [{ transform:T(pMove) }, { transform:T(0) }], { duration:460 });
+      go([gauge], [{ transform:T(gMove) }, { transform:T(0) }], { duration:460 });
+      t = 480;
+    } else t = 120;
+  }
+  fade('.mv-dim', Math.max(0, t - 200), 260);
+  if(m.b !== undefined){
+    go([svg.querySelector('.mv-house rect')], [{ opacity:.3 }, { opacity:.85, offset:.35 }, { opacity:.3 }], { delay:t, duration:520, fill:'none' });
+    go([svg.querySelector('.mv-cut')], [{ strokeDashoffset:1 }, { strokeDashoffset:0 }], { delay:t + 60, duration:260, easing:'ease-out' });
+    svg.querySelectorAll('.mv-rem').forEach(r => r.animate([{ transform:'translate(0px,0px)', opacity:1 }, { transform:r.style.transform, opacity:.6 }], { delay:t + 320, duration:460, easing:E, fill:'backwards' }));
+    go([svg.querySelector('.mv-chip')], [{ opacity:0, transform:'translateY(6px)' }, { opacity:1, transform:'none' }], { delay:t + 620, duration:300 });
+  }
+}
+
+// ── Preview controller (main view)
+const pv = { i:0, timer:null };
+function pvShow(i, anim){
+  const st = $('mstage');
+  if(!current || !current.prog){ st.innerHTML = `<div class="empty">${esc(current && current.error || 'No layout yet.')}</div>`; $('pvTxt').textContent = ''; return; }
+  const N = current.prog.steps.length; pv.i = clamp(i, 0, N - 1);
+  st.innerHTML = buildMachineSvg(current, pv.i);
+  if(anim) animateMv(st.querySelector('svg'), current, pv.i);
+  const step = current.prog.steps[pv.i], v = stepView(step, current.prog);
+  $('pvTxt').innerHTML = `<b>${pv.i + 1}/${N}</b> · ${esc(v.act)}${v.val != null ? ` · <b>${fmtG(v.val)} mm</b>` : ''}${step.mv && step.mv.label ? ' · ' + esc(step.mv.label) : ''}`;
+  $('pvPrev').disabled = pv.i === 0; $('pvNext').disabled = pv.i === N - 1;
+  $('pvType').textContent = current.M.type === 'lever' ? 'Lever cutter · top view' : 'Program cutter · top view';
+}
+function selectStep(i, anim = true){
+  if(!current || !current.prog) return;
+  i = clamp(i, 0, current.prog.steps.length - 1);
+  state.pinned = i;
+  const list = $('prog');
+  list.querySelectorAll('li.step').forEach(x => x.classList.toggle('hl', +x.dataset.step === i));
+  setHighlight($('stage'), i);
+  pvShow(i, anim);
+  const row = list.querySelector(`li.step[data-step="${i}"]`);
+  if(row && row.offsetParent && list.scrollHeight > list.clientHeight + 4){
+    const top = row.offsetTop, bot = top + row.offsetHeight;
+    if(top < list.scrollTop + 40 || bot > list.scrollTop + list.clientHeight) list.scrollTo({ top: top - list.clientHeight / 3, behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
+}
+function pvStop(){ if(pv.timer){ clearInterval(pv.timer); pv.timer = null; } const b = $('pvPlay'); if(b) b.textContent = '▶ Play'; }
+function pvPlay(){
+  if(pv.timer){ pvStop(); return; }
+  if(!current || !current.prog) return;
+  if(pv.i >= current.prog.steps.length - 1) selectStep(0); else selectStep(pv.i);
+  $('pvPlay').textContent = '❚❚ Pause';
+  pv.timer = setInterval(() => {
+    if(!current || !current.prog || pv.i >= current.prog.steps.length - 1){ pvStop(); return; }
+    selectStep(pv.i + 1);
+  }, 2000);
+}
+
+// ═════════ Rendering ═════════
+function tween(el, to, fmt){
+  const from = parseFloat(el.dataset.v);
+  el.dataset.v = to;
+  if(reduceMotion || !isFinite(from) || from === to){ el.textContent = fmt(to); return; }
+  const t0 = performance.now(), dur = 260;
+  const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * e); if(k < 1) requestAnimationFrame(step); else el.textContent = fmt(to); };
+  requestAnimationFrame(step);
+}
+const fmtInt = v => Math.round(v).toLocaleString('de-DE');
+function fmtDur(sec){
+  if(sec < 60) return `${Math.round(sec)} s`;
+  const m = Math.round(sec / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
+}
+
+function renderStats(res){
+  const ids = ['sPieces','sGrid','sUtil','sOrient','sSheets','sOut','sLifts','sStack','sStrokes','sCuts','sTime','sTimeNote'];
+  if(!res.L){ ids.forEach(id => { $(id).textContent = '–'; delete $(id).dataset.v; }); return; }
+  const { L, prog, M, S } = res;
+  tween($('sPieces'), L.count, fmtInt);
+  $('sGrid').textContent = `${L.cols} × ${L.rows} · ${fmtNum(L.cellW)}×${fmtNum(L.cellH)}`;
+  tween($('sUtil'), L.util * 100, v => fmtNum(Math.round(v * 10) / 10) + ' %');
+  $('sOrient').textContent = `${L.frame === 'p' ? 'portrait' : 'landscape'}${L.rot ? ' · pieces turned' : ''}`;
+  tween($('sSheets'), prog.sheets, fmtInt);
+  $('sOut').textContent = `→ ${(L.count * prog.sheets).toLocaleString('de-DE')} pcs`;
+  tween($('sLifts'), prog.lifts1, fmtInt);
+  $('sStack').textContent = S.caliper > 0 ? `stack ≈ ${fmtNum(prog.H)} mm` : 'set sheet thickness';
+  tween($('sStrokes'), prog.strokes, fmtInt);
+  $('sCuts').textContent = `${prog.cuts} cuts/program${prog.turns ? ` · ${plural(prog.turns, 'turn')}` : ''}`;
+  $('sTime').textContent = M.sec > 0 ? fmtDur(prog.strokes * M.sec) : '–';
+  $('sTimeNote').textContent = M.sec > 0 ? `@ ${fmtNum(M.sec)} s / stroke` : 'set s / stroke';
+  $('sheetsNote').textContent = S.qty > 0 ? `${S.qty.toLocaleString('de-DE')} pcs + ${fmtNum(S.overs)} % overs ÷ ${L.count}/sheet = ${prog.sheets} sheets` : 'Enter pieces needed to calculate this.';
+  $('sheets').disabled = S.qty > 0;
+  if(S.qty > 0) $('sheets').value = prog.sheets;
+}
+function renderHints(res){
+  const S = res.S, p = res.paper;
+  $('hintSheet').textContent = p ? `${p.label}${S.caliper ? ` · ${fmtNum(S.caliper)} µm` : ''}` : '';
+  $('hintTarget').textContent = `${fmtNum(S.targetW)}×${fmtNum(S.targetH)}`;
+  $('hintGap').textContent = `${S.jobType === 'print' ? 'border ' + fmtNum(S.border) : 'blank'} · gap ${S.gapAuto ? fmtNum(S.gap) : fmtNum(S.gx) + '/' + fmtNum(S.gy)}`;
+  $('hintJob').textContent = res.prog ? plural(res.prog.sheets, 'sheet') : '';
+  $('hintMachine').textContent = res.M.name;
+}
+// ── Finished-size families: only sizes that can actually be cut from this sheet
+const same = (a, b, w, h) => (Math.abs(a - w) < .01 && Math.abs(b - h) < .01) || (Math.abs(a - h) < .01 && Math.abs(b - w) < .01);
+function findTarget(w, h, prefer){
+  const fams = [prefer, ...Object.keys(TARGET_CATALOG).filter(f => f !== prefer)].filter(f => TARGET_CATALOG[f]);
+  for(const f of fams){ const e = TARGET_CATALOG[f].find(x => same(x[1], x[2], w, h)); if(e) return { fam:f, name:e[0] }; }
+  return null;
+}
+function syncTargetFamily(){
+  const m = findTarget(num('targetW'), num('targetH'), $('tFamily').value);
+  $('tFamily').value = m ? m.fam : 'Custom';
+  populateTargets(true);
+}
+function populateTargets(force){
+  const fam = $('tFamily').value, S = readSettings(), paper = getPaper(S);
+  $('tSizeField').hidden = fam === 'Custom';
+  if(fam === 'Custom'){ $('tNote').textContent = ''; populateTargets.sig = 'Custom'; return; }
+  const mm = S.minMargin, A = paper.short * paper.long;
+  const fit = (a, b) => [[paper.short, paper.long], [paper.long, paper.short]].some(([pw, ph]) =>
+    (a <= pw - 2 * mm + EPS && b <= ph - 2 * mm + EPS) || (S.allowRotate && b <= pw - 2 * mm + EPS && a <= ph - 2 * mm + EPS));
+  const all = TARGET_CATALOG[fam], list = all.filter(e => fit(e[1], e[2]) && e[1] * e[2] < A * .97);
+  const cur = all.find(e => same(e[1], e[2], num('targetW'), num('targetH')));
+  const sig = fam + '|' + list.map(e => e[0]).join() + '|' + (cur ? cur[0] : '') + '|' + DEC;
+  if(!force && sig === populateTargets.sig) return;
+  populateTargets.sig = sig;
+  const sel = $('tSize');
+  sel.innerHTML = (cur && list.includes(cur) ? '' : `<option value="">${cur ? esc(cur[0]) + ' — too large' : '— pick a size —'}</option>`) +
+    list.map(e => `<option value="${esc(e[0])}">${esc(e[0])} (${fmtNum(e[1])}×${fmtNum(e[2])})</option>`).join('');
+  sel.value = cur && list.includes(cur) ? cur[0] : '';
+  const hidden = all.length - list.length;
+  $('tNote').textContent = hidden ? `${plural(hidden, 'size')} hidden — too large for ${paper.label}${mm > 0 ? ` with a ${fmtNum(mm)} mm border` : ''}.` : '';
+}
+function renderAlts(res){
+  const el = $('alts');
+  if(!res.cands || res.cands.length < 2){ el.innerHTML = ''; return; }
+  let h = `<span class="lbl">Layout</span>`;
+  h += `<button class="alt${state.pick === '' ? ' on' : ''}" data-key=""><b>Auto</b><span>best</span></button>`;
+  res.cands.forEach(c => {
+    const on = state.pick === c.key;
+    h += `<button class="alt${on ? ' on' : ''}" data-key="${c.key}" title="${c.frame === 'p' ? 'Portrait' : 'Landscape'} sheet, pieces ${c.rot ? 'turned 90°' : 'as entered'}"><b>${c.count} pcs</b><span>${c.cols}×${c.rows} · ${c.rot ? 'turned' : 'upright'} · ${c.prog.strokes} strokes</span></button>`;
+  });
+  el.innerHTML = h;
+}
+function renderAlerts(res){
+  const list = res.error ? [{ sev:'error', t:'No layout', x:res.error }] : res.alerts;
+  const order = { error:0, warn:1, info:2 };
+  $('alerts').innerHTML = list.slice().sort((a, b) => order[a.sev] - order[b.sev]).map(a =>
+    `<div class="alert ${a.sev}${a.big ? ' big' : ''}"><div class="ab"><span class="at">${esc(a.t)}</span>${esc(a.x)}</div>${a.fx ? `<div class="fx">${a.fx.map(f => `<button class="btn sm" data-fix="${f[1]}">${esc(f[0])}</button>`).join('')}</div>` : ''}</div>`
+  ).join('');
+}
+function renderDiagram(res){
+  const stage = $('stage');
+  if(!res.L){ stage.innerHTML = `<div class="empty">${esc(res.error || 'Enter a sheet and finished size.')}</div>`; $('dgNote').textContent = ''; return; }
+  stage.innerHTML = buildSvg(res, 'screen', layoutRot(res));
+  const L = res.L, key = [L.key, L.cols, L.rows, L.pw, L.ph, L.cellW, L.cellH].join('|');
+  if(key !== renderDiagram.key && !reduceMotion){
+    const svg = stage.querySelector('svg'); svg.classList.add('enter');
+    svg.querySelectorAll('.cells rect').forEach((r, k) => { if(k < 160) r.style.setProperty('--i', k); });
+  }
+  renderDiagram.key = key;
+  $('dgNote').textContent = `${L.paperLabel} ${fmtNum(L.pw)}×${fmtNum(L.ph)} · margins L ${fmtNum(L.mBx)} R ${fmtNum(L.mAx)} T ${fmtNum(L.mBy)} B ${fmtNum(L.mAy)}`;
+  if(state.pinned != null) setHighlight(stage, state.pinned);
+}
+function renderProgram(res){
+  const el = $('prog');
+  if(!res.prog){ el.innerHTML = ''; return; }
+  const P = res.prog; let h = '', phase = 0;
+  P.steps.forEach((st, i) => {
+    if(st.phase !== phase && st.phase < 3){
+      phase = st.phase;
+      const def = st.def, lifts = st.lifts;
+      h += `<li class="phase">Pass ${phase} · <b style="color:${def.ax === 'x' ? 'var(--red)' : 'var(--blue)'}">${def.ax === 'x' ? 'red' : 'blue'}</b> · ${def.n} ${def.ax === 'x' ? 'col' : 'row'}${def.n > 1 ? 's' : ''} of ${fmtNum(def.t)} mm${lifts > 1 ? ` · <b>×${lifts} lifts</b>` : ''}</li>`;
+    }
+    const v = stepView(st, P);
+    const axc = st.kind === 'trim' ? 't' : st.ax;
+    h += `<li class="step k-${st.kind} ax-${axc}${state.pinned === i ? ' hl' : ''}" data-step="${i}" style="--i:${Math.min(i, 24)}"><span class="sn">${i + 1}</span><div><div class="sact">${esc(v.act)}</div><div class="sdesc">${esc(v.desc)}</div>${v.tags.length ? `<div class="tags">${v.tags.map(t => `<span class="tag ${t[0]}">${esc(t[1])}</span>`).join('')}</div>` : ''}</div><div class="sval">${v.val != null ? fmtG(v.val) + '<small>mm</small>' : ''}</div></li>`;
+  });
+  el.innerHTML = h;
+  $('progCount').textContent = `· ${P.steps.length} steps`;
+  const sig = P.steps.map(x => x.kind + (x.gauge || '')).join();
+  if(sig !== renderProgram.sig && !reduceMotion){ el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter'); }
+  renderProgram.sig = sig;
+}
+function relabel(){
+  const set = (id, vals) => [...$(id).options].forEach(o => { const v = parseFloat(o.value); if(isFinite(v) && v > 0 && vals) o.textContent = o.textContent.replace(/^[\d.,]+/, fmtNum(v)); });
+  set('snap', true); set('m_prec', true);
+  [...$('paperSize').options].forEach(o => o.textContent = o.textContent.replace(/(\d)[.,](\d)/g, `$1${DEC}$2`));
+}
+
+function render(){
+  const M0 = readMachine();
+  if(M0.dec !== DEC){ DEC = M0.dec; relabel(); }
+  const res = computeAll(); current = res;
+  if(res.L && state.pick && res.L.key !== state.pick) state.pick = '';
+  const jobSig = res.prog ? [res.L.key, res.L.cols, res.L.rows, res.M.type, res.prog.steps.map(x => x.kind + (x.gauge || '')).join()].join('|') : '';
+  if(jobSig !== render.jobSig){ if(render.jobSig !== undefined){ state.pinned = null; pv.i = 0; pvStop(); } render.jobSig = jobSig; }
+  if(state.pinned != null && res.prog && state.pinned >= res.prog.steps.length) state.pinned = null;
+  renderStats(res); renderHints(res); renderAlts(res); renderAlerts(res); renderDiagram(res); renderProgram(res); renderMaint();
+  pvShow(state.pinned ?? pv.i, false);
+  populateTargets(false);
+  if(document.body.dataset.view === 'finder') renderFinder();
+  $('btnRun').disabled = !res.prog; $('btnPrint').disabled = !res.prog; $('btnCopy').disabled = !res.prog;
+  saveSession();
+}
+const schedule = (() => { let q = false; return () => { if(q) return; q = true; requestAnimationFrame(() => { q = false; render(); }); }; })();
+let saveT; function saveSession(){ clearTimeout(saveT); saveT = setTimeout(() => store.set(K.session, savableSettings()), 300); }
+
+// ═════════ Program text (copy) ═════════
+function programText(){
+  const r = current, L = r.L, P = r.prog;
+  const lines = [`${L.count} × ${fmtNum(r.S.targetW)}×${fmtNum(r.S.targetH)} mm on ${L.paperLabel} (${fmtNum(L.pw)}×${fmtNum(L.ph)}) — ${r.M.name}`];
+  P.steps.forEach((st, i) => { const v = stepView(st, P); lines.push(`${String(i + 1).padStart(2)}. ${v.act.padEnd(14)} ${v.val != null ? (fmtG(v.val) + ' mm').padStart(11) : ''.padStart(11)}  ${v.desc}`); });
+  return lines.join('\n');
+}
+
+// ═════════ Maintenance ═════════
+function loadMaint(){
+  return Object.assign({ blade:0, stick:0, bladeLimit:20000, stickLimit:5000, bladeSince:null, stickSince:null }, store.get(K.maint, {}));
+}
+function saveMaint(m){ store.set(K.maint, m); }
+function renderMaint(){
+  const m = loadMaint();
+  const bar = (el, v, lim) => { const p = Math.min(100, v / lim * 100); el.style.width = p + '%'; el.className = p >= 100 ? 'over' : p >= 85 ? 'warn' : ''; };
+  $('mBladeTxt').textContent = `${m.blade.toLocaleString('de-DE')} / ${m.bladeLimit.toLocaleString('de-DE')}`;
+  $('mStickTxt').textContent = `${m.stick.toLocaleString('de-DE')} / ${m.stickLimit.toLocaleString('de-DE')}`;
+  bar($('mBladeBar'), m.blade, m.bladeLimit); bar($('mStickBar'), m.stick, m.stickLimit);
+  if(document.activeElement !== $('mBladeLimit')) $('mBladeLimit').value = m.bladeLimit;
+  if(document.activeElement !== $('mStickLimit')) $('mStickLimit').value = m.stickLimit;
+  const d = s => s ? new Date(s).toLocaleDateString('de-DE') : '—';
+  $('maintSince').textContent = `Blade since ${d(m.bladeSince)} · stick since ${d(m.stickSince)}`;
+  $('hintMaint').textContent = `${Math.round(m.blade / m.bladeLimit * 100)} %`;
+  $('btnLogJob').textContent = current && current.prog ? `Log this job (+${current.prog.strokes} strokes)` : 'Log this job';
+}
+function logJob(){
+  if(!current || !current.prog) return;
+  const m = loadMaint(); m.blade += current.prog.strokes; m.stick += current.prog.strokes; saveMaint(m);
+  toast(`Logged ${current.prog.strokes} strokes`); render();
+}
+
+// ═════════ Sheet finder ═════════
+const FD_DEF = { gap:0, edge:0, maxS:700, maxL:1000, step:1, minPcs:2, fit:true };
+const fd = Object.assign({}, FD_DEF, store.get('pga3_finder', {}) || {});
+let fdRows = [];
+function fdFill(){
+  $('fdW').value = num('targetW'); $('fdH').value = num('targetH');
+  $('fdGap').value = fd.gap; $('fdEdge').value = fd.edge; $('fdMaxS').value = fd.maxS; $('fdMaxL').value = fd.maxL;
+  $('fdStep').value = String(fd.step); $('fdMin').value = fd.minPcs; $('fdFit').checked = !!fd.fit;
+}
+function fdRead(){
+  Object.assign(fd, { gap:Math.max(0, num('fdGap')), edge:Math.max(0, num('fdEdge')), maxS:Math.max(10, num('fdMaxS', 700)), maxL:Math.max(10, num('fdMaxL', 1000)),
+    step:parseFloat($('fdStep').value) || 1, minPcs:Math.max(1, Math.round(num('fdMin', 1))), fit:$('fdFit').checked });
+  store.set('pga3_finder', fd);
+}
+function thumbSvg(L){
+  const px = L.cellW + L.gx, py = L.cellH + L.gy; let c = '';
+  if(L.count <= 300) for(let i = 0; i < L.cols; i++) for(let j = 0; j < L.rows; j++)
+    c += `<rect class="c" x="${r4(L.pw - L.mAx - i * px - L.cellW)}" y="${r4(L.ph - L.mAy - j * py - L.cellH)}" width="${L.cellW}" height="${L.cellH}"/>`;
+  else c = `<rect class="c" x="${r4(L.mBx)}" y="${r4(L.mBy)}" width="${L.usedW}" height="${L.usedH}"/>`;
+  const big = Math.max(L.pw, L.ph);
+  return `<svg class="thumb" viewBox="${r4(-(big - L.pw) / 2)} ${r4(-(big - L.ph) / 2)} ${big} ${big}" aria-hidden="true"><rect class="sh" width="${L.pw}" height="${L.ph}"/>${c}</svg>`;
+}
+function fdSettings(S, w, h, e, T){
+  return Object.assign({}, S, { targetW:w, targetH:h, gx:fd.gap, gy:fd.gap, gap:fd.gap, minMargin:e, align:'auto', shiftX:0, shiftY:0, squareFirst:false, trimMin:T });
+}
+function bestOn(S2, paper){
+  let b = null;
+  ['p', 'l'].forEach(f => (S2.allowRotate ? [false, true] : [false]).forEach(r => { const L = makeLayout(S2, paper, f, r); if(L && (!b || L.count > b.count || (L.count === b.count && !L.rot && b.rot))) b = L; }));
+  return b;
+}
+function renderFinder(){
+  fdRead();
+  const S = readSettings(), M = readMachine(); PREC = M.prec;
+  const w = num('fdW'), h = num('fdH'), g = fd.gap, e = fd.edge, T = S.trimMin || 0;
+  $('fdMachine').textContent = `${M.name} — ${fmtNum(M.blade)} mm blade, ${fmtNum(M.depth)} mm gauge`;
+  const limS = Math.min(fd.maxS, fd.maxL), limL = Math.max(fd.maxS, fd.maxL);
+  const bladeOk = sh => !fd.fit || sh <= M.blade + EPS;
+  const qty = S.qty > 0 ? S.qty * (1 + S.overs / 100) : 0;
+  $('fdQtyH').textContent = $('fdQtyH2').textContent = qty ? `Sheets for ${S.qty.toLocaleString('de-DE')}` : 'Strokes/pc';
+  let note = `Pieces ${fmtNum(w)}×${fmtNum(h)} mm, gap ${fmtNum(g)} mm, edge trim ${fmtNum(e)} mm per side. `;
+  note += e > 0 ? '' : 'Edge trim 0 = the supplier’s cut edge is final, no trim needed. ';
+  if(T > 0) note += `Any leftover is kept at 0 or ≥ ${fmtNum(T)} mm (your smallest-trim rule).`;
+  let warn = '';
+  if(e > EPS && e < T - EPS) warn = ` Edge trim ${fmtNum(e)} mm is below your ${fmtNum(T)} mm smallest trim — use 0 or at least ${fmtNum(T)}.`;
+  $('fdNote').innerHTML = esc(note) + (warn ? `<span style="color:var(--amber);font-weight:700">${esc(warn)}</span>` : '');
+  if(!(w > 0 && h > 0)){ $('fdCustom').innerHTML = $('fdStd').innerHTML = ''; return; }
+  // custom sizes: exact grids, rounded up to the supplier's step; leftover is 0 or ≥ min trim
+  const st = fd.step, dimFor = (n, t) => {
+    const D = r4(n * t + (n - 1) * g + 2 * e);
+    let R = r4(Math.ceil(D / st - 1e-6) * st); const ex = R - D;
+    if(ex > 1e-6 && ex < T - EPS) R = r4(Math.ceil((D + T) / st - 1e-6) * st);
+    return R;
+  };
+  const cust = [], seen = new Set();
+  for(let c = 1; c < 400; c++){
+    const W = dimFor(c, w); if(W > limL + EPS) break;
+    for(let r = 1; r < 400; r++){
+      const H = dimFor(r, h); if(H > limL + EPS) break;
+      const sh = Math.min(W, H), lg = Math.max(W, H), n = c * r;
+      if(sh > limS + EPS || !bladeOk(sh) || n < fd.minPcs) continue;
+      const k = sh + 'x' + lg; if(seen.has(k)) continue; seen.add(k);
+      cust.push({ sh, lg, W, H, n, util:n * w * h / (W * H) });
+    }
+  }
+  cust.sort((a, b) => Math.round(b.util * 1000) - Math.round(a.util * 1000) || b.n - a.n);
+  const top = [], machineOk = P => !fd.fit || !(P.issues.length || P.overDepth || P.spacerShort);
+  for(const x of cust){
+    if(top.length >= 12) break;
+    const S2 = fdSettings(S, w, h, e, 0), L = makeLayout(Object.assign(S2, { allowRotate:false }), { short:x.sh, long:x.lg, label:'Custom' }, x.W <= x.H ? 'p' : 'l', false);
+    if(!L) continue;
+    L.sheets = 1; const P = bestProgram(L, S2, M);
+    if(!machineOk(P)) continue;
+    top.push({ L, P, sh:x.sh, lg:x.lg, label:`${fmtNum(x.sh)}×${fmtNum(x.lg)}`, sub:'custom', util:L.util });
+  }
+  // standard formats
+  const std = [];
+  ['SRA', 'DIN A', 'DIN B', 'US / inch'].forEach(cat => PAPER_CATALOG[cat].forEach(([nm, a, b]) => {
+    const sh = Math.min(a, b), lg = Math.max(a, b);
+    if(sh > limS + EPS || lg > limL + EPS || !bladeOk(sh)) return;
+    const S2 = fdSettings(S, w, h, e, T), L = bestOn(S2, { short:sh, long:lg, label:nm });
+    if(!L || L.count < fd.minPcs) return;
+    L.sheets = 1; const P = bestProgram(L, S2, M);
+    if(!machineOk(P)) return;
+    std.push({ L, P, sh, lg, cat, name:nm, label:nm, sub:`${fmtNum(lg)}×${fmtNum(sh)}`, util:L.util });
+  }));
+  std.sort((a, b) => b.util - a.util || b.L.count - a.L.count);
+  fdRows = [...top, ...std.slice(0, 12)];
+  const row = (x, i) => {
+    const bad = x.P.issues.length || x.P.overDepth;
+    const third = qty ? Math.ceil(qty / x.L.count).toLocaleString('de-DE') : fmtNum(Math.round(x.P.strokes / x.L.count * 100) / 100);
+    return `<tr style="--i:${i % 12}"><td>${thumbSvg(x.L)}</td><td class="big">${esc(x.label)}<small>${esc(x.sub)}${bad ? '<span class="tagx">beyond machine</span>' : ''}</small></td>` +
+      `<td class="big">${x.L.count}<small>${x.L.cols}×${x.L.rows}</small></td>` +
+      `<td><b>${fmtNum(Math.round(x.util * 1000) / 10)} %</b><div class="ubar"><i style="width:${(x.util * 100).toFixed(1)}%"></i></div></td>` +
+      `<td class="hs">${x.P.strokes}</td><td class="hs">${third}</td>` +
+      `<td><button class="btn sm" data-use="${fdRows.indexOf(x)}">Use</button></td></tr>`;
+  };
+  $('fdCustom').innerHTML = top.length ? top.map(row).join('') : `<tr><td colspan="7" class="fd-note">No custom size fits these limits.</td></tr>`;
+  $('fdStd').innerHTML = std.length ? std.slice(0, 12).map(row).join('') : `<tr><td colspan="7" class="fd-note">No standard format fits these limits.</td></tr>`;
+}
+function useSheet(x){
+  if(x.cat){ $('paperCategory').value = x.cat; populateSizes(x.cat); $('paperSize').value = x.name; }
+  else { $('paperCategory').value = 'Custom'; populateSizes('Custom'); $('customW').value = x.sh; $('customH').value = x.lg; }
+  $('targetW').value = num('fdW'); $('targetH').value = num('fdH');
+  $('gapLinked').checked = true; $('gap').value = fd.gap; syncGapFields();
+  $('jobType').value = 'blank'; syncJob(); syncTargetFamily();
+  state.pick = ''; setView('plan'); render();
+  toast(`Sheet set to ${x.label} — blank sheets`);
+}
+function setView(v){
+  document.body.dataset.view = v;
+  $('viewtabs').querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+  if(matchMedia('(max-width:900px)').matches){
+    document.body.dataset.tab = v === 'finder' ? 'finder' : (document.body.dataset.tab === 'finder' ? 'plan' : document.body.dataset.tab);
+    $('tabbar').querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', String(x.dataset.tab === document.body.dataset.tab)));
+  }
+  if(v === 'finder'){ pvStop(); fdFill(); renderFinder(); }
+}
+
+// ═════════ Run mode ═════════
+const run = { i:0, lock:null };
+async function wake(){ try{ if('wakeLock' in navigator && !$('run').hidden) run.lock = await navigator.wakeLock.request('screen'); }catch(e){} }
+function openRun(i = 0){
+  if(!current || !current.prog) return;
+  pvStop();
+  run.i = clamp(i, 0, current.prog.steps.length - 1);
+  const L = current.L;
+  $('runTitle').textContent = `${L.count} × ${fmtNum(current.S.targetW)}×${fmtNum(current.S.targetH)} mm`;
+  $('runMeta').textContent = `${L.paperLabel} · ${plural(current.prog.sheets, 'sheet')} · ${current.M.name}`;
+  $('runMini').innerHTML = buildSvg(current, 'run', layoutRot(current));
+  $('runFinish').hidden = true; $('run').hidden = false; document.body.style.overflow = 'hidden';
+  renderRun(true); wake(); $('runNext').focus();
+}
+function closeRun(){
+  $('run').hidden = true; document.body.style.overflow = '';
+  if(run.lock){ run.lock.release().catch(() => {}); run.lock = null; }
+  state.pinned = run.i; render(); selectStep(run.i, false);
+}
+function renderRun(anim){
+  const P = current.prog, st = P.steps[run.i], v = stepView(st, P), N = P.steps.length;
+  $('runStep').textContent = `Step ${run.i + 1} of ${N}${st.lifts > 1 && st.phase < 3 ? ` · ${st.lifts} lifts` : ''}`;
+  $('runAct').textContent = v.act;
+  const val = $('runVal');
+  if(v.val != null){ val.className = 'run-val ax-' + (st.kind === 'trim' ? 't' : st.ax); val.innerHTML = `${fmtG(v.val)}<small>mm</small>`; }
+  else { val.className = 'run-val none'; val.textContent = { load: isLever() ? '← stop' : '↑ gauge', turn:'↻ 180°', rotate:'↻ 90°', done:'✓' }[st.kind] || '—'; }
+  $('runDesc').textContent = v.desc;
+  $('runTags').innerHTML = v.tags.map(t => `<span class="tag ${t[0]}">${esc(t[1])}</span>`).join('');
+  const info = $('runInfo'); info.classList.remove('anim'); void info.offsetWidth; info.classList.add('anim');
+  $('runBar').style.width = ((run.i + 1) / N * 100) + '%';
+  $('runPrev').disabled = run.i === 0;
+  $('runNext').textContent = run.i === N - 1 ? 'Finish ✓' : 'Next →';
+  $('runDg').innerHTML = buildMachineSvg(current, run.i);
+  if(anim) animateMv($('runDg').querySelector('svg'), current, run.i);
+  const svg = $('runMini').querySelector('svg');
+  if(svg){
+    svg.querySelectorAll('[data-step]').forEach(e => { const k = +e.dataset.step; e.classList.toggle('done', k < run.i); e.classList.toggle('todo', k > run.i); });
+    setHighlight(svg, run.i);
+  }
+}
+function runNext(){
+  const N = current.prog.steps.length;
+  if(run.i < N - 1){ run.i++; renderRun(true); }
+  else { $('finishTxt').textContent = `${plural(current.prog.strokes, 'blade stroke')}. Add them to the blade and cutting-stick counters?`; $('runFinish').hidden = false; $('finishLog').focus(); }
+}
+function runPrev(){ if(run.i > 0){ run.i--; renderRun(false); } }
+
+// ═════════ Print ═════════
+function fileName(){
+  const L = current.L, d = new Date(), p2 = n => String(n).padStart(2, '0');
+  return `${L.count}mal_${fmtNum(current.S.targetH)}x${fmtNum(current.S.targetW)}mm_${fmtNum(L.ph)}x${fmtNum(L.pw)}mm_${p2(d.getDate())}${p2(d.getMonth() + 1)}${d.getFullYear()}`;
+}
+function buildPrint(){
+  const r = current; if(!r || !r.prog) return;
+  const L = r.L, P = r.prog, S = r.S, M = r.M, now = new Date();
+  let rows = '', phase = 0;
+  P.steps.forEach((st, i) => {
+    if(st.phase !== phase && st.phase < 3){ phase = st.phase; rows += `<div class="pph">Pass ${phase} — ${st.ax === 'x' ? 'red' : 'blue'}${st.lifts > 1 ? ` · ×${st.lifts} lifts` : ''}</div>`; }
+    const v = stepView(st, P);
+    rows += `<div class="pr k-${st.kind} ax-${st.ax || ''}"><span>${i + 1}.</span><span><b>${esc(v.act)}</b> <span class="d">${esc(v.desc)}${v.tags.length ? ' [' + v.tags.map(t => esc(t[1])).join(', ') + ']' : ''}</span></span><span class="v">${v.val != null ? fmtG(v.val) : ''}</span></div>`;
+  });
+  const al = r.alerts.filter(a => a.sev !== 'info').map(a => `<div><b>${esc(a.t.replace('⚠ ', ''))}:</b> ${esc(a.x)}</div>`).join('');
+  const f = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`;
+  $('printSheet').innerHTML = `
+    <h1>${L.count} × ${fmtNum(S.targetW)}×${fmtNum(S.targetH)} mm on ${esc(L.paperLabel)}</h1>
+    <div class="pm">Cut sheet · ${esc(M.name)} (${M.type === 'lever' ? 'manual lever' : 'program cutter'}) · ${now.toLocaleString('de-DE')}</div>
+    <div class="ptop">
+      <div class="pdg">${buildSvg(r, 'print', layoutRot(r))}</div>
+      <div>
+        <div class="pfacts">
+          <div class="hd">Layout</div>
+          ${f('Sheet', `${esc(L.paperLabel)} ${fmtNum(L.pw)}×${fmtNum(L.ph)}`)}
+          ${f('Finished', `${fmtNum(S.targetW)}×${fmtNum(S.targetH)} mm`)}
+          ${f('Grid', `${L.cols} × ${L.rows}${L.rot ? ' (turned)' : ''}`)}
+          ${f('Sheet use', fmtNum(Math.round(L.util * 1000) / 10) + ' %')}
+          ${f('Gap', fmtNum(L.gx) + (L.gx !== L.gy ? ' / ' + fmtNum(L.gy) : '') + ' mm')}
+          ${f('Margins L / R', `${fmtNum(L.mBx)} / ${fmtNum(L.mAx)}`)}
+          ${f('Margins T / B', `${fmtNum(L.mBy)} / ${fmtNum(L.mAy)}`)}
+          ${f('Job', S.jobType === 'print' ? `printed · border ${fmtNum(S.border)}` : 'blank sheets')}
+          ${f('Smallest trim', S.trimMin > 0 ? fmtNum(S.trimMin) + ' mm' : 'no limit')}
+          <div class="hd">Job</div>
+          ${f('Sheets', P.sheets.toLocaleString('de-DE'))}
+          ${f('Pieces', (L.count * P.sheets).toLocaleString('de-DE'))}
+          ${f('Stack / lifts', `${fmtNum(P.H)} mm · ${P.lifts1}`)}
+          ${f('Blade strokes', P.strokes + (M.sec ? ' · ≈ ' + fmtDur(P.strokes * M.sec) : ''))}
+        </div>
+        ${al ? `<div class="pal">${al}</div>` : ''}
+      </div>
+    </div>
+    <h2>Program — gauge values in mm</h2>
+    <div class="pprog">${rows}</div>
+    <div class="pf">Gauge value = distance from the back gauge (lever cutter: the stop) to the blade. The stack stays against the gauge and each offcut falls off on the operator side. Diagram numbers = step numbers.</div>`;
+}
+let printTitle = null;
+window.addEventListener('beforeprint', () => { if(!current || !current.prog) return; buildPrint(); printTitle = document.title; document.title = fileName(); });
+window.addEventListener('afterprint', () => { if(printTitle) document.title = printTitle; printTitle = null; });
+
+// ═════════ Presets & backup ═════════
+const loadPresets = () => store.get(K.presets, {}) || {};
+function refreshPresets(sel){
+  const p = loadPresets(), names = Object.keys(p).sort((a, b) => a.localeCompare(b));
+  $('presetSelect').innerHTML = names.length ? names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('') : '<option value="">— none saved —</option>';
+  if(sel) $('presetSelect').value = sel;
+}
+let fileMode = 'preset';
+$('fileInput').addEventListener('change', e => {
+  const f = e.target.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try{
+      const data = JSON.parse(rd.result);
+      if(fileMode === 'backup'){
+        if(data.app !== 'PaperGuillotineAssistant') throw new Error('not a backup file');
+        const before = { presets: store.get(K.presets, null), machines: store.get(K.machines, null), maint: store.get(K.maint, null), session: savableSettings() };
+        if(data.presets && typeof data.presets === 'object') store.set(K.presets, data.presets);
+        if(data.machines) store.set(K.machines, data.machines);
+        if(data.maint) store.set(K.maint, data.maint);
+        loadMachines(); refreshMachineSelect(); applyMachine(machines.list[machines.active]);
+        if(data.session) applySettings(data.session);
+        refreshPresets();
+        toast('Backup restored', 'Undo', () => {
+          ['presets', 'machines', 'maint'].forEach(k => { if(before[k] == null){ try{ localStorage.removeItem(K[k]); }catch(e){} } else store.set(K[k], before[k]); });
+          loadMachines(); refreshMachineSelect(); applyMachine(machines.list[machines.active]); applySettings(before.session); refreshPresets(); render(); toast('Restore undone');
+        });
+      } else {
+        applySettings(data); if(data.__presetName) $('presetName').value = data.__presetName;
+        toast('Preset imported');
+      }
+      render();
+    }catch(err){ toast('Could not read file: ' + err.message); }
+  };
+  rd.readAsText(f); e.target.value = '';
+});
+
+// ═════════ Events ═════════
+function bind(){
+  // populate
+  Object.keys(PAPER_CATALOG).forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; $('paperCategory').appendChild(o); });
+  $('tFamily').innerHTML = ['Custom', ...Object.keys(TARGET_CATALOG)].map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join('');
+
+  const jobInputs = ['jobType','trimMin','snap','paperSize','customW','customH','orientation','targetW','targetH','allowRotate','gap','gapX','gapY','minMargin','align','shiftX','shiftY','gapMode','axisOrder','squareFirst','qty','overs','sheets','caliper','gsm','stock'];
+  jobInputs.forEach(id => { $(id).addEventListener('input', schedule); $(id).addEventListener('change', schedule); });
+  $('paperCategory').addEventListener('change', () => { populateSizes($('paperCategory').value); const l = PAPER_CATALOG[$('paperCategory').value]; if(l && l.length) $('paperSize').value = (l.find(e => /^(A4|SRA3|B4|C4|Letter)$/.test(e[0])) || l[0])[0]; schedule(); });
+  $('gapLinked').addEventListener('change', () => {
+    if($('gapLinked').checked){ $('gap').value = $('gapX').value; } else { $('gapX').value = $('gap').value; $('gapY').value = $('gap').value; }
+    syncGapFields(); schedule();
+  });
+  $('btnSwap').addEventListener('click', () => { const w = $('targetW').value; $('targetW').value = $('targetH').value; $('targetH').value = w; syncTargetFamily(); schedule(); });
+  $('tFamily').addEventListener('change', () => populateTargets(true));
+  $('tSize').addEventListener('change', () => {
+    const e = (TARGET_CATALOG[$('tFamily').value] || []).find(x => x[0] === $('tSize').value); if(!e) return;
+    $('targetW').value = e[1]; $('targetH').value = e[2]; populateTargets(true); schedule();
+  });
+  ['targetW', 'targetH'].forEach(id => $(id).addEventListener('input', syncTargetFamily));
+  $('jobType').addEventListener('change', syncJob);
+  $('viewtabs').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if(b) setView(b.dataset.view); });
+  ['fdW','fdH','fdGap','fdEdge','fdMaxS','fdMaxL','fdStep','fdMin','fdFit'].forEach(id => { $(id).addEventListener('input', renderFinder); $(id).addEventListener('change', renderFinder); });
+  $('finder').addEventListener('click', e => { const b = e.target.closest('[data-use]'); if(b && fdRows[+b.dataset.use]) useSheet(fdRows[+b.dataset.use]); });
+  $('btnEstimate').addEventListener('click', () => { const g = num('gsm'); if(g > 0){ $('caliper').value = Math.round(g * parseFloat($('stock').value)); schedule(); toast(`≈ ${$('caliper').value} µm — measure with calipers for exact lift heights`); } });
+
+  // machine
+  ['m_name','m_type','m_dec','m_blade','m_depth','m_minGauge','m_minTrim','m_maxStack','m_maxPiles','m_spacer','m_sec','m_prec'].forEach(id => {
+    $(id).addEventListener('input', () => { saveActiveMachine(); schedule(); });
+    $(id).addEventListener('change', () => { saveActiveMachine(); schedule(); });
+  });
+  $('machineSelect').addEventListener('change', () => { machines.active = +$('machineSelect').value; store.set(K.machines, machines); applyMachine(machines.list[machines.active]); pvStop(); schedule(); });
+  document.querySelector('.typeseg').addEventListener('click', e => { const b = e.target.closest('[data-type]'); if(b && b.getAttribute('aria-pressed') !== 'true') switchType(b.dataset.type); });
+  $('tabbar').addEventListener('click', e => {
+    const b = e.target.closest('[data-tab]'); if(!b) return;
+    document.body.dataset.tab = b.dataset.tab;
+    $('tabbar').querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+    if(b.dataset.tab === 'finder') setView('finder'); else if(document.body.dataset.view === 'finder') setView('plan');
+    window.scrollTo(0, 0);
+  });
+  $('pvPrev').addEventListener('click', () => { pvStop(); selectStep(pv.i - 1, false); });
+  $('pvNext').addEventListener('click', () => { pvStop(); selectStep(pv.i + 1, true); });
+  $('pvPlay').addEventListener('click', pvPlay);
+  $('btnTheme').addEventListener('click', () => { ui.theme = { auto:'light', light:'dark', dark:'auto' }[ui.theme] || 'auto'; saveUi(); applyTheme(); toast('Theme: ' + ui.theme); });
+  $('btnProgToggle').addEventListener('click', e => { e.stopPropagation(); ui.progCollapsed = !ui.progCollapsed; saveUi(); applyProgCollapse(); });
+  $('progHead').addEventListener('click', e => { if(ui.progCollapsed && !e.target.closest('#btnCopy')){ ui.progCollapsed = false; saveUi(); applyProgCollapse(); } });
+  $('layoutRot').addEventListener('change', () => { ui.layoutRot = $('layoutRot').checked; saveUi(); renderDiagram.key = null; renderDiagram(current); });
+  $('mstage').addEventListener('click', () => { pvStop(); selectStep(pv.i, true); });
+  $('runDg').addEventListener('click', () => renderRun(true));
+  $('btnMachineNew').addEventListener('click', () => {
+    const name = prompt('Name for the new machine profile:', readMachine().name + ' (copy)'); if(!name) return;
+    machines.list.push(Object.assign(readMachine(), { name:name.trim() })); machines.active = machines.list.length - 1;
+    store.set(K.machines, machines); refreshMachineSelect(); applyMachine(machines.list[machines.active]); schedule();
+  });
+  $('btnMachineDel').addEventListener('click', () => {
+    if(machines.list.length < 2){ toast('Keep at least one machine profile'); return; }
+    if(!confirm(`Delete machine profile “${machines.list[machines.active].name}”?`)) return;
+    machines.list.splice(machines.active, 1); machines.active = 0;
+    store.set(K.machines, machines); refreshMachineSelect(); applyMachine(machines.list[0]); schedule();
+  });
+
+  // presets
+  $('btnSavePreset').addEventListener('click', () => {
+    const n = $('presetName').value.trim(); if(!n){ toast('Enter a preset name first'); $('presetName').focus(); return; }
+    const p = loadPresets(); p[n] = savableSettings(); store.set(K.presets, p); refreshPresets(n); toast(`Saved “${n}”`);
+  });
+  $('btnLoadPreset').addEventListener('click', () => { const n = $('presetSelect').value, p = loadPresets(); if(p[n]){ applySettings(p[n]); $('presetName').value = n; render(); toast(`Loaded “${n}”`); } });
+  $('btnDeletePreset').addEventListener('click', () => { const n = $('presetSelect').value; if(!n || !confirm(`Delete preset “${n}”?`)) return; const p = loadPresets(); delete p[n]; store.set(K.presets, p); refreshPresets(); });
+  $('btnExportPreset').addEventListener('click', () => {
+    const n = $('presetName').value.trim() || 'preset';
+    const d = Object.assign(savableSettings(), { __presetName:n, __savedAt:new Date().toISOString() });
+    download(`PaperGuillotine_preset_${n.replace(/[^a-z0-9_-]+/gi, '_')}.json`, JSON.stringify(d, null, 2));
+  });
+  $('btnImportPreset').addEventListener('click', () => { fileMode = 'preset'; $('fileInput').click(); });
+  $('btnBackup').addEventListener('click', () => {
+    const d = { app:'PaperGuillotineAssistant', v:3, savedAt:new Date().toISOString(), presets:loadPresets(), machines, maint:loadMaint(), session:savableSettings() };
+    const t = new Date(), p2 = n => String(n).padStart(2, '0');
+    download(`PaperGuillotine_backup_${t.getFullYear()}${p2(t.getMonth() + 1)}${p2(t.getDate())}.json`, JSON.stringify(d, null, 2));
+  });
+  $('btnRestore').addEventListener('click', () => { fileMode = 'backup'; $('fileInput').click(); });
+  $('btnReset').addEventListener('click', () => { if(confirm('Reset all job settings to defaults? Presets and machines are kept.')){ applySettings(DEFAULTS); state.pinned = null; render(); } });
+
+  // maintenance
+  $('btnLogJob').addEventListener('click', logJob);
+  $('btnBladeReset').addEventListener('click', () => { if(!confirm('Reset blade counter (blade sharpened/changed)?')) return; const m = loadMaint(); m.blade = 0; m.bladeSince = new Date().toISOString(); saveMaint(m); render(); });
+  $('btnStickReset').addEventListener('click', () => { if(!confirm('Reset cutting-stick counter (stick turned/replaced)?')) return; const m = loadMaint(); m.stick = 0; m.stickSince = new Date().toISOString(); saveMaint(m); render(); });
+  ['mBladeLimit','mStickLimit'].forEach(id => $(id).addEventListener('change', () => {
+    const m = loadMaint(); m.bladeLimit = Math.max(1, Math.round(num('mBladeLimit', 20000))); m.stickLimit = Math.max(1, Math.round(num('mStickLimit', 5000))); saveMaint(m); render();
+  }));
+
+  // alternatives & fixes
+  $('alts').addEventListener('click', e => { const b = e.target.closest('.alt'); if(!b) return; state.pick = b.dataset.key; state.pinned = null; render(); });
+  $('alerts').addEventListener('click', e => {
+    const b = e.target.closest('[data-fix]'); if(!b) return;
+    const [k, v] = b.dataset.fix.split(':');
+    if(k === 'align') $('align').value = v;
+    if(k === 'trimMin') $('trimMin').value = v;
+    if(k === 'gap'){ $('gap').value = v; $('gapX').value = v; $('gapY').value = v; }
+    if(k === 'spacer'){ $('m_spacer').value = v; saveActiveMachine(); }
+    render();
+  });
+
+  // program ↔ diagram highlight
+  const prog = $('prog');
+  prog.addEventListener('mouseover', e => { const li = e.target.closest('li.step'); if(li) setHighlight($('stage'), li.dataset.step); });
+  prog.addEventListener('mouseleave', () => setHighlight($('stage'), state.pinned));
+  prog.addEventListener('click', e => {
+    const li = e.target.closest('li.step'); if(!li) return;
+    pvStop(); selectStep(+li.dataset.step, true);
+  });
+  prog.addEventListener('dblclick', e => { const li = e.target.closest('li.step'); if(li) openRun(+li.dataset.step); });
+  $('stage').addEventListener('click', e => {
+    const g = e.target.closest('[data-step]'); if(!g) return;
+    pvStop(); selectStep(+g.dataset.step, true);
+  });
+  $('btnCopy').addEventListener('click', async () => {
+    const t = programText();
+    try{ await navigator.clipboard.writeText(t); toast('Program copied'); }
+    catch(e){ const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); toast('Program copied'); }catch(_){ toast('Copy failed'); } ta.remove(); }
+  });
+
+  // run & print
+  $('btnRun').addEventListener('click', () => openRun(state.pinned ?? 0));
+  $('btnPrint').addEventListener('click', () => window.print());
+  $('runExit').addEventListener('click', closeRun);
+  $('runNext').addEventListener('click', runNext);
+  $('runPrev').addEventListener('click', runPrev);
+  $('finishLog').addEventListener('click', () => { logJob(); $('runFinish').hidden = true; run.i = 0; closeRun(); });
+  $('finishClose').addEventListener('click', () => { $('runFinish').hidden = true; closeRun(); });
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') wake(); });
+  document.addEventListener('keydown', e => {
+    const running = !$('run').hidden;
+    if(running){
+      if(!$('runFinish').hidden){ if(e.key === 'Escape'){ $('runFinish').hidden = true; } return; }
+      if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){ e.preventDefault(); runNext(); }
+      else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){ e.preventDefault(); runPrev(); }
+      else if(e.key === 'Escape'){ closeRun(); }
+      return;
+    }
+    const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
+    if(!typing && (e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey){ e.preventDefault(); openRun(state.pinned ?? 0); }
+    if(!typing && e.key === 'Escape' && state.pinned != null){ state.pinned = null; render(); }
+  });
+}
+
+// ═════════ Init ═════════
+// 3 pieces of 100 mm, gauge planned from side A: cut at 200, then 100, no turns
+console.assert((p=>p.ops.filter(o=>o.kind==='cut').map(o=>o.gauge).join()==='200,100'&&p.turns===0)(plan1D({P:300,t:100,g:0,n:3,mA:0,mB:0},[100,200],{minGauge:20,depth:700,spacer:10},'A',false)),'Guillotine cut plan changed');
+// A backup restored on the Studio home sets 'studio_restore'; reload so this tab doesn't save its old data over it.
+addEventListener('storage',e=>{ if(e.key==='studio_restore'&&$('run').hidden) location.reload(); });
+(function init(){
+  document.body.dataset.tab = 'plan'; document.body.dataset.view = 'plan';
+  bind();
+  applyTheme(); applyProgCollapse(); $('layoutRot').checked = !!ui.layoutRot;
+  loadMachines(); refreshMachineSelect(); applyMachine(machines.list[machines.active]);
+  DEC = readMachine().dec; relabel();
+  applySettings(store.get(K.session, DEFAULTS));
+  refreshPresets();
+  render();
+})();
+</script>
+</body>
+</html>

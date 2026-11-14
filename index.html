@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Letterpress Studio</title>
+<meta name="description" content="Offline workshop tools for a letterpress print business.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c8402f'/%3E%3Ctext x='16' y='23' font-size='19' font-family='Georgia,serif' font-weight='700' fill='%23f6f1e7' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#f4efe4; --paper-2:#fbf8f1; --card:#fffdf8; --ink:#1d1b18; --ink-2:#57524a; --ink-3:#69645a;
+  --line:#e2d9c8; --line-2:#cfc3ad; --accent:#c8402f; --accent-ink:#fff; --shadow:30,22,10;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --ease:cubic-bezier(.22,1,.36,1);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#161513; --paper-2:#1c1b18; --card:#22201d; --ink:#efe9de; --ink-2:#b9b1a3; --ink-3:#857e72;
+  --line:#33302b; --line-2:#48433b; --accent:#e0614e; --shadow:0,0,0; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --paper:#161513; --paper-2:#1c1b18; --card:#22201d; --ink:#efe9de; --ink-2:#b9b1a3; --ink-3:#857e72;
+  --line:#33302b; --line-2:#48433b; --accent:#e0614e; --shadow:0,0,0; color-scheme:dark;}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans);min-height:100vh;
+  background-image:radial-gradient(rgba(var(--shadow),.05) 1px,transparent 1px);background-size:5px 5px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 16px 64px}
+header{display:flex;align-items:center;gap:12px}
+.mark{width:34px;height:34px;border-radius:9px;background:var(--accent);color:#f6f1e7;display:grid;place-items:center;font:700 20px var(--serif)}
+.name{font:600 17px var(--serif);letter-spacing:.01em}
+.sp{flex:1}
+.chip{border:1px solid var(--line-2);background:var(--card);border-radius:99px;padding:7px 14px;font-size:13px;font-weight:600;transition:border-color .15s,transform .1s}
+.chip:hover{border-color:var(--ink-3)} .chip:active{transform:scale(.97)}
+
+.hero{padding:56px 0 34px}
+.hero h1{font:600 clamp(36px,7vw,64px)/1.02 var(--serif);letter-spacing:-.02em;max-width:14ch;
+  color:var(--ink);text-shadow:0 1px 0 rgba(255,255,255,.55),0 -1px 0 rgba(var(--shadow),.18)} /* debossed type */
+:root[data-theme="dark"] .hero h1{text-shadow:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hero h1{text-shadow:none}}
+.hero h1 em{font-style:italic;color:var(--accent)}
+.hero p{margin-top:14px;color:var(--ink-2);max-width:52ch;font-size:16px}
+
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 22px;font-size:12.5px;color:var(--ink-3);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.flow i{width:22px;height:1px;background:var(--line-2)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,188px),1fr));gap:14px}
+.tool{position:relative;display:flex;flex-direction:column;gap:10px;padding:22px 20px 18px;border-radius:16px;background:var(--card);
+  border:1px solid var(--line);color:inherit;text-decoration:none;overflow:hidden;
+  box-shadow:0 1px 0 rgba(var(--shadow),.04),0 8px 24px -12px rgba(var(--shadow),.25);
+  transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .2s}
+.tool::before{content:"";position:absolute;left:0;top:0;height:4px;width:100%;background:var(--c);transform:scaleX(.18);transform-origin:left;transition:transform .5s var(--ease)}
+.tool:hover,.tool:focus-visible{transform:translateY(-4px);border-color:var(--line-2);box-shadow:0 1px 0 rgba(var(--shadow),.04),0 22px 40px -18px rgba(var(--shadow),.4)}
+.tool:hover::before,.tool:focus-visible::before{transform:scaleX(1)}
+.tool.press{transform:translateY(1px) scale(.985);box-shadow:inset 0 2px 8px rgba(var(--shadow),.18);transition-duration:.12s}
+.step{font:600 11.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);display:flex;gap:8px;align-items:center}
+.step kbd{font:600 11px var(--sans);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:5px;padding:0 6px;color:var(--ink-2)}
+.ico{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);transition:transform .5s var(--ease)}
+.tool:hover .ico{transform:rotate(-6deg) scale(1.06)}
+.ico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tool h2{font:600 21px/1.15 var(--serif)}
+.tool p{color:var(--ink-2);font-size:14px}
+.meta{margin-top:auto;padding-top:10px;display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--ink-3)}
+.meta span{border:1px solid var(--line);border-radius:99px;padding:2px 9px}
+.last{position:absolute;top:14px;right:14px;font-size:11px;font-weight:700;color:var(--accent);border:1px solid currentColor;border-radius:99px;padding:1px 8px;display:none}
+.tool.is-last .last{display:block}
+
+section.box{margin-top:44px;padding:22px 20px;border-radius:16px;border:1px dashed var(--line-2);background:var(--paper-2)}
+.box h3{font:600 19px var(--serif)}
+.box > p{color:var(--ink-2);font-size:14px;margin-top:4px;max-width:62ch}
+.rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:16px 0}
+.row{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px}
+.row b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+.row span{color:var(--ink-3)}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line-2);background:var(--card);border-radius:10px;padding:9px 16px;font-weight:600;font-size:14px;transition:background .15s,transform .1s}
+.btn:hover{background:var(--paper)} .btn:active{transform:scale(.97)}
+.btn.pri{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.pri:hover{opacity:.9;background:var(--ink)}
+footer{margin-top:40px;color:var(--ink-3);font-size:12.5px;text-align:center}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-size:14px;transition:opacity .25s,transform .35s var(--ease);pointer-events:none;max-width:min(92vw,460px);display:flex;gap:12px;align-items:center}
+#toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast button{background:none;border:0;color:var(--accent);font-weight:700}
+
+/* entrance: staggered */
+.in{animation:rise .6s var(--ease) both;animation-delay:calc(var(--i,0) * 70ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="in">
+    <div class="mark" aria-hidden="true">L</div>
+    <div class="name">Letterpress Studio</div>
+    <div class="sp"></div>
+    <button class="chip" id="themeBtn" type="button" aria-label="Switch colour theme">Theme</button>
+  </header>
+
+  <div class="hero">
+    <h1 class="in" style="--i:1">Everything for the <em>press</em>, on one bench.</h1>
+    <p class="in" style="--i:2">Offline tools for the shop floor and the client meeting. Nothing is uploaded; your settings and logs stay in this browser.</p>
+  </div>
+
+  <div class="flow in" style="--i:3" aria-hidden="true"><span>Artwork</span><i></i><span>Paper</span><i></i><span>Proof</span><i></i><span>Ink</span><i></i><span>Plate</span></div>
+
+  <nav class="grid" aria-label="Tools">
+    <a class="tool in" style="--i:4;--c:#2fb592" href="PrintNest_v7_2.html" data-tool="nest">
+      <span class="last">Last used</span>
+      <span class="step">1 · Artwork <kbd>1</kbd></span>
+      <span class="ico"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M12 3.5v17M3.5 12h17"/></svg></span>
+      <h2>PrintNest</h2>
+      <p>Nest PDFs and images on the smallest sheet, add cut marks, and get the size to order.</p>
+      <div class="meta"><span>PDF export</span><span>Crop marks</span></div>
+    </a>
+    <a class="tool in" style="--i:5;--c:#d99a2b" href="PaperGuillotineAssistant_v3.2.html" data-tool="guillotine">
+      <span class="last">Last used</span>
+      <span class="step">2 · Paper <kbd>2</kbd></span>
+      <span class="ico"><svg viewBox="0 0 24 24"><circle cx="6" cy="6.5" r="2.5"/><circle cx="6" cy="17.5" r="2.5"/><path d="M8 8l12 9M8 16l12-9"/></svg></span>
+      <h2>Guillotine Assistant</h2>
+      <p>Plan the cut program for a sheet, step through it at the machine, and track blade wear.</p>
+      <div class="meta"><span>Cut program</span><span>Run mode</span></div>
+    </a>
+    <a class="tool in" style="--i:6;--c:#8b6ad8" href="Folio_v1.html" data-tool="folio">
+      <span class="last">Last used</span>
+      <span class="step">3 · Client proof <kbd>3</kbd></span>
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 6c3-1.3 6-1.3 9 .5 3-1.8 6-1.8 9-.5V19c-3-1.3-6-1.3-9 .5-3-1.8-6-1.8-9-.5z"/><path d="M12 6.5v13"/></svg></span>
+      <h2>Folio</h2>
+      <p>Show a client their menu or booklet in 3D: cover, foil logo, paper and lighting, plus a proof sheet and supplier request.</p>
+      <div class="meta"><span>3D preview</span><span>Imposition</span></div>
+    </a>
+    <a class="tool in" style="--i:7;--c:#e5007e" href="CMYK-PaintMixer_v6.html" data-tool="mixer">
+      <span class="last">Last used</span>
+      <span class="step">4 · Ink <kbd>4</kbd></span>
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9 15a3 3 0 0 0 3 3"/></svg></span>
+      <h2>PaintMixer</h2>
+      <p>Match a colour with the inks you own and weigh out the recipe in grams.</p>
+      <div class="meta"><span>Recipes</span><span>Mixing tickets</span></div>
+    </a>
+    <a class="tool in" style="--i:8;--c:#3d6fd1" href="Stouffer_Calculator_and_Document_v2.1.html" data-tool="stouffer">
+      <span class="last">Last used</span>
+      <span class="step">5 · Plate <kbd>5</kbd></span>
+      <span class="ico"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="19" rx="1"/><path d="M9 7h6M9 11h6M9 15h6"/><path d="M4 5v2M20 5v2M4 17v2M20 17v2"/></svg></span>
+      <h2>Stouffer Calculator</h2>
+      <p>Read a 21-step gauge, correct the exposure, run the timer and keep a plate log.</p>
+      <div class="meta"><span id="mStouffer">Exposure log</span><span>Step wedge</span></div>
+    </a>
+  </nav>
+
+  <section class="box in" style="--i:10" aria-labelledby="bkTitle">
+    <h3 id="bkTitle">Studio backup</h3>
+    <p>Save the inks, presets, machines and plate logs of every tool into one file, and bring them back on another computer. PrintNest keeps its settings in the page address, so bookmark it instead.</p>
+    <div class="rows" id="rows"></div>
+    <div class="actions">
+      <button class="btn pri" id="exportBtn" type="button">Download backup</button>
+      <button class="btn" id="importBtn" type="button">Restore from file…</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+  </section>
+
+  <footer>Press <b>1</b>–<b>5</b> to open a tool. Works offline, open this file straight from the folder.</footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const PREFIX = { cmyk_: 'PaintMixer', pga3_: 'Guillotine Assistant', paperGuillotine: 'Guillotine Assistant', stoufferCalc_: 'Stouffer Calculator', folio_: 'Folio' };
+const KNOWN = k => Object.keys(PREFIX).some(p => k.startsWith(p));
+const ls = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k, v){ try{ localStorage.setItem(k, v); return true; }catch(e){ return false; } },
+  keys(){ try{ return Object.keys(localStorage); }catch(e){ return []; } }
+};
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let toastT;
+function toast(msg, label, fn){
+  const t = $('toast'); t.textContent = msg;
+  if(label){ const b = document.createElement('button'); b.textContent = label; b.onclick = () => { fn(); t.classList.remove('show'); }; t.appendChild(b); }
+  t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), label ? 7000 : 2800);
+}
+
+// theme: auto -> dark -> light
+function applyTheme(t){ t === 'auto' ? document.documentElement.removeAttribute('data-theme') : document.documentElement.setAttribute('data-theme', t); $('themeBtn').textContent = { auto: 'Theme: auto', dark: 'Theme: dark', light: 'Theme: light' }[t]; }
+let theme = ls.get('studio_theme') || 'auto'; applyTheme(theme);
+$('themeBtn').onclick = () => { theme = { auto: 'dark', dark: 'light', light: 'auto' }[theme]; ls.set('studio_theme', theme); applyTheme(theme); };
+
+// last used + press feedback before leaving
+const tools = [...document.querySelectorAll('.tool')];
+const last = ls.get('studio_last');
+tools.forEach(a => {
+  if(a.dataset.tool === last) a.classList.add('is-last');
+  a.addEventListener('click', ev => {
+    ls.set('studio_last', a.dataset.tool);
+    if(REDUCED || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button) return;
+    ev.preventDefault(); a.classList.add('press');
+    setTimeout(() => { location.href = a.href; }, 140);
+  });
+});
+document.addEventListener('keydown', ev => {
+  if(ev.ctrlKey || ev.metaKey || ev.altKey || /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
+  const n = +ev.key; if(n >= 1 && n <= tools.length){ tools[n - 1].focus(); tools[n - 1].click(); }
+});
+
+// storage summary
+function summary(){
+  const by = {}; Object.values(PREFIX).forEach(n => by[n] = 0); // two prefixes share one tool
+  ls.keys().filter(KNOWN).forEach(k => { const n = PREFIX[Object.keys(PREFIX).find(p => k.startsWith(p))]; by[n] += (ls.get(k) || '').length; });
+  let sessions = 0; try{ sessions = (JSON.parse(ls.get('stoufferCalc_entries_v1')) || []).length; }catch(e){}
+  if(sessions) $('mStouffer').textContent = sessions + (sessions === 1 ? ' saved session' : ' saved sessions');
+  $('rows').innerHTML = Object.entries(by).map(([n, b]) =>
+    `<div class="row"><b>${b ? (b / 1024).toFixed(1) + ' KB' : 'Nothing yet'}</b><span>${n}</span></div>`).join('');
+}
+summary();
+
+$('exportBtn').onclick = () => {
+  const data = {}; ls.keys().filter(KNOWN).forEach(k => data[k] = ls.get(k));
+  if(!Object.keys(data).length){ toast('Nothing saved yet. Open a tool and save something first.'); return; }
+  const blob = new Blob([JSON.stringify({ tool: 'Letterpress Studio backup', version: 1, exportedAt: new Date().toISOString(), data }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'letterpress-studio-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('Backup downloaded (' + Object.keys(data).length + ' items).');
+};
+$('importBtn').onclick = () => $('importFile').click();
+$('importFile').onchange = ev => {
+  const f = ev.target.files[0]; ev.target.value = ''; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    let data;
+    try{ const p = JSON.parse(rd.result); data = p && p.data; if(!data || typeof data !== 'object') throw 0; }
+    catch(e){ toast('That file is not a Letterpress Studio backup.'); return; }
+    // trust boundary: only our own keys, only string values
+    const keys = Object.keys(data).filter(k => KNOWN(k) && typeof data[k] === 'string');
+    if(!keys.length){ toast('The backup has nothing for these tools.'); return; }
+    const before = {}; keys.forEach(k => before[k] = ls.get(k));
+    const failed = keys.filter(k => !ls.set(k, data[k]));
+    summary(); ls.set('studio_restore', String(Date.now())); // open tool tabs reload
+    if(failed.length){ toast('Restored ' + (keys.length - failed.length) + ' items; ' + failed.length + ' did not fit in storage.'); return; }
+    toast('Restored ' + keys.length + (keys.length === 1 ? ' item' : ' items') + '. Open tool tabs refresh themselves.', 'Undo', () => {
+      keys.forEach(k => { if(before[k] == null){ try{ localStorage.removeItem(k); }catch(e){} } else ls.set(k, before[k]); });
+      summary(); ls.set('studio_restore', String(Date.now())); toast('Restore undone.');
+    });
+  };
+  rd.readAsText(f);
+};
+addEventListener('storage', summary);
+</script>
+</body>
+</html>

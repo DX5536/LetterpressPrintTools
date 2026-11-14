@@ -108,7 +108,7 @@ footer{margin-top:40px;color:var(--ink-3);font-size:12.5px;text-align:center;lin
     <p class="in" style="--i:2">Offline tools for the shop floor and the client meeting. Nothing is uploaded; your settings and logs stay in this browser.</p>
   </div>
 
-  <div class="flow in" style="--i:3" aria-hidden="true"><span>Artwork</span><i></i><span>Paper</span><i></i><span>Proof</span><i></i><span>Ink</span><i></i><span>Plate</span><i></i><span>Quote</span></div>
+  <div class="flow in" style="--i:3" aria-hidden="true"><span>Artwork</span><i></i><span>Paper</span><i></i><span>Proof</span><i></i><span>Ink</span><i></i><span>Plate</span><i></i><span>Quote</span><i></i><span>Check</span></div>
 
   <nav class="grid" aria-label="Tools">
     <a class="tool in" style="--i:4;--c:#2fb592" href="PrintNest_v7_2.html" data-tool="nest">
@@ -159,9 +159,17 @@ footer{margin-top:40px;color:var(--ink-3);font-size:12.5px;text-align:center;lin
       <p>Price a job from paper, plates, press time and finishing, then print the client quote and the job ticket.</p>
       <div class="meta"><span>Quantity tiers</span><span>Job ticket</span></div>
     </a>
+    <a class="tool in" style="--i:10;--c:#e4572e" href="Preflight_v1.html" data-tool="preflight">
+      <span class="last">Last used</span>
+      <span class="step">7 · Check <kbd>7</kbd></span>
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 13l2 2 4-4"/></svg></span>
+      <h2>Preflight</h2>
+      <p>Checks a PDF before plates: ink colours and plates, thin lines and gaps, small text, photos, solids and edges.</p>
+      <div class="meta"><span>Plate count</span><span>Plate view</span></div>
+    </a>
   </nav>
 
-  <section class="box in" style="--i:11" aria-labelledby="bkTitle">
+  <section class="box in" style="--i:12" aria-labelledby="bkTitle">
     <h3 id="bkTitle">Studio backup</h3>
     <p>Save the inks, presets, machines and plate logs of every tool into one file, and bring them back on another computer. PrintNest keeps its settings in the page address, so bookmark it instead.</p>
     <div class="rows" id="rows"></div>
@@ -172,14 +180,14 @@ footer{margin-top:40px;color:var(--ink-3);font-size:12.5px;text-align:center;lin
     </div>
   </section>
 
-  <footer>Press <b>1</b>–<b>6</b> to open a tool. Works offline, open this file straight from the folder.<br>Made by <b>DX5536</b> · <a href="https://github.com/DX5536/LetterpressPrintTools" target="_blank" rel="noopener">source, updates and issues on GitHub</a></footer>
+  <footer>Press <b>1</b>–<b>7</b> to open a tool. Works offline, open this file straight from the folder.<br>Made by <b>DX5536</b> · <a href="https://github.com/DX5536/LetterpressPrintTools" target="_blank" rel="noopener">source, updates and issues on GitHub</a></footer>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-const PREFIX = { cmyk_: 'PaintMixer', pga3_: 'Guillotine Assistant', paperGuillotine: 'Guillotine Assistant', stoufferCalc_: 'Stouffer Calculator', folio_: 'Folio', pressquote_: 'PressQuote' };
+const PREFIX = { cmyk_: 'PaintMixer', pga3_: 'Guillotine Assistant', paperGuillotine: 'Guillotine Assistant', stoufferCalc_: 'Stouffer Calculator', folio_: 'Folio', pressquote_: 'PressQuote', preflight_: 'Preflight' };
 const KNOWN = k => Object.keys(PREFIX).some(p => k.startsWith(p));
 const ls = {
   get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },

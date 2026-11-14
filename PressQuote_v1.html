@@ -241,6 +241,14 @@ dialog[open]{animation:rise .25s var(--ease)}dialog::backdrop{background:rgba(0,
    <label class="f"><span>Terms (bottom of the quote)</span><textarea data-s="biz.terms"></textarea></label>
   </div>
   <div style="display:flex;align-items:center;gap:10px"><label class="btn sm">Logo (PNG or SVG)<input type="file" id="logoIn" accept=".png,.svg" hidden></label><img id="logoPrev" class="logo-prev" alt="" hidden><button class="btn q sm" id="logoDel" hidden onclick="setLogo('')">Remove</button></div>
+  <h3>Quote paper (letterhead)</h3>
+  <p class="hint">Upload your designed quote paper as a PDF (first page), PNG or JPG. The quote PDF is printed on top of it; set where the text may start and end so it stays clear of your design.</p>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><label class="btn sm">Choose letterhead<input type="file" id="lhIn" accept=".pdf,.png,.jpg,.jpeg" hidden></label><span class="hint" id="lhName">No letterhead: a plain page is used.</span><button class="btn q sm" id="lhDel" hidden onclick="setLetterhead(null)">Remove</button></div>
+  <div class="g">
+   <label class="f"><span>Text starts below</span><span class="u"><input type="number" data-s="lhTop" min="10" max="150"><em>mm</em></span></label>
+   <label class="f"><span>Text ends above</span><span class="u"><input type="number" data-s="lhBottom" min="10" max="100"><em>mm</em></span></label>
+   <label class="f"><span>Letterhead shows my name, address and bank</span><select data-s="lhOwn"><option value="1">Yes, don't repeat them</option><option value="0">No, print them too</option></select></label>
+  </div>
   <h3>Rates</h3>
   <div class="g">
    <label class="f"><span>Currency</span><input type="text" data-s="cur" maxlength="4"></label>
@@ -271,7 +279,7 @@ const $=id=>document.getElementById(id);
 const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=(v,d=0)=>{ const n=parseFloat(v); return isFinite(n)?n:d; };
-const KEYS={set:'pressquote_settings_v1',draft:'pressquote_draft_v1',list:'pressquote_quotes_v1',theme:'pressquote_theme'};
+const KEYS={lh:'pressquote_letterhead_v1',set:'pressquote_settings_v1',draft:'pressquote_draft_v1',list:'pressquote_quotes_v1',theme:'pressquote_theme'};
 const store={ get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } },
   set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ toast('Could not save: browser storage is full. Use the Studio backup.'); return false; } } };
 
@@ -281,7 +289,7 @@ const SHEETS=[['SRA3',320,450],['A3',297,420],['B2',500,707],['50×70 cm',500,70
 const FIN=[['edge','Edge painting',10,.25],['emboss','Blind deboss / emboss die',45,.06],['foil','Foil stamping',45,.14],['die','Die cutting',80,.08],
   ['corner','Round corners',0,.04],['score','Scoring / folding',10,.06],['env','Envelopes',0,.45],['liner','Envelope liners',15,.35],['pack','Packing & sleeves',0,.05]];
 const DEF_SET={biz:{name:'',contact:'',addr:'',bank:'',vatId:'',terms:'Prices in the stated currency. Artwork approval and 50% deposit before production. Colours on screen and in proofs can vary slightly from the final print.'},
-  logo:'',cur:'€',vat:19,rate:45,designRate:55,plateDm2:3.2,plateMin:12,inkMix:6,mrMin:30,mrWaste:10,spoil:5,speed:600,lift:100,minOrder:60,round:'0.05',validDays:30,prefix:'Q-',nextNo:1,fin:null};
+  logo:'',cur:'€',vat:19,rate:45,designRate:55,plateDm2:3.2,plateMin:12,inkMix:6,mrMin:30,mrWaste:10,spoil:5,speed:600,lift:100,minOrder:60,round:'0.05',validDays:30,prefix:'Q-',nextNo:1,fin:null,lhTop:45,lhBottom:25,lhOwn:'1'};
 const S0=store.get(KEYS.set,{});
 const SET=Object.assign({},DEF_SET,S0&&typeof S0==='object'?S0:{}); SET.biz=Object.assign({},DEF_SET.biz,SET.biz||{});
 function blankQuote(){ const fin={}; for(const [k,,s,p] of FIN){ const d=SET.fin&&SET.fin[k]; fin[k]={on:false,setup:d?d.setup:s,per:d?d.per:p}; }
@@ -445,11 +453,12 @@ async function logoPng(){
   const w=img.naturalWidth||600, h=img.naturalHeight||300, k=900/Math.max(w,h), c=document.createElement('canvas'); c.width=Math.round(w*k); c.height=Math.round(h*k);
   c.getContext('2d').drawImage(img,0,0,c.width,c.height); return c.toDataURL('image/png'); }
 // Small layout writer. Runs once without drawing to measure, then draws at the scale that fits.
-function writer(doc,F,B,s,draw){
-  const {rgb}=PDFLib, W=595.28, H=841.89, M=40, ink=rgb(.1,.1,.1), mute=rgb(.38,.38,.38), line=rgb(.78,.78,.78);
-  let page=draw?doc.addPage([W,H]):null, y=H-M, pages=1;
+function writer(doc,F,B,s,draw,lh){
+  const {rgb}=PDFLib, W=595.28, H=841.89, M=40, TOP=lh?num(SET.lhTop,45)*72/25.4:M, BOT=lh?num(SET.lhBottom,25)*72/25.4:M+16, ink=rgb(.1,.1,.1), mute=rgb(.38,.38,.38), line=rgb(.78,.78,.78);
+  const add=()=>{ const p=doc.addPage([W,H]); if(lh) lh(p,W,H); return p; };
+  let page=draw?add():null, y=H-TOP, pages=1;
   const wrap=(t,size,f,w)=>{ const out=[]; for(const para of pdfText(t).split('\n')){ let cur=''; for(const word of para.split(' ')){ const n=cur?cur+' '+word:word; if(cur&&f.widthOfTextAtSize(n,size)>w){ out.push(cur); cur=word; } else cur=n; } out.push(cur); } return out; };
-  const need=h=>{ if(y-h<M+16){ pages++; y=H-M; if(draw) page=doc.addPage([W,H]); } };
+  const need=h=>{ if(y-h<BOT){ pages++; y=H-TOP; if(draw) page=add(); } };
   const w={W,M,ink,mute,pages:()=>pages,
     text(t,{x=M,cw=W-2*M,size=10,b=false,c=ink,align='left',box=false}={}){ size*=s; const f=b?B:F, ind=box?size*1.3:0, ls=wrap(t,size,f,cw-ind);
       need(ls.length*size*1.38); ls.forEach((l,i)=>{ y-=size*1.38; if(!draw) return; const tw=f.widthOfTextAtSize(l,size), lx=align==='right'?x+cw-tw:x+ind;
@@ -465,12 +474,13 @@ function writer(doc,F,B,s,draw){
         if(draw) page.drawLine({start:{x:M,y},end:{x:W-M,y},thickness:.5,color:line}); };
       row(cols.map(c=>c[0]),B,mute); rows.forEach(r=>row(r,F,ink)); y-=6*s; return w; },
     sign(label,x,cw){ if(draw){ page.drawLine({start:{x,y},end:{x:x+cw,y},thickness:.7,color:ink}); page.drawText(pdfText(label),{x,y:y-10*s,size:8*s,font:F,color:mute}); } y-=16*s; },
-    footer(t){ if(draw&&t) page.drawText(pdfText(t),{x:M,y:M-14,size:7.5,font:F,color:mute,maxWidth:W-2*M}); } };
+    footer(t){ if(draw&&t) page.drawText(pdfText(t),{x:M,y:Math.max(M-14,BOT-30),size:7.5,font:F,color:mute,maxWidth:W-2*M}); } };
   return w;
 }
 function layQuote(w,logo){
   const rows=qtyList().map(n=>cost(Q,n,SET)), d=new Date(Q.created||Date.now()), valid=new Date(d.getTime()+num(SET.validDays,30)*864e5), b=SET.biz;
-  w.cols([(x,cw)=>{ if(logo) w.img(logo,x,34); w.text(b.name||'Your business',{x,cw,size:12,b:true}); if(b.addr) w.text(b.addr,{x,cw,size:9,c:w.mute}); if(b.contact) w.text(b.contact,{x,cw,size:9,c:w.mute}); },
+  const own=!(LH&&SET.lhOwn!=='0');
+  w.cols([(x,cw)=>{ if(!own) return; if(logo) w.img(logo,x,34); w.text(b.name||'Your business',{x,cw,size:12,b:true}); if(b.addr) w.text(b.addr,{x,cw,size:9,c:w.mute}); if(b.contact) w.text(b.contact,{x,cw,size:9,c:w.mute}); },
           (x,cw)=>{ w.text('Quote',{x,cw,size:22,b:true,align:'right'}); w.text(Q.no,{x,cw,size:11,b:true,align:'right'}); w.text(`Date ${d.toLocaleDateString()} · valid until ${valid.toLocaleDateString()}`,{x,cw,size:9,c:w.mute,align:'right'}); }]);
   w.gap(4).rule(1.2,w.ink).gap(2);
   w.cols([(x,cw)=>{ w.text('For',{x,cw,size:8.5,c:w.mute}); w.text(Q.client.company||Q.client.name||'-',{x,cw,size:11,b:true}); if(Q.client.company&&Q.client.name) w.text(Q.client.name,{x,cw,size:9.5}); if(Q.client.email) w.text(Q.client.email,{x,cw,size:9.5,c:w.mute}); },
@@ -481,7 +491,7 @@ function layQuote(w,logo){
   if(Q.notes) w.gap(4).text(Q.notes,{size:10});
   if(b.terms) w.gap(6).text(b.terms,{size:8.5,c:w.mute});
   w.gap(30).cols([(x,cw)=>w.sign('Accepted: quantity, name, date, signature',x,cw),(x,cw)=>w.sign(b.name||'',x,cw)]);
-  w.footer([b.vatId?'VAT ID '+b.vatId:'',(b.bank||'').replace(/\n+/g,' · ')].filter(Boolean).join(' · '));
+  if(own) w.footer([b.vatId?'VAT ID '+b.vatId:'',(b.bank||'').replace(/\n+/g,' · ')].filter(Boolean).join(' · '));
 }
 function layTicket(w){
   const rows=qtyList().map(n=>cost(Q,n,SET)), R=rows.find(r=>r.qty===Q.acc)||rows[0], {pw,ph,sw,sh}=dims(Q), fin=FIN.filter(([k])=>Q.fin[k].on), f=num(Q.front)|0, bk=num(Q.back)|0;
@@ -512,7 +522,11 @@ async function exportPdf(kind){
   try{
     const {PDFDocument,StandardFonts}=PDFLib, lp=kind==='quote'?await logoPng().catch(()=>null):null;
     const make=async(s,draw)=>{ const doc=await PDFDocument.create(), F=await doc.embedFont(StandardFonts.Helvetica), B=await doc.embedFont(StandardFonts.HelveticaBold);
-      const w=writer(doc,F,B,s,draw); if(kind==='quote') layQuote(w,lp?await doc.embedPng(lp):null); else layTicket(w); return {doc,pages:w.pages()}; };
+      let lh=null;
+      if(kind==='quote'&&LH){ const bytes=Uint8Array.from(atob(LH.data.split(',')[1]),c=>c.charCodeAt(0));
+        if(LH.data.startsWith('data:application/pdf')){ const [bg]=await doc.embedPdf(bytes,[0]); lh=(p,W,H)=>p.drawPage(bg,{x:0,y:0,width:W,height:H}); }
+        else { const im=LH.data.startsWith('data:image/png')?await doc.embedPng(bytes):await doc.embedJpg(bytes); lh=(p,W,H)=>p.drawImage(im,{x:0,y:0,width:W,height:H}); } }
+      const w=writer(doc,F,B,s,draw,lh); if(kind==='quote') layQuote(w,lp?await doc.embedPng(lp):null); else layTicket(w); return {doc,pages:w.pages()}; };
     let s=1; while(s>.62&&(await make(s,false)).pages>1) s*=.92; // shrink up to ~38% before spilling onto a second page
     const {doc,pages}=await make(s,true), name=`${kind==='quote'?'Quote':'Job ticket'} ${Q.no} ${Q.client.company||Q.client.name||''}`.trim();
     doc.setTitle(pdfText(name)); doc.setAuthor(pdfText(SET.biz.name||'')); doc.setCreator('PressQuote'); doc.setProducer('PressQuote · Letterpress Studio by DX5536 (https://github.com/DX5536/LetterpressPrintTools)');
@@ -528,7 +542,7 @@ async function copyMail(){
 }
 
 // ═══ Settings ═══
-function openSettings(){ document.querySelectorAll('#setBody [data-s]').forEach(el=>{ const v=get(SET,el.dataset.s); el.value=v==null?'':v; }); showLogo(); $('settings').showModal(); }
+function openSettings(){ document.querySelectorAll('#setBody [data-s]').forEach(el=>{ const v=get(SET,el.dataset.s); el.value=v==null?'':v; }); showLogo(); showLetterhead(); $('settings').showModal(); }
 $('setBody').addEventListener('input',e=>{ const el=e.target; if(!el.dataset.s) return; put(SET,el.dataset.s,el.type==='number'?num(el.value):el.value); store.set(KEYS.set,SET); update(); renderList(); });
 function showLogo(){ $('logoPrev').hidden=$('logoDel').hidden=!SET.logo; if(SET.logo) $('logoPrev').src=SET.logo; }
 function setLogo(v){ SET.logo=v; if(store.set(KEYS.set,SET)) showLogo(); }
@@ -536,6 +550,13 @@ $('logoIn').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) r
   if(!/\.(png|svg)$/i.test(f.name)){ toast('Use a PNG or SVG logo.'); return; }
   if(f.size>300*1024){ toast('Logo is over 300 KB. Save a smaller version so it fits in browser storage.'); return; }
   const r=new FileReader(); r.onload=()=>{ if(/^data:image\/(png|svg\+xml)/.test(r.result)) setLogo(r.result); else toast('That file is not a PNG or SVG image.'); }; r.readAsDataURL(f); };
+let LH=store.get(KEYS.lh,null); if(!LH||typeof LH!=='object'||!/^data:(application\/pdf|image\/(png|jpeg));base64,/.test(LH.data||'')) LH=null;
+function showLetterhead(){ $('lhName').textContent=LH?LH.name:'No letterhead: a plain page is used.'; $('lhDel').hidden=!LH; }
+function setLetterhead(v){ const old=LH; LH=v; let ok=true; try{ v?localStorage.setItem(KEYS.lh,JSON.stringify(v)):localStorage.removeItem(KEYS.lh); }catch(e){ ok=false; LH=old; toast('Not enough browser storage for this letterhead. Try a smaller file (export the PDF with compressed images).'); } if(ok) toast(v?'Letterhead saved. The next quote PDF uses it.':'Letterhead removed.'); showLetterhead(); }
+$('lhIn').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  if(!/\.(pdf|png|jpe?g)$/i.test(f.name)){ toast('Use a PDF, PNG or JPG letterhead.'); return; }
+  if(f.size>1.5*1024*1024){ toast('Letterhead is over 1.5 MB. Export it smaller so it fits in browser storage.'); return; }
+  const r=new FileReader(); r.onload=()=>{ if(/^data:(application\/pdf|image\/(png|jpeg));base64,/.test(r.result)) setLetterhead({name:f.name,data:r.result}); else toast('That file is not a PDF, PNG or JPG.'); }; r.readAsDataURL(f); };
 function saveFinDefaults(){ SET.fin=JSON.parse(JSON.stringify(Q.fin)); for(const k in SET.fin) delete SET.fin[k].on; if(store.set(KEYS.set,SET)) toast('Finishing prices saved for new quotes.'); }
 
 // ═══ Theme, toast, keys ═══

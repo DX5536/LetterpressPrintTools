@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="author" content="DX5536">
+<!-- Letterpress Studio by DX5536 · https://github.com/DX5536/LetterpressPrintTools -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paper &amp; stock · Letterpress Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%239b4dca'/%3E%3Cpath d='M8 20l8 4 8-4M8 16l8 4 8-4M8 12l8-4 8 4-8 4z' fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f4f2f6;--panel:#fff;--panel2:#f8f7fa;--line:#e2dde7;--line2:#c9c1d1;--tx:#1b1720;--tx2:#4a4352;--tx3:#5e5767;
+  --ac:#9b4dca;--actx:#7a35a3;--acsoft:rgba(155,77,202,.12);--bad:#b3261e;--badsoft:rgba(179,38,30,.1);--warn:#8a5a00;--warnsoft:rgba(214,150,20,.16);
+  --r:10px;--ease:cubic-bezier(.22,1,.36,1);--font:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#131116;--panel:#1c1920;--panel2:#231f28;--line:#302b36;--line2:#433c4b;--tx:#ece8f0;--tx2:#b8b0c1;--tx3:#978ea1;--actx:#d3a4f0;--acsoft:rgba(155,77,202,.22);--bad:#ff8a80;--badsoft:rgba(255,138,128,.12);--warn:#f2c46d;--warnsoft:rgba(242,196,109,.12);color-scheme:dark}}
+:root[data-theme=dark]{--bg:#131116;--panel:#1c1920;--panel2:#231f28;--line:#302b36;--line2:#433c4b;--tx:#ece8f0;--tx2:#b8b0c1;--tx3:#978ea1;--actx:#d3a4f0;--acsoft:rgba(155,77,202,.22);--bad:#ff8a80;--badsoft:rgba(255,138,128,.12);--warn:#f2c46d;--warnsoft:rgba(242,196,109,.12);color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--tx);font:14px/1.45 var(--font);font-variant-numeric:tabular-nums;min-height:100dvh}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.top{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand b{font-size:17px;font-weight:650;letter-spacing:-.02em}.brand b span{color:var(--actx)}.brand small{color:var(--tx3);font-size:12px;margin-left:8px}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 13px;border-radius:var(--r);border:1px solid var(--line2);background:var(--panel);font-weight:600;font-size:13px;white-space:nowrap;transition:border-color .15s,transform .08s}
+.btn:hover{border-color:var(--tx3)}.btn:active{transform:scale(.97)}
+.btn.pri{background:#7a35a3;border-color:#7a35a3;color:#fff}.btn.pri:hover{filter:brightness(1.1)}
+.btn.sm{height:30px;padding:0 10px;font-size:12.5px}.btn.danger{color:var(--bad)}
+.ib{width:34px;height:34px;display:inline-grid;place-items:center;border:0;border-radius:var(--r);background:none;color:var(--tx2)}.ib:hover{background:var(--panel2)}
+.wrap{max-width:1280px;margin:0 auto;padding:12px 16px 32px}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.search{position:relative}.search input{height:34px;width:min(260px,60vw);padding:0 10px 0 32px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel)}.search svg{position:absolute;left:9px;top:8px;color:var(--tx3)}
+.chip{height:30px;padding:0 11px;border-radius:99px;border:1px solid var(--line2);background:var(--panel);font-size:12.5px;color:var(--tx2)}.chip[aria-pressed=true]{border-color:var(--ac);color:var(--tx);background:var(--acsoft)}
+.sum{display:flex;gap:6px;flex-wrap:wrap;font-size:12.5px;margin-bottom:12px}
+.sum span{padding:4px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--tx2)}.sum b{color:var(--tx)}
+.sum .warn{color:var(--warn);background:var(--warnsoft);border-color:transparent}.sum .warn b{color:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;animation:in .3s var(--ease) both}
+.card.low{border-color:#d6961e}.card.out{border-color:var(--bad)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.card h3{font-size:15px;font-weight:650;line-height:1.25;display:flex;gap:8px;align-items:baseline}.card h3 small{font-weight:500;color:var(--tx3);font-size:12.5px}
+.card .spec{font-size:12.5px;color:var(--tx2)}
+.qty{display:flex;align-items:baseline;gap:8px}.qty b{font-size:24px;font-weight:650;letter-spacing:-.02em}.qty span{font-size:12.5px;color:var(--tx2)}
+.meter{height:6px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;position:relative}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--ac);border-radius:99px;transition:width .4s var(--ease)}.low .meter i{background:#d6961e}.out .meter i{background:var(--bad)}
+.meter s{position:absolute;top:-1px;bottom:-1px;width:2px;background:var(--tx3);text-decoration:none}
+.facts{display:flex;flex-wrap:wrap;gap:4px;font-size:12px}
+.tag{padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--tx2)}.tag.bad{color:var(--bad);background:var(--badsoft);border-color:transparent;font-weight:600}.tag.warn{color:var(--warn);background:var(--warnsoft);border-color:transparent;font-weight:600}
+.acts{display:flex;gap:6px;margin-top:2px}.acts .sp{flex:1}
+.empty{grid-column:1/-1;text-align:center;padding:40px 16px;border:1px dashed var(--line2);border-radius:12px;color:var(--tx2)}.empty p{margin-bottom:12px}
+dialog{margin:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--tx);width:min(540px,94vw);padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.35)}dialog h2{font-size:16px;margin-bottom:12px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label.f{display:flex;flex-direction:column;gap:3px}label.f span{font-size:12px;color:var(--tx2)}label.f.wide{grid-column:1/-1}
+input,select,textarea{width:100%;height:34px;padding:0 9px;border:1px solid var(--line2);border-radius:8px;background:var(--panel2)}textarea{height:62px;padding:7px 9px;resize:vertical}
+.calc{font-size:13px;color:var(--tx2);margin-top:10px;min-height:20px}.calc b{color:var(--tx)}
+.dlg-act{display:flex;gap:8px;margin-top:14px}
+.log{margin-top:12px;font-size:12px;color:var(--tx2);max-height:140px;overflow:auto;border-top:1px solid var(--line);padding-top:8px}.log div{display:flex;gap:8px;padding:2px 0}.log time{color:var(--tx3);min-width:58px}.log b{min-width:56px;text-align:right}
+.seg{display:flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden}.seg button{flex:1;height:32px;border:0;background:var(--panel2);font-size:13px;font-weight:600;color:var(--tx2)}.seg button[aria-pressed=true]{background:var(--acsoft);color:var(--tx);box-shadow:inset 0 -2px 0 var(--ac)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);opacity:0;pointer-events:none;background:var(--tx);color:var(--bg);padding:8px 10px 8px 16px;border-radius:10px;font-size:13.5px;transition:opacity .2s,transform .3s var(--ease);z-index:50;display:flex;gap:10px;align-items:center;max-width:min(92vw,480px)}
+#toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}#toast button{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;padding:2px 6px}
+.studio-home{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;color:inherit;opacity:.7;flex-shrink:0;transition:opacity .15s,background .15s}.studio-home:hover,.studio-home:focus-visible{opacity:1;background:rgba(127,127,127,.16)}
+.studio-gh{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:99px;color:inherit;opacity:.65;font:600 12px system-ui,-apple-system,'Segoe UI',sans-serif;text-decoration:none;flex-shrink:0;transition:opacity .15s,background .15s}.studio-gh:hover,.studio-gh:focus-visible{opacity:1;background:rgba(127,127,127,.16)}
+@media (max-width:700px){.studio-gh span,.brand small{display:none}.g{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+ <a href="index.html" class="studio-home" aria-label="All studio tools" title="All studio tools"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></a>
+ <div class="brand"><b>Paper <span>&amp; stock</span></b><small>Sheets on hand, cost per sheet, reorder alerts</small></div>
+ <div class="sp"></div>
+ <button class="ib" onclick="toggleTheme()" aria-label="Switch light or dark" title="Light / dark"><svg class="icon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+ <a href="https://github.com/DX5536/LetterpressPrintTools" class="studio-gh" target="_blank" rel="noopener" title="Letterpress Studio by DX5536: source and updates on GitHub" aria-label="Letterpress Studio by DX5536 on GitHub"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>DX5536</span></a>
+</header>
+<div class="wrap">
+ <div class="bar">
+  <button class="btn pri" onclick="openItem()" title="N">+ Add stock</button>
+  <button class="btn" onclick="copyReorder()">Copy reorder list</button>
+  <label class="search"><svg class="icon" viewBox="0 0 24 24" width="16" height="16"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="q" type="search" placeholder="Search paper, maker, supplier" aria-label="Search stock" title="/"></label>
+  <button class="chip" id="lowOnly" aria-pressed="false">Low only</button>
+ </div>
+ <div class="sum" id="sum" aria-live="polite"></div>
+ <main class="grid" id="grid"></main>
+</div>
+
+<dialog id="itemDlg" aria-labelledby="itemT">
+ <form method="dialog" id="itemForm">
+  <h2 id="itemT">Add stock</h2>
+  <div class="g">
+   <label class="f wide"><span>Paper</span><input name="name" required maxlength="80" placeholder="Cotton 600, Pearl white"></label>
+   <label class="f"><span>Maker / range</span><input name="maker" maxlength="60" placeholder="Crane Lettra"></label>
+   <label class="f"><span>Colour</span><input name="colour" maxlength="40" placeholder="Fluorescent white"></label>
+   <label class="f"><span>Weight (g/m²)</span><input name="gsm" type="number" min="0" max="2000" step="1"></label>
+   <label class="f"><span>Sheet size</span><select id="sizeSel"></select></label>
+   <label class="f"><span>Width (mm)</span><input name="w" type="number" min="10" max="2000" step="1" required></label>
+   <label class="f"><span>Height (mm)</span><input name="h" type="number" min="10" max="2000" step="1" required></label>
+   <label class="f"><span>Sheets per pack</span><input name="packSize" type="number" min="1" max="100000" step="1" required></label>
+   <label class="f"><span>Price per pack (<b class="cur"></b>)</span><input name="packPrice" type="number" min="0" max="100000" step="0.01"></label>
+   <label class="f"><span>Sheets on hand</span><input name="onHand" type="number" min="0" max="10000000" step="1"></label>
+   <label class="f"><span>Reorder at (sheets)</span><input name="min" type="number" min="0" max="10000000" step="1"></label>
+   <label class="f wide"><span>Supplier</span><input name="supplier" maxlength="120" placeholder="Shop name, article no., link"></label>
+   <label class="f wide"><span>Notes</span><textarea name="notes" maxlength="1000" placeholder="Grain direction, best for, where it is stored…"></textarea></label>
+  </div>
+  <p class="calc" id="itemCalc"></p>
+  <div class="log" id="itemLog" hidden></div>
+  <div class="dlg-act"><button class="btn pri" value="save">Save</button><button class="btn" value="cancel" formnovalidate>Cancel</button><span class="sp"></span><button class="btn danger" value="del" id="delBtn" formnovalidate>Delete</button></div>
+ </form>
+</dialog>
+
+<dialog id="adjDlg" aria-labelledby="adjT">
+ <form method="dialog" id="adjForm">
+  <h2 id="adjT">Use sheets</h2>
+  <div class="seg" role="group" aria-label="Change type" id="mode"><button type="button" data-m="use">Use</button><button type="button" data-m="receive">Receive</button><button type="button" data-m="count">Stock count</button></div>
+  <div class="g" style="margin-top:10px">
+   <label class="f"><span id="amtLbl">Amount</span><input name="amt" type="number" min="0" max="10000000" step="1" required></label>
+   <label class="f"><span>Unit</span><select name="unit"><option value="sheets">sheets</option><option value="packs">packs</option></select></label>
+   <label class="f wide"><span>Note</span><input name="note" maxlength="120" placeholder="Job, quote no. or delivery"></label>
+  </div>
+  <p class="calc" id="adjCalc"></p>
+  <div class="dlg-act"><button class="btn pri" value="save" id="adjSave">Apply</button><button class="btn" value="cancel" formnovalidate>Cancel</button></div>
+ </form>
+</dialog>
+<div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='stock_items_v1', THEME='stock_theme';
+const SIZES=[['SRA3',320,450],['A3',297,420],['A4',210,297],['SRA2',450,640],['B2',500,707],['50 × 70 cm',500,700],['70 × 100 cm',700,1000],['13 × 19"',330,483]];
+const LOG_MAX=60;
+// Currency follows PressQuote's setting so both tools show the same symbol.
+const CUR=(()=>{ try{ const s=JSON.parse(localStorage.getItem('pressquote_settings_v1')||'{}'); return typeof s.cur==='string'&&s.cur.trim()?s.cur.trim().slice(0,4):'€'; }catch(e){ return '€'; } })();
+const money=v=>CUR+' '+(Math.round(v*100)/100).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const nf=v=>Math.round(v).toLocaleString();
+
+// ═══ Stock maths (pure) ═══
+const perSheet=it=>it.packSize>0?it.packPrice/it.packSize:0;
+const level=it=>it.onHand<=0?'out':it.onHand<=it.min?'low':'ok';
+// Suggested order: enough whole packs to get back to twice the reorder level.
+const packsToOrder=it=>level(it)==='ok'?0:Math.max(1,Math.ceil((2*it.min-it.onHand)/it.packSize));
+function apply(it,mode,sheets){ return mode==='use'?Math.max(0,it.onHand-sheets):mode==='receive'?it.onHand+sheets:Math.max(0,sheets); }
+console.assert(perSheet({packSize:100,packPrice:24})===.24,'cost per sheet changed');
+console.assert(level({onHand:40,min:50})==='low'&&level({onHand:0,min:50})==='out'&&level({onHand:51,min:50})==='ok','reorder level changed');
+console.assert(packsToOrder({onHand:40,min:50,packSize:25})===3&&packsToOrder({onHand:80,min:50,packSize:25})===0,'reorder suggestion changed'); // 60 short → 3 packs of 25
+console.assert(apply({onHand:10},'use',25)===0&&apply({onHand:10},'receive',25)===35&&apply({onHand:10},'count',7)===7,'stock change changed');
+
+// ═══ Storage: imported data is untrusted, keep known keys and types only ═══
+const DATE=/^\d{4}-\d{2}-\d{2}$/, num=(v,lo,hi,d=0)=>{ const n=+v; return isFinite(n)?Math.max(lo,Math.min(hi,Math.round(n*10**d)/10**d)):lo; };
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function clean(x){ if(!x||typeof x!=='object') return null; const s=(v,n)=>String(v==null?'':v).slice(0,n);
+  return {id:s(x.id,40).replace(/[^\w-]/g,'')||uid(),name:s(x.name,80)||'Unnamed paper',maker:s(x.maker,60),colour:s(x.colour,40),gsm:num(x.gsm,0,2000),w:num(x.w,10,2000)||320,h:num(x.h,10,2000)||450,
+    packSize:num(x.packSize,1,1e5),packPrice:num(x.packPrice,0,1e5,2),onHand:num(x.onHand,0,1e7),min:num(x.min,0,1e7),supplier:s(x.supplier,120),notes:s(x.notes,1000),
+    log:(Array.isArray(x.log)?x.log:[]).filter(e=>e&&DATE.test(e.d)).slice(-LOG_MAX).map(e=>({d:e.d,delta:num(e.delta,-1e7,1e7),after:num(e.after,0,1e7),note:s(e.note,120)}))}; }
+function load(){ try{ const v=JSON.parse(localStorage.getItem(KEY)||'[]'); return Array.isArray(v)?v.map(clean).filter(Boolean):[]; }catch(e){ return []; } }
+let items=load();
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(items)); }catch(e){ toast('Could not save: browser storage is full or blocked.'); } }
+function logChange(it,before,note){ if(it.onHand===before) return; it.log.push({d:iso(new Date()),delta:it.onHand-before,after:it.onHand,note}); if(it.log.length>LOG_MAX) it.log.splice(0,it.log.length-LOG_MAX); }
+
+// ═══ Render ═══
+const sizeName=it=>{ const s=SIZES.find(z=>z[1]===it.w&&z[2]===it.h); return s?s[0]:`${it.w} × ${it.h} mm`; };
+function render(){
+  const q=$('q').value.trim().toLowerCase(), low=$('lowOnly').getAttribute('aria-pressed')==='true', rank={out:0,low:1,ok:2};
+  const list=items.filter(it=>(!low||level(it)!=='ok')&&(!q||[it.name,it.maker,it.colour,it.supplier,it.notes,it.gsm+' g'].join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>rank[level(a)]-rank[level(b)]||a.name.localeCompare(b.name));
+  $('grid').innerHTML=list.map((it,i)=>{ const lv=level(it), top=Math.max(it.min*3,it.onHand,1);
+    return `<article class="card ${lv==='ok'?'':lv}" data-id="${it.id}" style="animation-delay:${Math.min(i,10)*25}ms">
+      <h3>${esc(it.name)}${it.maker?` <small>${esc(it.maker)}</small>`:''}</h3>
+      <div class="spec">${[it.gsm?it.gsm+' g/m²':'',sizeName(it),it.colour].filter(Boolean).map(esc).join(' · ')}</div>
+      <div class="qty"><b>${nf(it.onHand)}</b><span>sheets${it.packSize>1?` · ${(it.onHand/it.packSize).toLocaleString(undefined,{maximumFractionDigits:1})} packs`:''}</span></div>
+      <div class="meter" role="img" aria-label="${nf(it.onHand)} sheets, reorder at ${nf(it.min)}"><i style="width:${Math.min(100,it.onHand/top*100)}%"></i>${it.min?`<s style="left:${it.min/top*100}%"></s>`:''}</div>
+      <div class="facts">${lv==='out'?'<span class="tag bad">Out of stock</span>':lv==='low'?'<span class="tag warn">Reorder</span>':''}${lv!=='ok'?`<span class="tag">Order ${packsToOrder(it)} × ${nf(it.packSize)}</span>`:''}${it.packPrice?`<span class="tag">${money(perSheet(it))} / sheet</span><span class="tag">Value ${money(perSheet(it)*it.onHand)}</span>`:''}${it.min?`<span class="tag">Reorder at ${nf(it.min)}</span>`:''}</div>
+      <div class="acts"><button class="btn sm" data-act="use">− Use</button><button class="btn sm" data-act="receive">+ Receive</button><span class="sp"></span><button class="btn sm" data-act="edit" aria-label="Edit ${esc(it.name)}">Edit</button></div></article>`; }).join('')||
+    (items.length?`<p class="empty">${low?'Nothing is running low.':'No paper matches.'}</p>`:`<div class="empty"><p>No paper yet. Add each stock you keep: weight, sheet size, pack price and the level where you reorder.</p><button class="btn pri" onclick="openItem()">+ Add stock</button></div>`);
+  const lowN=items.filter(it=>level(it)!=='ok').length, value=items.reduce((a,it)=>a+perSheet(it)*it.onHand,0);
+  $('sum').innerHTML=items.length?`<span><b>${items.length}</b> stock${items.length>1?'s':''}</span><span><b>${nf(items.reduce((a,it)=>a+it.onHand,0))}</b> sheets</span><span>Value <b>${money(value)}</b></span>`+(lowN?`<span class="warn"><b>${lowN}</b> to reorder</span>`:''):'';
+}
+$('q').addEventListener('input',render);
+$('lowOnly').onclick=e=>{ const b=e.currentTarget; b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true')); render(); };
+$('grid').addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(!b) return; const it=items.find(x=>x.id===b.closest('.card').dataset.id); if(!it) return;
+  b.dataset.act==='edit'?openItem(it):openAdj(it,b.dataset.act); });
+
+// ═══ Add / edit ═══
+let editing=null; const F=$('itemForm').elements;
+document.querySelectorAll('.cur').forEach(e=>e.textContent=CUR);
+$('sizeSel').innerHTML=SIZES.map(s=>`<option value="${s[1]}x${s[2]}">${esc(s[0])} · ${s[1]} × ${s[2]}</option>`).join('')+'<option value="">Custom</option>';
+$('sizeSel').onchange=e=>{ if(e.target.value){ const [w,h]=e.target.value.split('x'); F.w.value=w; F.h.value=h; } itemCalc(); };
+function syncSize(){ $('sizeSel').value=SIZES.some(s=>s[1]==F.w.value&&s[2]==F.h.value)?F.w.value+'x'+F.h.value:''; }
+function itemCalc(){ const it=clean(formItem()); $('itemCalc').innerHTML=it.packPrice?`<b>${money(perSheet(it))}</b> per sheet · stock value <b>${money(perSheet(it)*it.onHand)}</b>`:'Add the pack price to see the cost per sheet.'; }
+const FIELDS=['name','maker','colour','gsm','w','h','packSize','packPrice','onHand','min','supplier','notes'];
+function formItem(){ const o={...(editing||{})}; for(const k of FIELDS) o[k]=F[k].value.trim(); return o; }
+$('itemForm').addEventListener('input',e=>{ if(e.target===F.w||e.target===F.h) syncSize(); itemCalc(); });
+function openItem(it){ editing=it||null; $('itemForm').reset();
+  const v=it||{w:320,h:450,packSize:100,min:50,onHand:0};
+  for(const k of FIELDS) F[k].value=v[k]!=null?v[k]:'';
+  syncSize(); itemCalc(); $('itemT').textContent=it?'Edit stock':'Add stock'; $('delBtn').hidden=!it;
+  $('itemLog').hidden=!(it&&it.log.length);
+  if(it) $('itemLog').innerHTML='<strong>Recent changes</strong>'+it.log.slice(-10).reverse().map(e=>`<div><time>${fmt(e.d)}</time><b>${e.delta>0?'+':''}${nf(e.delta)}</b><span>→ ${nf(e.after)}${e.note?' · '+esc(e.note):''}</span></div>`).join('');
+  $('itemDlg').showModal(); F.name.focus(); }
+const fmt=d=>new Date(d+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short'});
+$('itemDlg').addEventListener('close',()=>{ const act=$('itemDlg').returnValue; $('itemDlg').returnValue='';
+  if(act==='save'){ const raw=formItem(); if(!editing){ raw.id=uid(); raw.log=[]; }
+    const it=clean(raw);
+    if(editing){ logChange(it,editing.onHand,'Edited'); items[items.indexOf(editing)]=it; } else { if(it.onHand) it.log.push({d:iso(new Date()),delta:it.onHand,after:it.onHand,note:'Added'}); items.push(it); }
+    save(); render(); toast(editing?'Saved.':`${it.name} added.`); }
+  else if(act==='del'&&editing){ const i=items.indexOf(editing), gone=editing; items.splice(i,1); save(); render(); toast(`Deleted ${gone.name}.`,()=>{ items.splice(Math.min(i,items.length),0,gone); save(); render(); }); }
+  editing=null; });
+
+// ═══ Use / receive / count ═══
+let adj=null, mode='use'; const A=$('adjForm').elements;
+const MODES={use:['Use sheets','Sheets used'],receive:['Receive paper','Received'],count:['Stock count','Counted on the shelf']};
+function setMode(m){ mode=m; document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m))); $('adjT').textContent=MODES[m][0]+' · '+adj.name; $('amtLbl').textContent=MODES[m][1]; adjCalc(); }
+$('mode').onclick=e=>{ const b=e.target.closest('[data-m]'); if(b) setMode(b.dataset.m); };
+const amtSheets=()=>num(A.amt.value,0,1e7)*(A.unit.value==='packs'?adj.packSize:1);
+function adjCalc(){ if(!adj) return; const after=apply(adj,mode,amtSheets()), short=mode==='use'&&amtSheets()>adj.onHand;
+  $('adjCalc').innerHTML=`${nf(adj.onHand)} → <b>${nf(after)}</b> sheets`+(short?` · only ${nf(adj.onHand)} on hand`:'')+(after<=adj.min&&adj.min?' · below the reorder level':'')+(adj.packPrice&&mode!=='count'?` · ${money(perSheet(adj)*amtSheets())}`:''); }
+$('adjForm').addEventListener('input',adjCalc);
+function openAdj(it,m){ adj=it; $('adjForm').reset(); A.unit.value=m==='receive'&&it.packSize>1?'packs':'sheets'; setMode(m); $('adjDlg').showModal(); A.amt.focus(); }
+$('adjDlg').addEventListener('close',()=>{ const act=$('adjDlg').returnValue; $('adjDlg').returnValue='';
+  if(act==='save'&&adj){ const it=adj, before=it.onHand, prevLog=it.log.slice(); it.onHand=apply(it,mode,amtSheets()); logChange(it,before,A.note.value.trim().slice(0,120)||MODES[mode][0]); save(); render();
+    toast(`${it.name}: ${nf(before)} → ${nf(it.onHand)} sheets.`,()=>{ it.onHand=before; it.log=prevLog; save(); render(); }); }
+  adj=null; });
+
+// ═══ Reorder list ═══
+function copyReorder(){ const list=items.filter(it=>level(it)!=='ok').sort((a,b)=>(level(a)==='out'?0:1)-(level(b)==='out'?0:1)); if(!list.length){ toast('Nothing to reorder: every stock is above its reorder level.'); return; }
+  const text='Paper to reorder\n\n'+list.map(it=>`- ${it.name}${it.maker?' ('+it.maker+')':''}, ${[it.gsm?it.gsm+' g/m²':'',sizeName(it),it.colour].filter(Boolean).join(', ')}: ${packsToOrder(it)} × ${nf(it.packSize)} sheets`+(it.packPrice?`, about ${money(packsToOrder(it)*it.packPrice)}`:'')+`. On hand ${nf(it.onHand)}.`+(it.supplier?` Supplier: ${it.supplier}`:'')).join('\n');
+  const done=()=>toast(`Reorder list for ${list.length} stock${list.length>1?'s':''} copied.`);
+  (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(done,()=>{ const t=document.createElement('textarea'); t.value=text; document.body.append(t); t.select(); try{ document.execCommand('copy'); done(); }catch(e){ toast('Could not copy.'); } t.remove(); }); }
+
+// ═══ Theme, toast, keys ═══
+function applyTheme(t){ if(t) document.documentElement.setAttribute('data-theme',t); else document.documentElement.removeAttribute('data-theme'); try{ t?localStorage.setItem(THEME,t):localStorage.removeItem(THEME); }catch(e){} }
+function toggleTheme(){ const dark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches); applyTheme(dark?'light':'dark'); }
+try{ applyTheme(localStorage.getItem(THEME)); }catch(e){}
+let toastT, undoFn=null;
+function toast(m,undo){ $('toastMsg').textContent=m; undoFn=undo||null; $('toastBtn').hidden=!undo; $('toast').classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>{ $('toast').classList.remove('show'); undoFn=null; },undo?6000:3000); }
+$('toastBtn').onclick=()=>{ if(undoFn){ undoFn(); undoFn=null; } $('toast').classList.remove('show'); };
+document.addEventListener('keydown',e=>{ if(e.target.closest('input,textarea,select,dialog')||e.ctrlKey||e.metaKey||e.altKey) return;
+  if(e.key==='n'||e.key==='N'){ e.preventDefault(); openItem(); } else if(e.key==='/'){ e.preventDefault(); $('q').focus(); } });
+// A backup restored on the Studio home sets 'studio_restore'; reload so this tab doesn't save its old stock over it.
+addEventListener('storage',e=>{ if(e.key==='studio_restore') location.reload(); });
+render();
+</script>
+</body>
+</html>

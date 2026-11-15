@@ -292,6 +292,8 @@ kbd{font:600 12px var(--font);color:var(--tx);background:var(--s3);border:1px so
    <section class="panel" id="p-product" role="tabpanel">
     <div class="ph"><h2>Product</h2><p>How the pages are held. Each type shows where the binding takes space.</p></div>
     <div class="pb"><div class="cards" id="prodCards"></div>
+     <div class="grp" id="foldRow" hidden><label class="f"><span>Fold (Falzart)</span><select id="foldSel"></select></label><p class="hint" id="foldNote"></p></div>
+     <div class="grp" id="coilRow" hidden><div class="row2"><label class="f"><span>Coil colour</span><select id="coilSel"></select></label><label class="f"><span>Pitch</span><select id="pitchSel"><option value="3:1">3:1 · 8.47 mm, up to about 14 mm thick</option><option value="2:1">2:1 · 12.7 mm, for thicker books</option></select></label></div><p class="hint" id="pitchNote"></p></div>
      <div class="grp" id="ringRow" hidden><label class="f"><span>Rings / screws</span><select id="hwCount"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label></div>
     </div>
    </section>
@@ -442,9 +444,10 @@ const PRODUCTS=[
  {id:'board',grp:'Menu covers',name:'Wood board with screws',sub:'Stiff boards, screws along the edge',cover:true,wood:true,zone:20,zl:'screw-post holes',hw:'screw',ico:'M6 4h12v16H6zM8 4v16'},
  {id:'clip',grp:'Single sheets',name:'Clipboard',sub:'Sheets held by a clip at the top',top:30,ico:'M6 5h12v15H6zM9 3h6v4H9z'},
  {id:'card',grp:'Single sheets',name:'Single card / table menu',sub:'One sheet, printed both sides',max:2,ico:'M7 4h10v16H7z'},
- {id:'trifold',grp:'Single sheets',name:'Tri-fold leaflet',sub:'Roll fold, 2 pages of 3 panels',tri:true,ico:'M3 5h6v14H3zM9 5h6v14H9zM15 5h6v14h-6z'},
+ {id:'trifold',grp:'Single sheets',name:'Folded leaflet (Falzart)',sub:'Half, roll, zigzag, gate, parallel or cross fold',fold:true,ico:'M3 5h6v14H3zM9 5h6v14H9zM15 5h6v14h-6z'},
  {id:'saddle',grp:'Booklets',name:'Saddle-stitched booklet',sub:'Magazine or brochure, pages in fours',book:true,zone:3,zl:'fold',ico:'M3 6c3-1 6-1 9 1 3-2 6-2 9-1v13c-3-1-6-1-9 1-3-2-6-2-9-1zM12 7v13'},
- {id:'perfect',grp:'Booklets',name:'Perfect bound (glued)',sub:'Square spine, any even page count',book:true,zone:8,zl:'glued spine (pages open less)',ico:'M5 4h13v16H5zM8 4v16'}];
+ {id:'perfect',grp:'Booklets',name:'Perfect bound (glued)',sub:'Square spine, any even page count',book:true,zone:8,zl:'glued spine (pages open less)',ico:'M5 4h13v16H5zM8 4v16'},
+ {id:'spiral',grp:'Booklets',name:'Spiral / wire binding',sub:'Coil or Wire-O through punched holes, opens flat',book:true,zone:12,zl:'spiral holes',hw:'coil',ico:'M7 4h12v16H7zM4 6.5h4M4 9.5h4M4 12.5h4M4 15.5h4M4 18.5h4'}];
 const MATERIALS={leather:{name:'Leather / PU',cols:[['Black','#1c1b1a'],['Espresso','#3a281e'],['Cognac','#8a4a24'],['Tan','#b37b45'],['Burgundy','#5c1b24'],['Navy','#1d2739'],['Forest','#21352a'],['Grey','#6b6964'],['Cream','#e4d8c1']]},
   linen:{name:'Linen / fabric',cols:[['Natural','#c9bb9c'],['Sand','#d9cdb2'],['Charcoal','#3b3b3c'],['Navy','#26324a'],['Olive','#5b6140'],['Bordeaux','#5e2430'],['Sage','#8d9c84']]},
   wood:{name:'Wood',cols:[['Oak','#b98a55'],['Walnut','#5d3b24'],['Birch','#d9c096'],['Smoked','#3e2b1e'],['Bamboo','#c9a66b']]}};
@@ -581,14 +584,26 @@ const LIGHTS={off:['Neutral (lighting off)','Even light to judge the artwork',{k
   window:['Window light','Side daylight, strong reflections',{k:6200,a:.3,s:1.4,e:.8,bg:0x2c3033,side:1}],
   terrace:['Outdoor terrace','Sun, the harshest test for gloss',{k:5600,a:.45,s:2,e:1.1,bg:0x4a5560}]};
 
+// Falzarten (WIRmachenDRUCK names). Equal panels; real roll/gate flaps are 2–3 mm narrower.
+const FOLDS={
+  half:{name:'Half fold · Einbruchfalz',pages:4,panels:[{r:[0,.5,0,1],p:1,ax:'z',side:-1,dir:1,lay:1,close:1},{r:[.5,1,0,1],p:-1}]},
+  roll:{name:'Roll fold · Wickelfalz',pages:6,panels:[{r:[0,1/3,0,1],p:1,ax:'z',side:-1,dir:1,lay:2,close:2},{r:[1/3,2/3,0,1],p:-1},{r:[2/3,1,0,1],p:1,ax:'z',side:1,dir:1,lay:1,close:1}]},
+  zigzag6:{name:'Zigzag · Leporello 6 pages',pages:6,panels:[{r:[0,1/3,0,1],p:-1},{r:[1/3,2/3,0,1],p:0,ax:'z',side:1,dir:1,lay:1,close:1},{r:[2/3,1,0,1],p:1,ax:'z',side:1,dir:-1,lay:1,close:1}]},
+  zigzag8:{name:'Zigzag · Leporello 8 pages',pages:8,panels:[{r:[0,.25,0,1],p:-1},{r:[.25,.5,0,1],p:0,ax:'z',side:1,dir:1,lay:1,close:1},{r:[.5,.75,0,1],p:1,ax:'z',side:1,dir:-1,lay:1,close:1},{r:[.75,1,0,1],p:2,ax:'z',side:1,dir:1,lay:1,close:1}]},
+  gate6:{name:'Gate fold · Fensterfalz 6 pages',pages:6,panels:[{r:[0,.25,0,1],p:1,ax:'z',side:-1,dir:1,lay:1,close:1},{r:[.25,.75,0,1],p:-1},{r:[.75,1,0,1],p:1,ax:'z',side:1,dir:1,lay:1,close:1}]},
+  gate8:{name:'Gate fold · Fensterfalz / Altarfalz 8 pages',pages:8,panels:[{r:[0,.25,0,1],p:1,ax:'z',side:-1,dir:1,lay:1,close:1},{r:[.25,.5,0,1],p:2,ax:'z',side:-1,dir:1,lay:3,close:2},{r:[.5,.75,0,1],p:-1},{r:[.75,1,0,1],p:2,ax:'z',side:1,dir:1,lay:1,close:1}]},
+  parallel8:{name:'Double parallel · Doppelparallelfalz 8 pages',pages:8,panels:[{r:[0,.25,0,1],p:1,ax:'z',side:-1,dir:1,lay:3,close:2},{r:[.25,.5,0,1],p:-1},{r:[.5,.75,0,1],p:1,ax:'z',side:1,dir:1,lay:1,close:1},{r:[.75,1,0,1],p:2,ax:'z',side:1,dir:-1,lay:1,close:2}]},
+  cross8:{name:'Cross fold · Kreuzfalz 8 pages',pages:8,panels:[{r:[0,.5,0,.5],p:2,ax:'x',side:-1,dir:1,lay:1,close:1},{r:[.5,1,0,.5],p:3,ax:'x',side:-1,dir:1,lay:1,close:1},{r:[0,.5,.5,1],p:3,ax:'z',side:-1,dir:1,lay:3,close:2},{r:[.5,1,.5,1],p:-1}]}};
+const COILS={silver:['Silver wire',0xc9c6c0,1,.3],black:['Black',0x161616,.2,.45],white:['White',0xf2f2ef,0,.5],clear:['Clear plastic',0xffffff,0,.1]};
 // ═══ State ═══════════════════════════════════════════════════
 const S={product:'sleeve',size:'auto',orient:'auto',bleed:'auto',cw:210,ch:297,mat:'leather',color:'#3a281e',stitch:true,stitchColor:'#e8dcc0',
   text:'MENU',font:'serif',finish:'gold',logoSize:45,logoY:40,logoX:50,textSize:100,paper:'silk',gsm:'170',light:'restaurant',bright:100,lightAng:-30,table:'darkwood',
-  cmpA:'restaurant',cmpB:'office',hw:'3',order:{}};
+  cmpA:'restaurant',cmpB:'office',hw:'3',fold:'roll',coil:'silver',pitch:'3:1',order:{}};
 const SAVE_KEY='folio_settings_v1';
 try{ const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); if(d&&typeof d==='object') for(const k in S) if(k in d&&typeof d[k]===typeof S[k]) S[k]=d[k]; }catch(e){}
 for(const [k,T] of [['light',LIGHTS],['cmpA',LIGHTS],['cmpB',LIGHTS],['paper',PAPERS],['finish',FINISHES],['mat',MATERIALS]]) if(!T[S[k]]) S[k]=Object.keys(T)[k==='light'?1:0];
 if(!['darkwood','oak','cloth','slate','none'].includes(S.table)) S.table='darkwood';
+if(!FOLDS[S.fold]) S.fold='roll'; if(!COILS[S.coil]) S.coil='silver'; if(!['3:1','2:1'].includes(S.pitch)) S.pitch='3:1';
 if(!BUILTIN[S.font]&&!/^g:[A-Za-z0-9 ]{2,40}$/.test(S.font)&&!(S.font.startsWith('l:')&&SAFE_FONT.test(S.font.slice(2)))) S.font='serif';
 if(!S.order||typeof S.order!=='object') S.order={};
 let saveT, staleSettings=false; function save(){ if(staleSettings) return; clearTimeout(saveT); saveT=setTimeout(()=>{ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(S)); }catch(e){} },300); }
@@ -626,7 +641,7 @@ function resolveGeo(){
   if(S.size!=='auto'&&S.size!=='custom'&&p&&(p.wMm>p.hMm)!==(W>H)) [W,H]=[H,W]; // follow the file's orientation
   if(S.orient==='p'&&W>H||S.orient==='l'&&H>W) [W,H]=[H,W];
   if(S.bleed!=='auto') b=+S.bleed; else if(p&&det&&S.size==='auto') b=det.b; else if(p) b=Math.max(0,Math.min((p.wMm-W)/2,(p.hMm-H)/2,6)); else b=0;
-  if(prod().tri&&S.size==='auto'&&det){ W=det.W/3; name=det.name+' tri-fold'; } // panels of a tri-fold
+  if(prod().fold&&det) name=det.name+' flat';
   geo={W,H,b:Math.round(b*2)/2,name,det};
 }
 const prod=()=>PRODUCTS.find(p=>p.id===S.product)||PRODUCTS[0];
@@ -681,7 +696,7 @@ function splitSpreads(){
   for(const p of pages){
     if(p.fx1-p.fx0<1){ out.push(p); continue; }
     const one=detectSize(p.wMm,p.hMm), half=detectSize(p.wMm/2,p.hMm);
-    if(half&&!one&&p.wMm>p.hMm&&!prod().tri){
+    if(half&&!one&&p.wMm>p.hMm&&!prod().fold){
       const c=p.canvas, hw=Math.floor(c.width/2);
       for(const k of [0,1]){ const h=newCanvas(hw,c.height); h.getContext('2d').drawImage(c,k*hw,0,hw,c.height,0,0,hw,c.height);
         out.push({...p,canvas:h,wMm:p.wMm/2,fx0:k*.5,fx1:k*.5+.5,spread:true}); }
@@ -873,7 +888,7 @@ function sheetMeshes(g,w,h,front,back,dir=1,x0=0){
   const f=new THREE.Mesh(geoP,front), b=new THREE.Mesh(geoP,back); f.castShadow=b.castShadow=true; f.receiveShadow=b.receiveShadow=true; g.add(f,b); return [f,b];
 }
 function addLeaf(g,y0,y1,fold,extra){ const L={g,y0,y1,fold,a:0,from:0,to:0,t0:0,dur:0,...extra}; leaves.push(L); place(L); return L; }
-function place(L){ const t=Math.abs(L.a/Math.PI); L.g.rotation.z=L.a; L.g.position.y=lerp(L.y0,L.y1,t)+Math.sin(t*Math.PI)*(L.lift||geo.W*U*.06); }
+function place(L){ const t=Math.abs(L.a/Math.PI); L.g.rotation[L.ax||'z']=L.a; L.g.position.y=lerp(L.y0,L.y1,t)+Math.sin(t*Math.PI)*(L.lift||geo.W*U*.06); }
 function holeDots(g,w,h,dir,n,xmm,yTop,yBot){ // punched holes on both faces
   const m=new THREE.MeshBasicMaterial({color:0x111111});
   for(let i=0;i<n;i++){ const z=(n===1?0:lerp(-.36,.36,i/(n-1)))*h; for(const [y,rx] of [[yTop,-Math.PI/2],[yBot,Math.PI/2]]){ const d=new THREE.Mesh(new THREE.CircleGeometry(.28,20),m); d.rotation.x=rx; d.position.set(dir*xmm*U,y,z); g.add(d);} }
@@ -889,11 +904,11 @@ function buildBook(){
   const pairs=[]; let list=[];
   if(P.max) list=[0,1].slice(0,Math.min(2,Math.max(1,n))); else for(let i=0;i<Math.max(n,1);i++) list.push(i);
   if(P.id==='saddle'&&list.length>1&&list.length%4){ const N=Math.ceil(list.length/4)*4; list=Array.from({length:N},(_,k)=>slotPage(k+1,n,N)-1); }
-  else if(list.length%2&&!P.tri) list.push(-1);
+  else if(list.length%2&&!P.fold) list.push(-1);
   for(let i=0;i<list.length;i+=2) pairs.push([list[i],list[i+1]]);
   const PM=i=>i==null||i<0||i>=n?null:pages[i];
 
-  if(P.tri){ buildTrifold(W,H,tp); return; }
+  if(P.fold){ buildFold(W,H,tp); return; }
   if(P.id==='clip'){ buildClip(W,H,list,cm); return; }
 
   // stack heights
@@ -931,6 +946,9 @@ function buildBook(){
       steps.push({pages:[a,b]});
     });
     if(P.id==='perfect'&&N){ const sp=new THREE.Mesh(new THREE.BoxGeometry(N*tp+.1,.1,H),paperMat(null)); sp.rotation.z=Math.PI/2; book.add(sp); hw.push({spine:sp,top:N*tp,ct:0,paper:1}); }
+    if(P.hw==='coil'){ const C=COILS[S.coil], mat=new THREE.MeshPhysicalMaterial({color:C[1],metalness:C[2],roughness:C[3],clearcoat:S.coil==='clear'?1:.3,transparent:S.coil==='clear',opacity:S.coil==='clear'?.45:1});
+      const pitch=S.pitch==='2:1'?1.27:.847, stack=N*tp, R=Math.max(stack/2+(S.pitch==='2:1'?.5:.35),S.pitch==='2:1'?.65:.45), loops=Math.floor((H-1.2)/pitch), geoT=new THREE.TorusGeometry(R,S.pitch==='2:1'?.075:.055,8,28);
+      for(let i=0;i<loops;i++){ const t=new THREE.Mesh(geoT,mat); t.position.set(0,stack/2,-((loops-1)/2-i)*pitch); t.rotation.y=.16; t.castShadow=true; book.add(t); } }
     if(P.hw==='ring'){ const n2=+S.hw; for(let i=0;i<n2;i++){ const z=(n2===1?0:lerp(-.36,.36,i/(n2-1)))*H, r=new THREE.Mesh(new THREE.TorusGeometry(1.4,.12,10,40,Math.PI),metal); r.position.set(0,ct,z); r.castShadow=true; book.add(r); hw.push({ring:r}); } }
     if(P.hw==='screw'&&P.cover){ const n2=+S.hw; for(let i=0;i<n2;i++){ const z=(n2===1?0:lerp(-.36,.36,i/(n2-1)))*H, p=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,top,16),metal); p.position.set(1,top/2+ct/2,z); book.add(p); hw.push({post:p}); } }
   } else steps.push({pages:[list[0],list[1]]});
@@ -955,19 +973,37 @@ function buildClip(W,H,list,cm){
   steps=list.map(i=>({pages:[null,i],clip:true}));
   view=clamp(view,0,steps.length-1); flip.a=flip.to=0; placeFlip(); applyView(true);
 }
-function buildTrifold(W,H,tp){
-  // roll fold: outside page [flap | back | front], inside page [a | b | c]
-  const out=pages[0]||null, ins=pages[1]||null, w=W;
-  // each panel needs its own texture transform
-  const own=(p,k,flip)=>{ if(!p) return paperMat(null,flip); const m=paperMat(p,flip); m.map=m.map.clone(); m.map.needsUpdate=true; const fw=p.wMm, b=Math.min(geo.b,(fw-1)/2), tw=(fw-2*b)/3, sx=tw/fw, ox=(b+k*tw)/fw, fh=p.hMm, sy=(fh-2*b)/fh; m.map.repeat.set(flip?-sx:sx,sy); m.map.offset.set(flip?ox+sx:ox,b/fh); return m; };
-  const gb=new THREE.Group(); book.add(gb); sheetMeshes(gb,w,H,own(ins,1,false),own(out,1,true)); gb.position.y=tp/2;
-  const gA=leafGroup(); sheetMeshes(gA,w,H,own(ins,0,false),own(out,2,true),-1);
-  const gC=leafGroup(); gC.position.x=w; sheetMeshes(gC,w,H,own(ins,2,false),own(out,0,true));
-  const C=addLeaf(gC,tp/2,tp*1.5,Math.PI,{lift:w*.05}), A=addLeaf(gA,tp/2,tp*2.5,-Math.PI,{lift:w*.05});
-  leaves=[A,C]; // open A first, then C
-  steps=[{lbl:'Front panel'},{lbl:'First fold open'},{lbl:'Inside'},{lbl:'Back',back:true}];
-  bookH=new THREE.Box3().setFromObject(book).max.y; view=clamp(view,0,3); flip.a=flip.to=isBack(view)?1:0; placeFlip(); applyView(true);
+// Folded leaflets: a tree of panels hinged to each other. Each hinge is a "leaf" that turns about its fold line.
+function buildFold(W,H,tp){
+  const F=FOLDS[S.fold], out=pages[0]||null, ins=pages[1]||null;
+  const crop=(p,r,back)=>{ if(!p) return paperMat(null,back); const m=paperMat(p,back); m.map=m.map.clone(); m.map.needsUpdate=true;
+    const fw=p.wMm, fh=p.hMm, b=Math.min(geo.b,(fw-1)/2,(fh-1)/2), tw=fw-2*b, th=fh-2*b, x0=back?1-r[1]:r[0], x1=back?1-r[0]:r[1];
+    const sx=(x1-x0)*tw/fw, ox=(b+x0*tw)/fw, sy=(r[3]-r[2])*th/fh, oy=1-(b+r[3]*th)/fh;
+    m.map.repeat.set(back?-sx:sx,sy); m.map.offset.set(back?ox+sx:ox,oy); return m; };
+  const hp=[], groups=[], L=[];
+  const hpOf=k=>{ if(hp[k]) return hp[k]; const P=F.panels[k]; // hinge point in sheet units (x from the left edge, z from the middle)
+    if(P.p<0) return hp[k]={x:0,z:0}; const par=hpOf(P.p);
+    return hp[k]=P.ax==='z'?{x:(P.side>0?P.r[0]:P.r[1])*W,z:par.z}:{x:par.x,z:((P.side>0?P.r[2]:P.r[3])-.5)*H}; };
+  F.panels.forEach((P,k)=>hpOf(k));
+  const order=F.panels.map((P,k)=>k).sort((a,b)=>(F.panels[a].p<0?-1:0)-(F.panels[b].p<0?-1:0));
+  const done=new Set(); const make=k=>{ if(done.has(k)) return; const P=F.panels[k]; if(P.p>=0) make(P.p); done.add(k);
+    const g=new THREE.Group(); (P.p<0?book:groups[P.p]).add(g); groups[k]=g;
+    const par=P.p<0?{x:0,z:0}:hp[P.p]; g.position.set(hp[k].x-par.x,0,hp[k].z-par.z);
+    const pw=(P.r[1]-P.r[0])*W, ph=(P.r[3]-P.r[2])*H, cx=(P.r[0]+P.r[1])/2*W-hp[k].x, cz=((P.r[2]+P.r[3])/2-.5)*H-hp[k].z;
+    const geoP=new THREE.PlaneGeometry(pw,ph).rotateX(-Math.PI/2).translate(cx,0,cz);
+    const fm=new THREE.Mesh(geoP,crop(ins,P.r,false)), bm=new THREE.Mesh(geoP,crop(out,P.r,true)); fm.castShadow=bm.castShadow=fm.receiveShadow=bm.receiveShadow=true; g.add(fm,bm);
+    if(P.p<0){ g.position.y=tp/2; return; }
+    const sgn=P.ax==='z'?P.side*P.dir:-P.side*P.dir;
+    L[k]=addLeaf(g,0,P.dir*P.lay*tp,sgn*Math.PI,{ax:P.ax,lift:Math.min(pw,ph)*.04,close:P.close}); };
+  order.forEach(make);
+  leaves=L.filter(Boolean);
+  const maxC=Math.max(...leaves.map(l=>l.close)), shut=lv=>leaves.map(l=>l.close<=lv?l.fold:0);
+  steps=[{lbl:'Closed',ang:shut(maxC)},{lbl:'Half open',ang:leaves.map(l=>l.fold*.55)}];
+  for(let c=maxC-1;c>=1;c--) steps.push({lbl:'Opening',ang:shut(c)});
+  steps.push({lbl:'Open · inside',ang:leaves.map(()=>0),open:true},{lbl:'Open · outside',ang:leaves.map(()=>0),back:true});
+  bookH=tp; view=clamp(view,0,maxView()); flip.a=flip.to=isBack(view)?1:0; placeFlip(); applyView(true);
 }
+const openStep=()=>Math.max(1,steps.findIndex(s=>s.open));
 const isPageTex=t=>{ for(const e of pageTex.values()) if(e.f===t||e.b===t) return true; return false; };
 const isCached=t=>{ for(const v of texCache.values()) if(v===t) return true; return Object.values(holoCache).includes(t)||Object.values(swirlCache).includes(t); };
 
@@ -976,8 +1012,8 @@ const maxView=()=>Math.max(0,steps.length-1);
 const isBack=v=>!!(steps[v]&&steps[v].back);
 function targetAngles(v){
   const P=prod();
-  if(isBack(v)) return leaves.map((_,i)=>P.tri?(i?Math.PI:-Math.PI):0);
-  if(P.tri) return v===0?[-Math.PI,Math.PI]:v===1?[0,Math.PI]:[0,0];
+  if(P.fold) return (steps[v]&&steps[v].ang)||leaves.map(()=>0);
+  if(isBack(v)) return leaves.map(()=>0);
   if(P.id==='clip') return [0];
   return leaves.map((L,i)=>i<v?L.fold:0);
 }
@@ -1024,10 +1060,10 @@ function updateSpreadLabel(){
 }
 // ═══ Camera (orbit) ══════════════════════════════════════════
 const C={th:0,ph:.62,r:60,tx:0,tz:0,goal:null,auto:false};
-function fitR(){ const P=prod(), w=geo.W*U*(P.tri?3.2:P.id==='clip'||P.id==='card'?1.4:2.3), h=geo.H*U*1.25, t=Math.tan(cam.fov*Math.PI/360); return Math.max(w/2/(t*Math.max(.5,cam.aspect)),h/2/t)*1.4; }
+function fitR(){ const P=prod(), w=geo.W*U*(P.fold?1.15:P.id==='clip'||P.id==='card'?1.4:2.3), h=geo.H*U*1.25, t=Math.tan(cam.fov*Math.PI/360); return Math.max(w/2/(t*Math.max(.5,cam.aspect)),h/2/t)*1.4; }
 function centerX(){ const P=prod(), W=geo.W*U;
   if(isBack(view)) return -W/2;
-  if(P.tri) return view===1?0:W/2;
+  if(P.fold){ const F=FOLDS[S.fold], wf=geo.W*U; if(isBack(view)) return -wf/2; if(view===0) return ((F.panels.find(p=>p.p<0).r[0]+F.panels.find(p=>p.p<0).r[1])/2)*wf; return wf/2; }
   if(P.id==='clip') return W/2;
   if(view===0) return W/2; if(view>=leaves.length) return -W/2; return 0; }
 function camAuto(instant){ const g={tx:centerX(),tz:0}; if(instant){ C.tx=g.tx; C.tz=g.tz; } else C.goal={...g,t0:performance.now(),f:{tx:C.tx,tz:C.tz}}; need(); }
@@ -1035,7 +1071,7 @@ function camView(v){
   const r=fitR();
   const G={front:{th:0,ph:.5,r:r},spread:{th:0,ph:.62,r},top:{th:0,ph:.02,r:r*1.02}}[v];
   if(v==='front'){ goTo(0); }
-  if(v==='spread'&&(view===0||isBack(view))&&prod().id!=='clip') goTo(prod().tri?2:1);
+  if(v==='spread'&&(view===0||isBack(view))&&prod().id!=='clip') goTo(prod().fold?openStep():1);
   tweenCam(G); }
 let camTw=null;
 function tweenCam(G){ camTw={t0:performance.now(),from:{th:C.th,ph:C.ph,r:C.r},to:G,dur:REDUCED?0:800}; need(); }
@@ -1133,13 +1169,13 @@ function runChecks(){
   else if(P.id==='perfect'&&n%2) out.push(['warn',`${n} pages is odd. A blank page was added at the end.`]);
   else if(P.id==='sleeve') out.push(['info',`${n} pages fill ${Math.ceil(n/2)} sleeve${n>2?'s':''} (two pages back to back per sleeve)${n%2?'; the last back is empty':''}.`]);
   else if(P.max&&n>P.max) out.push(['warn',`${P.name} shows ${P.max} pages; pages ${P.max+1}–${n} are not used.`]);
-  else if(P.tri&&n!==2) out.push([n<2?'bad':'warn',`A tri-fold needs 2 pages (outside and inside), each three panels wide. This file has ${n}.`]);
+  else if(P.fold&&n!==2) out.push([n<2?'bad':'warn',`A folded leaflet needs 2 pages: the outside and the inside of the flat sheet. This file has ${n}.`]);
   // size
-  const p0=pages[0], trimW=p0.wMm-2*b, trimH=p0.hMm-2*b, sw=P.tri?geo.W*3:geo.W;
+  const p0=pages[0], trimW=p0.wMm-2*b, trimH=p0.hMm-2*b, sw=geo.W;
   if(Math.abs(trimW-sw)>1.5||Math.abs(trimH-geo.H)>1.5) out.push(['warn',`The artwork is ${trimW.toFixed(0)} × ${trimH.toFixed(0)} mm but the product is ${sw.toFixed(0)} × ${geo.H.toFixed(0)} mm. It is stretched to fit in the preview; resize the artwork before printing.`]);
   else out.push(['ok',`Size ${geo.name} ${sw.toFixed(0)} × ${geo.H.toFixed(0)} mm${b?`, ${b} mm bleed`:''}.`]);
   const odd=pages.filter(p=>Math.abs(p.wMm-p0.wMm)>1||Math.abs(p.hMm-p0.hMm)>1).length; if(odd) out.push(['warn',`${odd} page${odd>1?'s have':' has'} a different size from page 1.`]);
-  if(!b&&(P.book||P.id==='card'||P.tri)) out.push(['warn','No bleed found. Artwork that runs to the edge needs 3 mm extra on every side, or a white line may show after trimming.']);
+  if(!b&&(P.book||P.id==='card'||P.fold)) out.push(['warn','No bleed found. Artwork that runs to the edge needs 3 mm extra on every side, or a white line may show after trimming.']);
   if(b&&P.cover&&P.id!=='board') out.push(['info',`Inserts for a ${P.name.toLowerCase()} are usually printed without bleed or trimmed to the exact insert size. Ask the supplier.`]);
   // resolution of images
   const low=pages.map((p,i)=>[p,i]).filter(([p])=>files[p.file]?.type==='img'&&files[p.file].px&&files[p.file].px[0]/(p.wMm/25.4)<250);
@@ -1150,7 +1186,7 @@ function runChecks(){
   if(fresh) for(let i=0;i<usable;i++){ const p=pages[i], s=sideOf(i);
     for(const z of zonesFor(i,s)){ if(inkShare(p,z[0]+b,z[1]+b,z[2]+b,z[3]+b)>.004){ hit.push(i+1); break; } }
     const m=3, edges=[[0,0,geo.W,m],[0,geo.H-m,geo.W,geo.H],[0,0,m,geo.H],[geo.W-m,0,geo.W,geo.H]].filter((e,k)=>!(s==='l'&&k===2||s==='r'&&k===3));
-    if(!P.tri&&edges.some(e=>inkShare(p,e[0]+b,e[1]+b,e[2]+b,e[3]+b)>.004)) near.push(i+1);
+    if(!P.fold&&edges.some(e=>inkShare(p,e[0]+b,e[1]+b,e[2]+b,e[3]+b)>.004)) near.push(i+1);
   }
   Object.assign(inkMemo,{pages,key:memoKey,hit,near});
   const zl=P.zl||(P.top?'clip':P.corner?'corner pockets':'');
@@ -1202,7 +1238,7 @@ function afterPages(rebuild){
     $('sizeNote').textContent=d&&S.size==='auto'?`Detected ${d.name} with ${d.b} mm bleed.`:S.size==='auto'?'No standard size found; using the page size.':''; }
   setLight(S.light); buildTable(); if(rebuild){ pageTex.forEach(e=>{ e.f.dispose(); e.b&&e.b.dispose(); }); pageTex.clear(); }
   buildBook(); renderThumbs(); runChecks(); orderSummary();
-  if(has&&rebuild){ C.auto=false; $('rotBtn').setAttribute('aria-pressed','false'); goTo(0,true); if(!REDUCED) intro(); else C.r=fitR(); setTimeout(()=>goTo(prod().tri?2:prod().id==='clip'?0:1),REDUCED?0:900); } else C.r=fitR();
+  if(has&&rebuild){ C.auto=false; $('rotBtn').setAttribute('aria-pressed','false'); goTo(0,true); if(!REDUCED) intro(); else C.r=fitR(); setTimeout(()=>goTo(prod().fold?openStep():prod().id==='clip'?0:1),REDUCED?0:900); } else C.r=fitR();
 }
 function intro(){ C.r=fitR()*1.6; C.th=-.7; C.ph=.9; tweenCam({th:0,ph:.62,r:fitR()}); if(book){ book.position.y=8; const t0=performance.now(); const f=now=>{ const k=clamp((now-t0)/700,0,1); book.position.y=8*(1-ease(k)); need(); if(k<1) requestAnimationFrame(f); }; requestAnimationFrame(f); } }
 function renderThumbs(){
@@ -1214,14 +1250,14 @@ function renderThumbs(){
 }
 function goPage(i){ const P=prod();
   if(P.id==='clip') return goTo(i);
-  if(P.tri) return goTo(i===0?0:2);
+  if(P.fold) return goTo(i===0?maxView():openStep());
   const k=steps.findIndex(s=>s.pages&&s.pages.includes(i)); if(k<0) return;
   // page on a leaf's back shows after that leaf has turned
   const st=steps[k], leafIdx=k; goTo(st.pages[1]===i&&!st.clip?leafIdx+1:leafIdx);
 }
 function markThumbs(){ const vis=visiblePages(); [...$('thumbs').children].forEach((b,i)=>b.classList.toggle('cur',vis.includes(i))); }
 function visiblePages(){ const P=prod(); if(P.id==='clip') return [steps[view]?.pages[1]];
-  if(P.tri) return view===2?[1]:[0];
+  if(P.fold) return steps[view]&&steps[view].open?[1]:[0];
   const l=steps[view-1]?.pages?.[1], r=steps[view]?.pages?.[0]; return [l,r].filter(x=>x!=null&&x>=0); }
 
 function showPanel(id,toggle){ const w=$('work'), open=!w.classList.contains('collapsed');
@@ -1238,6 +1274,7 @@ function fillUI(){
   $('lightCards').innerHTML=Object.entries(LIGHTS).map(([k,l])=>`<button class="card" data-id="${k}" aria-pressed="${k===S.light}" style="grid-template-columns:28px 1fr"><span class="sw" style="width:24px;height:24px;background:#${kelvin(l[2].k).getHexString()};opacity:${.35+Math.min(1,l[2].a+l[2].s*.3)*.65}"></span><span><b>${esc(l[0])}</b><small>${esc(l[1])}</small></span></button>`).join('');
   $('matChips').innerHTML=Object.entries(MATERIALS).map(([k,m])=>`<button class="chip" data-id="${k}" aria-pressed="${k===S.mat}">${esc(m.name)}</button>`).join('');
   $('foilChips').innerHTML=[M,MT,HG,PR].map(g=>`<div class="fg">${g}</div><div class="fr">`+Object.entries(FINISHES).filter(([,f])=>f[4]===g).map(([k,f])=>`<button class="sw" data-f="${k}" style="background:${swatchCss(k)}" aria-label="${esc(f[0])}${f[5]?' ('+esc(f[5])+')':''}" title="${esc(f[0])}${f[5]?' · '+esc(f[5]):''}"></button>`).join('')+'</div>').join('');
+  $('foldSel').innerHTML=Object.entries(FOLDS).map(([k,f])=>`<option value="${k}">${esc(f.name)}</option>`).join(''); $('coilSel').innerHTML=Object.entries(COILS).map(([k,c])=>`<option value="${k}">${esc(c[0])}</option>`).join('');
   $('cmpA').innerHTML=$('cmpB').innerHTML=Object.entries(LIGHTS).map(([k,l])=>`<option value="${k}">${esc(l[0])}</option>`).join('');
   syncUI();
 }
@@ -1247,7 +1284,10 @@ function syncUI(){
   $('colChips').innerHTML=(MATERIALS[S.mat].cols).map(([n,c])=>`<button class="sw" data-c="${c}" style="background:${c}" aria-pressed="${c===S.color}" aria-label="${esc(n)}" title="${esc(n)}"></button>`).join('')||'<span class="hint">The first and last page of the file are the cover.</span>';
   $('coverColor').value=S.color; $('stitch').checked=S.stitch; $('stitchColor').value=S.stitchColor; $('coverText').value=S.text; renderFonts(); [...$('foilChips').querySelectorAll('[data-f]')].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===S.finish))); $('foilName').textContent=FINISHES[S.finish][0]+(FINISHES[S.finish][5]?' · '+FINISHES[S.finish][5]:'');
   $('logoSize').value=S.logoSize; $('logoX').value=S.logoX; $('logoY').value=S.logoY; $('logoSizeOut').textContent=S.logoSize+'% of the cover width'; $('textSize').value=S.textSize; $('textSizeOut').textContent=S.textSize+'%'; $('gsm').value=S.gsm; $('bright').value=S.bright; $('lightAng').value=S.lightAng; $('table').value=S.table; $('cmpA').value=S.cmpA; $('cmpB').value=S.cmpB;
-  $('ringRow').hidden=!prod().hw||prod().hw==='cord'; $('hwCount').value=S.hw;
+  $('ringRow').hidden=!prod().hw||prod().hw==='cord'||prod().hw==='coil'; $('hwCount').value=S.hw;
+  $('foldRow').hidden=!prod().fold; $('foldSel').value=S.fold; $('foldNote').textContent=`${FOLDS[S.fold].pages} pages: 2 PDF pages (outside, inside) of the flat sheet.`;
+  $('coilRow').hidden=prod().hw!=='coil'; $('coilSel').value=S.coil; $('pitchSel').value=S.pitch;
+  { const mm=Math.ceil(pages.length/2)*(+S.gsm)/1000*1.15; $('pitchNote').textContent=pages.length?`Your book is about ${mm.toFixed(1)} mm thick${S.pitch==='3:1'&&mm>14?': too thick for 3:1, use 2:1.':S.pitch==='2:1'&&mm<6?': 3:1 looks finer for a book this thin.':'.'}`:''; }
   $('paperNote').textContent=prod().id==='sleeve'?'The pages sit in clear PVC sleeves, so the sleeve’s gloss shows on top of the paper.':'';
   for(const id of ['oClient','oJob','oQty','oPrice','oDate','oModel','oNotes','oMail']) if(S.order[id]!=null) $(id).value=S.order[id];
 }
@@ -1258,7 +1298,7 @@ const set=(k,v,rebuild='book')=>{ S[k]=v; save(); syncUI();
   buildBook(); if(rebuild==='book'){ runChecks(); orderSummary(); } };
 $('prodCards').onclick=e=>{ const b=e.target.closest('[data-id]'); if(!b) return; const P=PRODUCTS.find(p=>p.id===b.dataset.id);
   if(P.wood&&S.mat!=='wood'){ S.mat='wood'; S.color=MATERIALS.wood.cols[0][1]; } else if(!P.wood&&S.mat==='wood'&&P.cover){ S.mat='leather'; S.color=MATERIALS.leather.cols[1][1]; }
-  view=0; set('product',P.id,'geo'); if(pages.length) setTimeout(()=>goTo(P.tri?2:P.id==='clip'?0:1),350); };
+  view=0; set('product',P.id,'geo'); if(pages.length) setTimeout(()=>goTo(P.fold?openStep():P.id==='clip'?0:1),350); };
 $('paperCards').onclick=e=>{ const b=e.target.closest('[data-id]'); if(b) set('paper',b.dataset.id); };
 $('lightCards').onclick=e=>{ const b=e.target.closest('[data-id]'); if(b) set('light',b.dataset.id,'light'); };
 $('matChips').onclick=e=>{ const b=e.target.closest('[data-id]'); if(!b) return; const m=MATERIALS[b.dataset.id]; if(m.cols.length) S.color=m.cols[0][1]; set('mat',b.dataset.id,'cover'); };
@@ -1278,6 +1318,7 @@ $('gfUse').onclick=async()=>{ const n=$('gfName').value.trim().replace(/\s+/g,' 
   else toast(navigator.onLine===false?`“${n}” is not installed on this computer, and Google fonts need the internet.`:`No installed or Google font called “${n}”.`,'err'); };
 $('gfName').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('gfUse').click(); } }); $('foilChips').onclick=e=>{ const b=e.target.closest('[data-f]'); if(b) set('finish',b.dataset.f,'cover'); };
 let lsT; for(const k of ['logoSize','logoX','logoY','textSize']) $(k).oninput=e=>{ S[k]=+e.target.value; $('logoSizeOut').textContent=S.logoSize+'% of the cover width'; $('textSizeOut').textContent=S.textSize+'%'; save(); clearTimeout(lsT); lsT=setTimeout(buildBook,60); };
+$('foldSel').onchange=e=>{ view=0; set('fold',e.target.value,'book'); if(pages.length) setTimeout(()=>goTo(1),300); }; $('coilSel').onchange=e=>set('coil',e.target.value,'cover'); $('pitchSel').onchange=e=>set('pitch',e.target.value,'book');
 $('gsm').onchange=e=>set('gsm',e.target.value); $('hwCount').onchange=e=>set('hw',e.target.value);
 $('bright').oninput=e=>{ S.bright=+e.target.value; save(); need(); }; $('lightAng').oninput=e=>{ S.lightAng=+e.target.value; save(); need(); };
 $('table').onchange=e=>set('table',e.target.value,'table');
@@ -1346,10 +1387,10 @@ function flash(){ if(REDUCED) return; stage.animate([{boxShadow:'inset 0 0 0 999
 function specLines(){
   const P=prod(), n=pages.length, F=FINISHES[S.finish], col=(MATERIALS[S.mat].cols.find(c=>c[1]===S.color)||['Custom'])[0];
   const deco=[logo?'logo':'',S.text.trim()?`text “${S.text.trim()}” in ${fontLabel(S.font)}${gName(S.font)?' (Google font)':lName(S.font)?' (installed font: send the font file or outline the text)':''}`:''].filter(Boolean).join(' + ');
-  return [['Product',P.name],['Finished size',`${geo.name} · ${geo.W.toFixed(0)} × ${geo.H.toFixed(0)} mm${P.tri?' per panel':''}`],['Pages',`${n}${P.id==='saddle'&&n%4?` (+${Math.ceil(n/4)*4-n} blank)`:''}`],
+  return [['Product',P.name],['Finished size',`${geo.name} · ${geo.W.toFixed(0)} × ${geo.H.toFixed(0)} mm${P.fold?' flat':''}`],P.fold?['Fold',FOLDS[S.fold].name]:null,['Pages',`${n}${P.id==='saddle'&&n%4?` (+${Math.ceil(n/4)*4-n} blank)`:''}`],
     P.cover?['Cover',`${MATERIALS[S.mat].name}, ${col} (${S.color.toUpperCase()})${S.stitch&&S.mat!=='wood'?', contrast stitching':''}`]:null,
     P.cover&&deco?['Cover decoration',`${deco}, ${F[4]===PR?F[0].toLowerCase():F[0].toLowerCase()+' foil'+(F[5]?' ('+F[5]+')':'')}, about ${Math.round(S.logoSize/100*geo.W)} mm wide, ${S.logoX===50?'centred':'centre '+Math.round(S.logoX)+'% from the spine'}, ${Math.round(S.logoY)}% from the top`]:null,
-    P.hw&&P.hw!=='cord'?['Hardware',`${S.hw} ${P.hw==='ring'?'rings':'screw posts'}`]:null,
+    P.hw==='coil'?['Binding',`${COILS[S.coil][0]} coil, ${S.pitch} pitch (${S.pitch==='2:1'?'12.7':'8.47'} mm)`]:P.hw&&P.hw!=='cord'?['Hardware',`${S.hw} ${P.hw==='ring'?'rings':'screw posts'}`]:null,
     ['Inner paper',`${PAPERS[S.paper][0]}, ${S.gsm} g/m²`],['Bleed in file',geo.b?geo.b+' mm':'none'],
     ['Quantity',S.order.oQty||'—'],S.order.oModel?['Supplier model',S.order.oModel]:null,S.order.oDate?['Needed by',S.order.oDate]:null].filter(Boolean);
 }
@@ -1370,7 +1411,7 @@ async function exportOrder(){
     // views: closed cover and the current spread, under the chosen light
     const keep={view,th:C.th,ph:C.ph,r:C.r,cmp:compare}; if(compare) toggleCompare();
     const shot=async v=>{ goTo(v,true); C.th=0; C.ph=v===0?.5:.62; C.r=fitR()*(v===0?.8:1); C.goal=null; camTw=null; C.tx=centerX(); return doc.embedPng(snap()); };
-    const imgA=await shot(0), imgB=await shot(prod().tri?2:prod().id==='clip'?0:1);
+    const imgA=await shot(0), imgB=await shot(prod().fold?openStep():prod().id==='clip'?0:1);
     goTo(keep.view,true); Object.assign(C,{th:keep.th,ph:keep.ph,r:keep.r}); if(keep.cmp) toggleCompare(); need();
     const page=doc.addPage([595.28,841.89]), ink=rgb(.12,.12,.13), mute=rgb(.45,.45,.47), gold=rgb(.45,.33,.75);
     const txt=(s,x,y,o={})=>page.drawText(pdfSafe(s),{x,y,size:o.size||10,font:o.b?fb:f,color:o.c||ink,maxWidth:o.w});

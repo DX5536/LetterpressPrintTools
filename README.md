@@ -18,25 +18,30 @@ Made by **[DX5536](https://github.com/DX5536)** · [github.com/DX5536/Letterpres
 
 | # | Tool | File | What it does |
 |---|------|------|--------------|
-| 1 | **PrintNest** | `PrintNest_v7_2.html` | Nests PDFs and images on the smallest sheet: copies per file, page ranges, rotation, cutting lines, crop marks, bleed, edge fill and colour profiles. Tells you the size to order and exports a print-ready PDF. |
+| 1 | **PrintNest** | `PrintNest_v7_2.html` | Two modes. **Paper sheet** nests PDFs and images on the smallest sheet: copies per file, page ranges, rotation, cutting lines, crop marks, bleed, edge fill and colour profiles; tells you the size to order and exports a print-ready PDF. **Plates** packs several jobs (PDF pages or 1200 dpi PNG/JPG, with copies) onto as few photopolymer plates as possible (A4, A5, A3, 8 × 10", 9 × 12" or custom, gap and edge margin, turning jobs when it saves space), shows the saving against one plate per job (plate price from PressQuote), and exports the film PDF with vector artwork kept vector, corner ticks, job names, mirror and negative. |
 | 2 | **Guillotine Assistant** | `PaperGuillotineAssistant_v3.2.html` | Plans how to cut finished pieces from a parent sheet and writes the cut program with back-gauge values. Run mode steps you through it at the machine (screen stays on) and tracks blade and cutting-stick wear. |
-| 3 | **Folio** | `Folio_v1.html` | 3D client proof for menus and booklets from a PDF/PNG/JPG. 11 products (clear-sleeve, screw-post, ring, cord and corner-pocket covers, wood board, clipboard, card, tri-fold, saddle-stitched, perfect bound), leather, linen or wood covers, a logo (SVG, PDF or transparent PNG) or typed text in built-in, installed or Google fonts, 38 foil colours including moving holographic foils, 8 paper finishes and 8 lighting moods with side-by-side compare. It finds the DIN/US size and bleed, flags artwork the binding would hide, imposes saddle-stitch spreads, and exports an order & proof PDF plus a request text for your supplier. |
-| 4 | **PaintMixer** | `CMYK-PaintMixer_v6.html` | Matches a target colour (CMYK, RGB, HSL, colour wheel or picked from an image) with the inks you own and gives a recipe in grams, with a weigh-along mode and a printable mixing ticket. |
+| 3 | **Folio** | `Folio_v1.html` | 3D client proof for menus and booklets from a PDF/PNG/JPG. 12 products (clear-sleeve, screw-post, ring, cord and corner-pocket covers, wood board, clipboard, card, folded leaflet in 8 fold types (Einbruch-, Wickel-, Zickzack-, Fenster-, Doppelparallel-, Kreuzfalz), saddle-stitched, perfect bound, spiral/wire binding with 3:1 or 2:1 pitch), leather, linen or wood covers, a logo (SVG, PDF or transparent PNG) or typed text in built-in, installed or Google fonts, 38 foil colours including moving holographic foils, 8 paper finishes and 8 lighting moods with side-by-side compare. It finds the DIN/US size and bleed, flags artwork the binding would hide, imposes saddle-stitch spreads, and exports an order & proof PDF plus a request text for your supplier. |
+| 4 | **PaintMixer** | `CMYK-PaintMixer_v6.html` | Two views. **Mix** matches a target colour (CMYK, RGB, HSL, colour wheel or picked from an image) with the inks you own and gives a recipe in grams, with a weigh-along mode and a printable mixing ticket. **Check artwork** reads an artwork PDF before you make plates: counts the ink colours (one plate and one press run each) with coverage and plate size, flags photos, gradients and tints, lines thinner than your plate limit, gaps that fill in, small text, fonts that are not embedded, large solids and ink close to the trim, shows each colour's plate, and copies a report. Its **ink usage & cost** table estimates the grams and cost per colour for your quantity (coverage × area × pieces × film weight, plus ink-up and PressQuote's spoilage); **Mix** sends that ink and batch weight to the mixer. |
 | 5 | **Stouffer Calculator** | `Stouffer_Calculator_and_Document_v2.1.html` | Reads a 21-step Stouffer gauge and corrects the photopolymer exposure (√2 per step). Phase timer, test-strip planner, UV dose and lamp-distance maths, step-wedge generator, saved session log and a printable report. |
 | 6 | **PressQuote** | `PressQuote_v1.html` | Prices a letterpress job for up to 4 quantities at once: paper (pieces per parent sheet, spoilage, make-ready waste, duplex/triplex), plates, ink mixing, press time, guillotine cuts, finishing (edge painting, deboss, foil, die cutting, envelopes…), items you buy in from suppliers (WIRmachenDRUCK, Alibaba…), design, proofs, markup, discount, minimum order and VAT. Downloads a one-page client quote PDF and a one-page job ticket PDF (supplier orders with order-by dates appear only on the job ticket, never on the client quote), copies an e-mail text, and keeps a list of saved quotes with status. Your business details, logo and rates are set once, and you can upload your own designed quote paper (PDF, PNG or JPG letterhead). |
-| 7 | **Preflight** | `Preflight_v1.html` | Checks an artwork PDF before you make plates: counts the ink colours (one plate and one press run each) with coverage and plate size, flags photos, gradients and tints, lines and specks thinner than your plate limit, gaps that fill in, text under 6 pt, fonts that are not embedded, large solids and ink close to the trim. Shows everything on the page, shows each colour's plate on its own, saves a plate preview PNG and copies a report. |
+| 7 | **Dielines** | `Dielines_v1.html` | Cut and fold templates for stationery: envelopes (C6, DL, C5, C4, B6, square, US A7 with pointed, straight or round flap), envelope liners, folded cards (book, tent, tri-fold), hang tags with hole, coasters, belly bands, business cards, wrap-around labels for jars, bottles, candles and tins (diameter, part or full wrap, overlap) and tickets (zigzag or scalloped edges, tear-off stub with perforation and round or V notches). Shows cut, score, perforation, bleed, safe area and glue, and exports a design template PDF for the designer, a die-maker PDF with only cut, score and perforation lines, and a layered SVG. |
+| 8 | **Job board** | `JobBoard_v1.html` | Every order on one board: New → Proof sent → Approved → Plate → Printing → Cutting → Delivered. Drag cards or use the arrow buttons; each stage links to the tool you need there. Overdue jobs, jobs due within two days and proofs unanswered for 3 days stand out. Brings in quotes marked "Accepted" in PressQuote with client, quantity, due date and job details. |
+| 9 | **Paper & stock** | `PaperStock_v1.html` | Every paper you keep: maker, weight, colour, sheet size, pack size and price. Shows sheets on hand, cost per sheet and stock value; log what you use, receive or count (with a note such as the quote no., and Undo). Papers at or below their reorder level move to the top, and "Copy reorder list" gives a text list with packs to order (back up to twice the reorder level), cost and supplier. Uses PressQuote's currency. |
+| 10 | **Impression** | `Impression_v1.html` | Packing calculator: from one known kiss setting per press, works out the packing for a new stock caliper (or an estimate from g/m²), plate (KF95, KF152 or other) and impression depth, in sheets of your packing paper; shows how far the plate surface is from type high (23.32 mm) and when to reset the rollers. Press log per run: make-ready, waste, time, impressions, spoilage, ink, packing used; job names come from the Job board. After 3 runs the averages can update PressQuote's make-ready, waste, speed and spoilage defaults (with Undo). |
 
-`index.html` is the **Studio home**: it links every tool in workshop order (Artwork → Paper → Proof → Ink → Plate → Quote → Check) and backs up all your saved data in one file. Each tool has its own colour on its card, buttons and browser-tab icon: PrintNest teal, Guillotine amber, Folio violet, PaintMixer magenta, Stouffer blue, PressQuote lime, Preflight red-orange.
+`index.html` is the **Studio home**: it links every tool in workshop order (Artwork → Paper → Proof → Ink → Plate → Quote → Dielines → Jobs → Stock → Press) and backs up all your saved data in one file. Each tool has its own colour on its card, buttons and browser-tab icon: PrintNest teal, Guillotine amber, Folio violet, PaintMixer magenta, Stouffer blue, PressQuote lime, Dielines slate, Job board cyan, Paper & stock purple, Impression red-orange.
 
 ## Keyboard shortcuts
 
-- **Studio home:** `1`–`7` open a tool.
-- **PrintNest:** `1`–`6` panels, `+` / `-` / `0` zoom, `[` / `]` sheets, `Ctrl+O` add files, `Ctrl+V` paste an image, `Ctrl+E` export, `Alt+↑/↓` move a file, `?` help.
+- **PrintNest:** paper sheet: `1`–`6` panels, `+` / `-` / `0` zoom, `[` / `]` sheets, `Ctrl+O` add files, `Ctrl+V` paste an image, `Ctrl+E` export, `Alt+↑/↓` move a file, `?` help; plates: `Ctrl+E` film PDF.
 - **Folio:** `←` / `→` turn pages, `F` / `R` / `T` front, reading and top view, `A` turn slowly, `C` compare lights, `S` save an image, `1`–`7` panels, `Ctrl+E` order PDF. Drag the logo on the closed cover to move it.
-- **PaintMixer:** `Ctrl+S` save a swatch, `Ctrl+P` print a mixing ticket.
+- **PaintMixer:** `Ctrl+S` save a swatch, `Ctrl+P` print a mixing ticket; in Check artwork `←` / `→` pages, `+` / `-` / `0` zoom.
 - **Stouffer:** `Ctrl+S` save the session, `Space` start/pause the timer.
 - **PressQuote:** `Ctrl+S` save the quote, `Ctrl+P` download the client quote PDF, `Alt+N` new quote.
-- **Preflight:** `←` / `→` pages, `+` / `-` / `0` zoom.
+- **Dielines:** `Ctrl+E` design template PDF.
+- **Job board:** `N` new job, `/` search, `Esc` close the job form.
+- **Paper & stock:** `N` add stock, `/` search.
+- **Studio home:** `1`–`9` and `0` (tool 10) open a tool.
 
 ## Your data
 
@@ -44,13 +49,16 @@ Everything is saved in your browser's local storage on this computer. Nothing is
 
 | Tool | Saved under |
 |------|-------------|
-| PaintMixer | `cmyk_paintmixer_app2`, `cmyk_paintmixer_theme`, `cmyk_pm_*` |
+| PaintMixer | `cmyk_paintmixer_app2`, `cmyk_paintmixer_theme`, `cmyk_pm_*` (incl. `cmyk_pm_view`, the last view); Check artwork: `preflight_settings_v1` (limits and ink-usage inputs); your PDFs are not stored |
 | Guillotine Assistant | `pga3_*` (machines, maintenance, session, finder, UI), `paperGuillotinePresets_v1` (presets) |
 | Stouffer Calculator | `stoufferCalc_entries_v1` (log), `stoufferCalc_draft_v2`, `stoufferCalc_theme_v1` |
 | Folio | `folio_settings_v1` (choices and order fields; your files are not stored) |
 | PressQuote | `pressquote_settings_v1` (business details, logo, rates), `pressquote_quotes_v1` (saved quotes), `pressquote_draft_v1`, `pressquote_letterhead_v1`, `pressquote_theme` |
-| Preflight | `preflight_settings_v1` (limits), `preflight_theme`; your PDFs are not stored |
-| PrintNest | nothing stored; settings live in the page address, so bookmark it |
+| Dielines | `dielines_settings_v1` (template, sizes per template, bleed, safe margin, visible layers), `dielines_theme` |
+| Job board | `jobboard_jobs_v1` (jobs with stage dates), `jobboard_theme`; reads `pressquote_quotes_v1` but never writes it |
+| Paper & stock | `stock_items_v1` (papers with the last 60 stock changes), `stock_theme`; reads the currency from `pressquote_settings_v1` |
+| Impression | `impression_data_v1` (presses, calculator inputs, press log), `impression_theme`; reads `jobboard_jobs_v1`; writes only `mrMin`, `mrWaste`, `speed`, `spoil` in `pressquote_settings_v1`, and only when you press Update |
+| PrintNest | paper sheet settings live in the page address, so bookmark it; Plates: `plategang_settings_v1` (plate size, gap, prices, film options), `plategang_mode` (last mode); artwork is not stored |
 | Studio home | `studio_theme`, `studio_last` |
 
 Clearing your browser data deletes all of it. Use **Studio home → Download backup** now and then. **Restore from file** merges a backup back in, can be undone straight away, and refreshes any tool tab that is open.
@@ -78,4 +86,4 @@ Versions are in the file names. A new version is a new file, so old bookmarks an
 
 Built by **DX5536** with Claude Code.
 
-Bundled third-party libraries, each under its own licence: [pdf.js](https://github.com/mozilla/pdf.js) (Apache-2.0) in PrintNest, Folio and Preflight, [pdf-lib](https://github.com/Hopding/pdf-lib) (MIT) in PrintNest, Folio and PressQuote, and [three.js](https://github.com/mrdoob/three.js) r149 (MIT) in Folio.
+Bundled third-party libraries, each under its own licence: [pdf.js](https://github.com/mozilla/pdf.js) (Apache-2.0) in PrintNest, Folio and PaintMixer, [pdf-lib](https://github.com/Hopding/pdf-lib) (MIT) in PrintNest, Folio, PressQuote and Dielines, and [three.js](https://github.com/mrdoob/three.js) r149 (MIT) in Folio.

@@ -17,15 +17,20 @@ Guidance for Claude when working on this folder. `README.md` is the public front
 
 | # | File | Colour | Notes |
 |---|------|--------|-------|
-| 1 | `PrintNest_v7_2.html` | teal #2fb592 / #3cc9a8 | nests artwork on a sheet, exports PDF; bundles pdf.js + pdf-lib; settings in the URL hash |
+| 1 | `PrintNest_v7_2.html` | teal #2fb592 / #3cc9a8 | two modes (`setNestMode`, switch in the top bar, `?plates` in the URL, last mode in `plategang_mode`): Paper sheet nests artwork and exports PDF (settings in the URL hash); Plates is the former PlateGang (packing `pack()` MaxRects with self-checks, film PDF, settings `plategang_settings_v1`). Bundles pdf.js + pdf-lib |
 | 2 | `PaperGuillotineAssistant_v3.2.html` | amber #d99a2b / #E0A030 | cut program; `plan1D` has a self-check |
-| 3 | `Folio_v1.html` | violet #8b6ad8 / #a98bf0 | 3D menu/booklet proof (three.js r149, pdf.js, pdf-lib) |
-| 4 | `CMYK-PaintMixer_v6.html` | magenta #e5007e (CMYK set) | ink recipes |
+| 3 | `Folio_v1.html` | violet #8b6ad8 / #a98bf0 | 3D menu/booklet proof (three.js r149, pdf.js, pdf-lib); folded leaflets use `FOLDS` (panel tree with hinges) and `buildFold()`; spiral uses `COILS` + 3:1/2:1 pitch |
+| 4 | `CMYK-PaintMixer_v6.html` | magenta #e5007e (CMYK set) | two views (`setView`, `?check` in the URL, last view in `cmyk_pm_view`): Mix (ink recipes) and Check artwork, the former Preflight (`analyze()` pure with self-checks, settings `preflight_settings_v1`) plus ink usage & cost (`inkGrams()` with a self-check; **Mix** calls `window.pmMix(hex, grams)`). Bundles pdf.js for the check |
 | 5 | `Stouffer_Calculator_and_Document_v2.1.html` | blue #3d6fd1 / #1045ab | plate exposure; `stepMultiplier` self-check |
 | 6 | `PressQuote_v1.html` | lime #7cb342 (text #3f6a12 light / #9ccc65 dark) | job pricing, one-page quote + job ticket PDFs, letterhead; bundles pdf-lib |
-| 7 | `Preflight_v1.html` | red-orange #e4572e (text #b33a17 / #ff8a65) | artwork checks before plates; bundles pdf.js; `analyze()` is pure with self-checks |
+| 7 | `Dielines_v1.html` | slate #5f7186 (button and text #4a5a6e light, text #a9b9cc dark) | stationery dielines; bundles pdf-lib; templates in `T` (each `build(p)` returns cut/score/glue/labels in mm), `offset()` for bleed/safe and the ticket edge have self-checks; a template may return `base`/`safeIn` (bleed from the flat box, not the teeth) and `perf` lines; one `layout()` feeds preview, PDF and SVG |
+| 8 | `JobBoard_v1.html` | cyan #0aa6c8 (button and text #0a6f86 light, text #5cd0ea dark) | kanban of orders, no libraries; `STAGES` (with tool links), `flags()` is pure with self-checks; `clean()` validates every stored job; imports accepted quotes from `pressquote_quotes_v1` (read only, matched by quote id) |
+| 9 | `PaperStock_v1.html` | purple #9b4dca (button and text #7a35a3 light, text #d3a4f0 dark) | paper inventory, no libraries; `perSheet`, `level`, `packsToOrder`, `apply` are pure with self-checks; `clean()` validates stored papers; no keyboard number on the Studio home (keys stop at 0 = tool 10) |
+| 10 | `Impression_v1.html` | red-orange #e4572e (button and text #b33a17 light, text #ff8a65 dark) | packing calculator + press log, no libraries; `packingFor`, `caliperFrom`, `averages` are pure with self-checks; type high 23.32 mm; the only tool that writes another tool's storage: four keys of `pressquote_settings_v1`, after a confirm dialog, with Undo. Packing numbers come from the owner's own kiss setting, never from built-in values |
 
-`index.html` is the Studio home (cards three per row, keys 1–7, one-file backup of every tool's storage).
+`index.html` is the Studio home (cards three per row, keys 1–9 and 0 for tool 10, one-file backup of every tool's storage).
+
+**Merged tools.** A tool that is really a mode of another lives inside it: PlateGang is PrintNest's Plates mode, Preflight is PaintMixer's Check artwork view. The guest UI runs in a shadow root (`#plateMode`, `#checkView`) built from a `<template>`, so its CSS and ids cannot clash with the host; its colour tokens map onto the host's. Its old storage keys are kept. Prefer adding a mode to an existing tool over a new file when the job is a sub-task of that tool.
 
 ## Hard rules
 
@@ -33,13 +38,13 @@ Guidance for Claude when working on this folder. `README.md` is the public front
 - **Never break saved data.** Storage keys are listed in `README.md`. Do not rename a key without migrating the old one (see PaintMixer's `OLD_STORE`). Every `localStorage` read/write stays in `try/catch`.
 - **Studio restore signal.** After a restore (or its undo) `index.html` writes `studio_restore`; each tool listens for that key only and reloads (Folio with files loaded stops saving and asks for a reload instead). Never reload on a tool's own keys: two open tabs would reload each other forever.
 - **Imported files are untrusted.** Validate shape and keep only expected keys/types; ids that end up in HTML attributes must be sanitised. Prefer merge + Undo toast over `confirm()` for anything that replaces data.
-- **Workshop calibration is user-facing truth.** Exposure maths (`2^(diff/2)` per Stouffer step), ink optics, gauge/mm values, pricing (`cost()` in PressQuote: unit × qty = net) and Preflight limits must not change without an explicit request and a check against known values.
+- **Workshop calibration is user-facing truth.** Exposure maths (`2^(diff/2)` per Stouffer step), ink optics, gauge/mm values, pricing (`cost()` in PressQuote: unit × qty = net) and the artwork-check limits must not change without an explicit request and a check against known values.
 - **PressQuote privacy.** Bought-in items (suppliers such as WIRmachenDRUCK or Alibaba) are internal: they may appear in the cost breakdown and on the job ticket, never in `layQuote`, `jobLine` or the e-mail text.
 - Respect `prefers-reduced-motion`, keep `:focus-visible` outlines, label every control.
 
 ## Editing
 
-- The files are large. Read by line range or grep; don't read the vendored library scripts. In PrintNest, Folio, PressQuote and Preflight the app code is the last `<script>`.
+- The files are large. Read by line range or grep; don't read the vendored library scripts. In Folio, PressQuote and the single-purpose tools the app code is the last `<script>`. In PrintNest and PaintMixer the host app script comes first, then the guest script (`window.PG` / `window.PF` IIFE over the shadow root), then a one-line script that restores the mode.
 - Folio uses `THREE.ColorManagement.legacyMode=false`; keep it, or every colour renders too light.
 - Bumping a version: copy the file to the new name, then update the link in `index.html` and the table in `README.md`.
 - Each tool header has a `.studio-home` link back to `index.html`, and the author credit: `<meta name="author" content="DX5536">`, a comment with the repo URL in `<head>`, and a `.studio-gh` link (GitHub mark + "DX5536") at the right end of the header. Keep all of them when restyling or adding a tool, so a downloaded copy always points back to the repo.
@@ -56,7 +61,13 @@ Guidance for Claude when working on this folder. `README.md` is the public front
 - PaintMixer: set a target → recipe appears → Weigh it out.
 - Stouffer: enter an exposure + target/result steps → correction shows → Save entry → Load/Delete/Undo.
 - PressQuote: change quantities and options → tiers and breakdown update → Save quote (gets Q-YYYY-NNN) → Quote PDF / Job ticket PDF (each must stay one page; text shrinks before a second page) → status chips → saved list Open/Copy/Delete/Undo. With a letterhead set, the quote text starts below "Text starts below".
-- Preflight: open a PDF → plates per page, findings, overlays, click an ink for its plate view, Copy report. Test PDFs from the owner live outside the repo; copy one in as `_test_*.pdf` for a test and delete it afterwards.
+- PaintMixer Check artwork: open a PDF → plates per page, findings, overlays, click an ink for its plate view, ink usage table (change pieces), Mix → mixer gets the colour and batch weight, Copy report. Needs the browser pane visible (pdf.js).
+- PrintNest Plates: switch to Plates → add artwork (PNG/JPG work even with the pane hidden; PDFs need pdf.js) → plates and saving → Film PDF normal, then mirrored + negative (render the PDFs) → switch back to Paper sheet and Try a sample.
+- Folio folds: Product → Folded leaflet → each fold type steps Closed → Half open → Open inside → Open outside; spiral: coil loops and pitch. Test PDFs from the owner live outside the repo; copy one in as `_test_*.pdf` for a test and delete it afterwards.
+- Dielines: each template → layer chips → Design template PDF, Die-maker PDF, SVG (render the PDFs: cut magenta, score cyan dashed, legend fits on narrow pages; tapered labels: cup arcs face up, bottle shoulders face down).
+- Job board: New job → move with buttons and drag → edit, delete, Undo; seed `pressquote_quotes_v1` with an accepted quote → From PressQuote. Test on the 127.0.0.1 server and remove the seeded keys afterwards.
+- Paper & stock: Add stock (size preset fills mm) → Use / Receive (packs) / Stock count → Undo → Low only → Copy reorder list. Remove `stock_items_v1` from the test origin afterwards.
+- Impression: add a press → plate, gsm, depth → packing and type-high lines; log 3 runs (job list from `jobboard_jobs_v1`) → averages → Update PressQuote defaults → Undo restores the old settings. Remove the seeded keys afterwards.
 - Studio home: Download backup, Restore from file, Undo.
 
 Hard-reload (`?v=N`) after edits; the static server lets the browser cache pages. Self-checks are `console.assert` messages ending in "changed": filter the console by that word (not by the page URL). Console logs stay across page loads in the same tab, so an old message can look current; re-run the check in the page to be sure. When the browser pane is hidden, pdf.js and three.js stop drawing; ask the owner to show the pane, or test the pure functions directly. To look at a generated PDF, post its bytes to a tiny local server and render it with Python (`pymupdf`).

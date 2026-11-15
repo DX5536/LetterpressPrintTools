@@ -98,6 +98,14 @@
   .icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 
   /* ── App frame ─────────────────────────────── */
+  [hidden] { display: none !important; }
+  .modesw { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); }
+  .modesw button { border: 0; background: none; padding: 5px 12px; border-radius: 7px; font-weight: 600; font-size: 13px; color: var(--text-2); }
+  .modesw button:hover { color: var(--text); }
+  .modesw button[aria-selected=true] { background: var(--accent-soft); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
+  #plateMode { min-height: 0; overflow: hidden; }
+  body[data-mode=plates] #orderChip, body[data-mode=plates] #downloadBtn { display: none !important; }
+  @media (max-width: 560px) { .ver { display: none; } .modesw button { padding: 5px 8px; } }
   .app { height: 100vh; height: 100dvh; display: grid; grid-template-rows: var(--header-h) minmax(0,1fr); position: relative; }
   .topbar { display: flex; align-items: center; gap: 12px; padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
   .brand { display: flex; align-items: center; gap: 10px; }
@@ -443,6 +451,7 @@
       <span class="wordmark">Print<b>Nest</b></span>
       <span class="ver">v7.2</span>
     </div>
+    <div class="modesw" id="modeSw" role="tablist" aria-label="What to nest"><button type="button" role="tab" data-mode="sheet" aria-selected="true" title="Nest artwork on a paper sheet">Paper sheet</button><button type="button" role="tab" data-mode="plates" aria-selected="false" title="Gang several jobs onto photopolymer plates">Plates</button></div>
     <div class="topbar-spacer"></div>
     <button type="button" class="order-chip" id="orderChip" style="display:none" onclick="showPanel('order')" title="Size to order. Opens the Order panel."><span id="orderChipSize"></span><span id="orderChipArea"></span></button>
     <button type="button" class="icon-btn" onclick="openHelp()" aria-label="Help and keyboard shortcuts" title="Help and shortcuts (?)"><svg class="icon"><use href="#i-help"/></svg></button>
@@ -764,7 +773,96 @@
       </div>
     </main>
   </div>
+  <div id="plateMode" hidden></div>
 </div>
+<template id="plateTpl"><style>
+
+
+
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+.gw{background:var(--bg);color:var(--tx);font:14px/1.5 var(--font);font-variant-numeric:tabular-nums;overflow:hidden}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.top{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand b{font-size:17px;font-weight:650;letter-spacing:-.02em}.brand b span{color:var(--actx)}.brand small{color:var(--tx3);font-size:12px;margin-left:8px}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 13px;border-radius:var(--r);border:1px solid var(--line2);background:var(--panel);font-weight:600;font-size:13px;white-space:nowrap;transition:border-color .15s,transform .08s,background .15s}
+.btn:hover{border-color:var(--tx3)}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:#0a6f86;border-color:#0a6f86;color:#fff}.btn.pri:hover{filter:brightness(1.08)}
+.btn.q{background:none;border-color:transparent;color:var(--tx2)}.btn.q:hover{background:var(--panel2)}.btn.sm{height:28px;padding:0 9px;font-size:12px}
+.ib{width:34px;height:34px;display:inline-grid;place-items:center;border:0;border-radius:var(--r);background:none;color:var(--tx2)}.ib:hover{background:var(--panel2)}
+.work{display:grid;grid-template-columns:380px minmax(0,1fr);min-height:0}
+.side{border-right:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:16px;scrollbar-width:thin}
+.drop{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:18px 14px;border:1.5px dashed var(--line2);border-radius:14px;background:var(--panel2);transition:border-color .2s,background .2s}
+.drop:hover,.drop.over{border-color:var(--ac);background:var(--acsoft)}.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.hint{font-size:12.5px;color:var(--tx3)}
+h3{font-size:12.5px;font-weight:650;color:var(--tx2);text-transform:uppercase;letter-spacing:.05em;display:flex;justify-content:space-between;align-items:center}
+.items{display:flex;flex-direction:column;gap:6px}
+.it{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:7px 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);animation:rise .3s var(--ease) both}
+.it img{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.it b{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it small{font-size:12px;color:var(--tx3)}
+.it .ctl{display:flex;align-items:center;gap:4px}.it input{width:52px;height:28px;padding:0 6px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);text-align:center}
+.it .x{width:26px;height:26px;border:0;background:none;color:var(--tx3);border-radius:6px}.it .x:hover{color:var(--bad);background:var(--panel)}
+.it.bad{border-color:var(--bad)}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label.f{display:flex;flex-direction:column;gap:3px}label.f span{font-size:12px;color:var(--tx2)}
+input[type=number],select{width:100%;height:32px;padding:0 8px;border:1px solid var(--line2);border-radius:8px;background:var(--panel2)}
+.u{position:relative}.u input{padding-right:34px}.u em{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-style:normal;font-size:11.5px;color:var(--tx3);pointer-events:none}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;min-height:30px;cursor:pointer}
+.sw small{display:block;font-size:12px;color:var(--tx3)}
+.sum{border-radius:14px;padding:14px 16px;background:var(--acsoft);border:1px solid var(--ac);animation:pop .35s var(--ease)}
+.sum b{font-size:20px;display:block}.sum dl{display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin-top:8px;font-size:13px}.sum dt{color:var(--tx2)}.sum dd{text-align:right;font-weight:600}
+@keyframes pop{from{opacity:0;transform:scale(.97)}}
+.stage{position:relative;min-width:0;min-height:0;background:var(--stage);overflow:auto;padding:24px}
+.plates{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;justify-content:center}
+.plate{display:flex;flex-direction:column;gap:6px;align-items:center;animation:pop .35s var(--ease) both}
+.plate canvas{box-shadow:0 2px 6px rgba(0,0,0,.25),0 14px 40px rgba(0,0,0,.25);background:#fff}
+.plate span{font-size:12.5px;color:var(--tx2);font-weight:600}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;color:var(--tx2)}
+.empty .hint{color:var(--tx2)}.empty svg{width:84px;height:84px;color:var(--ac);animation:float 4s ease-in-out infinite}@keyframes float{50%{transform:translateY(-8px)}}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);opacity:0;pointer-events:none;background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:13.5px;transition:opacity .2s,transform .3s var(--ease);z-index:50;max-width:min(92vw,480px)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.studio-home{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;color:inherit;opacity:.7;flex-shrink:0;transition:opacity .15s,background .15s}.studio-home:hover,.studio-home:focus-visible{opacity:1;background:rgba(127,127,127,.16)}
+.studio-gh{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:99px;color:inherit;opacity:.65;font:600 12px system-ui,-apple-system,'Segoe UI',sans-serif;text-decoration:none;flex-shrink:0;transition:opacity .15s,background .15s}.studio-gh:hover,.studio-gh:focus-visible{opacity:1;background:rgba(127,127,127,.16)}
+@media (max-width:700px){.studio-gh span,.brand small{display:none}}
+@media (max-width:900px){body{overflow:auto}.app{height:auto}.work{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--line)}.stage{min-height:70vh}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:host{--panel:var(--surface);--panel2:var(--surface-2);--line2:var(--line-strong);--tx:var(--text);--tx2:var(--text-2);--tx3:#9aa0a7;--ac:var(--accent);--actx:var(--accent);--acsoft:var(--accent-soft);--bad:#ff7b72;--warn:#e3b45a;--ok:#5fd29a;--stage:#0b0c0d;--r:10px;--ease:cubic-bezier(.22,1,.36,1);display:block;min-height:0;overflow:hidden;color-scheme:dark}.gw{height:100%;display:flex;flex-direction:column}.work{flex:1;min-height:0}@media (max-width:900px){.work{flex:none}}.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.btn.pri:hover{filter:none;background:#55d6b7}</style><div class="gw"> <div class="work">
+  <aside class="side">
+   <div class="acts"><button class="btn q" id="copyBtn" data-on="copySummary()" disabled>Copy summary</button><button class="btn pri" id="pdfBtn" data-on="exportFilm()" disabled title="Ctrl + E">Film PDF</button></div>
+   <div class="drop" id="drop"><input type="file" id="fileIn" accept=".pdf,.png,.jpg,.jpeg" multiple aria-label="Add plate artwork"><b>Add artwork: PDF, PNG or JPG</b><span class="hint">One plate colour per file or page. Every PDF page becomes an item.</span></div>
+   <div id="sum" hidden></div>
+   <section><h3>Artwork <span class="hint" id="itemCount"></span></h3><div class="items" id="items" style="margin-top:8px"><p class="hint">Nothing added yet.</p></div></section>
+   <section><h3>Plate</h3>
+    <div class="g" style="margin-top:8px">
+     <label class="f" style="grid-column:1/-1"><span>Plate size</span><select id="plate"></select></label>
+     <label class="f" data-custom><span>Width</span><span class="u"><input type="number" id="pw" min="30" max="1000"><em>mm</em></span></label>
+     <label class="f" data-custom><span>Height</span><span class="u"><input type="number" id="ph" min="30" max="1000"><em>mm</em></span></label>
+     <label class="f"><span>Gap between jobs</span><span class="u"><input type="number" id="gap" min="0" max="40" step="0.5"><em>mm</em></span></label>
+     <label class="f"><span>Plate edge margin</span><span class="u"><input type="number" id="margin" min="0" max="40" step="0.5"><em>mm</em></span></label>
+     <label class="f"><span>Plate price</span><span class="u"><input type="number" id="rate" min="0" step="0.1"><em>/dm²</em></span></label>
+     <label class="f"><span>Minimum per plate</span><span class="u"><input type="number" id="minPlate" min="0" step="0.5"><em>€</em></span></label>
+    </div>
+    <div style="margin-top:8px;display:flex;flex-direction:column;gap:4px">
+     <label class="sw"><span>Turn jobs to fit<small>Rotates a job 90° when that saves space.</small></span><input type="checkbox" id="rotate"></label>
+     <label class="sw"><span>Corner ticks<small>Short marks in the gaps to cut the plate apart.</small></span><input type="checkbox" id="ticks"></label>
+     <label class="sw"><span>Job names<small>Small label under each job, inside the gap.</small></span><input type="checkbox" id="labels"></label>
+     <label class="sw"><span>Mirror (wrong-reading)<small>For film exposed emulsion to emulsion. Ask your plate maker.</small></span><input type="checkbox" id="mirror"></label>
+     <label class="sw"><span>Negative<small>Clear artwork on black, as photopolymer film needs.</small></span><input type="checkbox" id="negative"></label>
+    </div>
+    <p class="hint" style="margin-top:8px">Prices default to the plate price in PressQuote when it is set. Changes are remembered.</p>
+   </section>
+  </aside>
+  <main class="stage" id="stage">
+   <div class="plates" id="plates"></div>
+   <div class="empty" id="empty"><svg viewBox="0 0 84 84" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="8" y="12" width="68" height="60" rx="4"/><rect x="16" y="20" width="22" height="18" rx="2"/><rect x="44" y="20" width="24" height="28" rx="2"/><rect x="16" y="44" width="22" height="20" rx="2"/></svg>
+    <b style="font-size:18px;color:var(--tx)">Put several jobs on one plate</b><span class="hint" style="max-width:400px">Add the artwork of each job and colour. PlateGang packs them onto as few plates as possible, shows what you save, and exports the film as a PDF.</span>
+    <button class="btn pri" data-on="$('fileIn').click()">Add artwork</button></div>
+  </main>
+ </div>
+<div id="toast" role="status" aria-live="polite"></div></div></template>
 <dialog id="helpDlg" aria-labelledby="helpTitle">
   <div class="dlg-head"><h2 id="helpTitle">How PrintNest works</h2><button type="button" class="icon-btn" onclick="closeHelp()" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
   <div class="dlg-body">
@@ -2527,6 +2625,7 @@ window.addEventListener('drop',e=>e.preventDefault());
 // ── Keyboard shortcuts ────────────────────────────────────────
 const PANELS=['files','layout','edges','cuts','color','order'];
 document.addEventListener('keydown',e=>{
+  if(document.body.dataset.mode==='plates') return; // Plates mode has its own keys
   if(e.key==='Escape'){ if(state.picking){ stopPreviewPick(); showToast('Color picking cancelled'); } hideTip(); return; }
   const mod=e.ctrlKey||e.metaKey;
   if(mod&&!e.altKey&&!e.shiftKey){
@@ -2572,6 +2671,179 @@ _defaults=readSettings();
 loadSettings();
 _booted=true;
 rebuildLayout();
+
+// ── Paper sheet / Plates mode ─────────────────────────────────
+// Plates mode is the former PlateGang tool; its settings stay under plategang_settings_v1.
+function setNestMode(m){ document.body.dataset.mode=m; $id('workspace').hidden=m==='plates'; $id('plateMode').hidden=m!=='plates';
+  document.querySelectorAll('#modeSw [data-mode]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.mode===m)));
+  document.title=(m==='plates'?'PrintNest plates':'PrintNest')+' · Letterpress Studio'; try{ localStorage.setItem('plategang_mode',m); }catch(e){} }
+$id('modeSw').addEventListener('click',e=>{ const b=e.target.closest('[data-mode]'); if(b) setNestMode(b.dataset.mode); });
+// A backup restored on the Studio home sets 'studio_restore'; reload unless artwork is open (plate settings come from storage).
+addEventListener('storage',e=>{ if(e.key==='studio_restore'&&!state.files.length&&!(window.PG&&PG.hasItems())) location.reload(); });
 </script>
+<script>
+(function(){ const host=document.getElementById('plateMode'), root=host.attachShadow({mode:'open'});
+root.append(document.getElementById('plateTpl').content.cloneNode(true));
+window.PG=(function(root){
+
+'use strict';
+(function(){ if(!window.pdfjsLib) return; const el=document.getElementById('pdfWorkerSrc'); if(el&&el.textContent.length>1000){ try{ pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([el.textContent],{type:'text/javascript'})); }catch(e){} } })();
+const $=id=>root.getElementById(id);
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='plategang_settings_v1', THEME='plategang_theme';
+const PLATES=[['A4',210,297],['A5',148,210],['A3',297,420],['8 × 10"',203,254],['9 × 12"',229,305],['custom',0,0]];
+const pq=(()=>{ try{ return JSON.parse(localStorage.getItem('pressquote_settings_v1')||'{}')||{}; }catch(e){ return {}; } })();
+const DEF={plate:'A4',pw:210,ph:297,gap:8,margin:6,rate:+pq.plateDm2||3.2,minPlate:+pq.plateMin||12,rotate:true,ticks:true,labels:true,mirror:false,negative:false};
+const S=Object.assign({},DEF,(()=>{ try{ const v=JSON.parse(localStorage.getItem(KEY)||'{}'); return v&&typeof v==='object'?v:{}; }catch(e){ return {}; } })());
+const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} };
+const files=[]; let items=[], layout=null, uid=0;
+
+// ═══ Packing (pure): MaxRects, best short side fit. Rects carry the gap, so neighbours stay a gap apart. ═══
+function packWith(list,W,H,gap,rotate,rule){
+  const plates=[], misfit=[];
+  const sorted=list.slice().sort((a,b)=>b.w*b.h-a.w*a.h);
+  const newPlate=()=>{ const p={free:[{x:0,y:0,w:W+gap,h:H+gap}],put:[]}; plates.push(p); return p; };
+  const fitIn=(p,w,h)=>{ let best=null; for(const f of p.free) for(const [rw,rh,rot] of rotate?[[w,h,0],[h,w,1]]:[[w,h,0]]){ if(rw<=f.w+1e-9&&rh<=f.h+1e-9){ const sc=rule==='bl'?f.y*1e4+f.x:rule==='blsf'?Math.max(f.w-rw,f.h-rh):rule==='baf'?f.w*f.h-rw*rh:rule==='upright'?(rot?1e9:0)+Math.min(f.w-rw,f.h-rh):Math.min(f.w-rw,f.h-rh); if(!best||sc<best.sc) best={x:f.x,y:f.y,w:rw,h:rh,rot,sc}; } } return best; };
+  const split=(p,r)=>{ const out=[]; for(const f of p.free){ if(r.x>=f.x+f.w||r.x+r.w<=f.x||r.y>=f.y+f.h||r.y+r.h<=f.y){ out.push(f); continue; }
+      if(r.x>f.x) out.push({x:f.x,y:f.y,w:r.x-f.x,h:f.h}); if(r.x+r.w<f.x+f.w) out.push({x:r.x+r.w,y:f.y,w:f.x+f.w-r.x-r.w,h:f.h});
+      if(r.y>f.y) out.push({x:f.x,y:f.y,w:f.w,h:r.y-f.y}); if(r.y+r.h<f.y+f.h) out.push({x:f.x,y:r.y+r.h,w:f.w,h:f.y+f.h-r.y-r.h}); }
+    p.free=out.filter((a,i)=>!out.some((b,j)=>j!==i&&a.x>=b.x&&a.y>=b.y&&a.x+a.w<=b.x+b.w&&a.y+a.h<=b.y+b.h&&(j<i||a.w!==b.w||a.h!==b.h||a.x!==b.x||a.y!==b.y))); };
+  for(const it of sorted){ const w=it.w+gap, h=it.h+gap; let spot=null, pl=null;
+    for(const p of plates){ const s=fitIn(p,w,h); if(s&&(!spot||s.sc<spot.sc)){ spot=s; pl=p; } }
+    if(!spot){ const p=newPlate(); spot=fitIn(p,w,h); pl=p; if(!spot){ plates.pop(); misfit.push(it); continue; } }
+    pl.put.push({it,x:spot.x,y:spot.y,w:spot.rot?it.h:it.w,h:spot.rot?it.w:it.h,rot:spot.rot}); split(pl,{x:spot.x,y:spot.y,w:spot.w,h:spot.h}); }
+  return {plates:plates.map(p=>p.put),misfit};
+}
+// Greedy packing depends on the rule, so try several and keep the one with the fewest plates (then the fullest first plate).
+function pack(list,W,H,gap,rotate){ let best=null;
+  for(const rule of ['bssf','upright','bl','blsf','baf']){ const r=packWith(list,W,H,gap,rotate,rule), k=r.plates.length*1e6-(r.plates[0]||[]).length;
+    if(!best||r.misfit.length<best.r.misfit.length||(r.misfit.length===best.r.misfit.length&&k<best.k)) best={r,k}; }
+  return best.r; }
+// Self-check: four 85 × 120 mm jobs fit one A4 plate (8 mm gap, 6 mm edge); an A4 job does not fit inside the margins.
+console.assert((r=>r.plates.length===1&&r.plates[0].length===4&&!r.misfit.length)(pack([1,2,3,4].map(i=>({id:i,w:85,h:120})),198,285,8,true)),'plate packing changed');
+console.assert(pack([{id:1,w:210,h:297}],198,285,8,true).misfit.length===1,'plate packing changed');
+
+// ═══ Files ═══
+const plateSize=()=>{ const p=PLATES.find(x=>x[0]===S.plate); return p&&p[1]?[p[1],p[2]]:[+S.pw||210,+S.ph||297]; };
+async function addFiles(list){
+  for(const f of list){
+    try{
+      if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){ const bytes=await f.arrayBuffer(), pdf=await pdfjsLib.getDocument({data:bytes.slice(0)}).promise, fi=files.push({name:f.name,type:'pdf',bytes})-1;
+        try{ for(let i=1;i<=pdf.numPages;i++){ const pg=await pdf.getPage(i), v=pg.getViewport({scale:1}), k=Math.min(1,600/Math.max(v.width,v.height)), vp=pg.getViewport({scale:k}), c=document.createElement('canvas'); c.width=Math.ceil(vp.width); c.height=Math.ceil(vp.height);
+          await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+          items.push({id:++uid,name:f.name.replace(/\.pdf$/i,'')+(pdf.numPages>1?' p'+i:''),file:fi,page:i-1,w:Math.round(v.width*25.4/72*10)/10,h:Math.round(v.height*25.4/72*10)/10,copies:1,thumb:c}); } } finally { pdf.destroy(); } }
+      else if(/^image\/(png|jpeg)$/.test(f.type)){ const url=URL.createObjectURL(f); try{ const img=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=url; });
+          const c=document.createElement('canvas'), k=Math.min(1,600/Math.max(img.naturalWidth,img.naturalHeight)); c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+          const full=document.createElement('canvas'); full.width=img.naturalWidth; full.height=img.naturalHeight; full.getContext('2d').drawImage(img,0,0);
+          const fi=files.push({name:f.name,type:f.type,data:full})-1; // shortcut: images are taken at 1200 dpi (plate film resolution); set the size below if not
+          items.push({id:++uid,name:f.name.replace(/\.(png|jpe?g)$/i,''),file:fi,page:0,w:Math.round(img.naturalWidth/1200*254)/10,h:Math.round(img.naturalHeight/1200*254)/10,copies:1,thumb:c}); } finally { URL.revokeObjectURL(url); } }
+      else toast('Add PDF, PNG or JPG artwork.');
+    }catch(e){ console.error(e); toast('Could not open '+f.name+'.'); }
+  }
+  refresh();
+}
+function refresh(){
+  const [PW,PH]=plateSize(), m=+S.margin, gap=+S.gap;
+  const list=items.flatMap(it=>Array.from({length:Math.max(0,it.copies|0)},(_,c)=>({id:it.id+'.'+c,it,w:+it.w,h:+it.h})));
+  layout=list.length?pack(list,PW-2*m,PH-2*m,gap,S.rotate):null;
+  renderItems(); renderPlates(); renderSum();
+  $('pdfBtn').disabled=$('copyBtn').disabled=!(layout&&layout.plates.length);
+}
+function renderItems(){
+  $('itemCount').textContent=items.length?items.length+' item'+(items.length>1?'s':''):'';
+  const bad=new Set((layout?layout.misfit:[]).map(x=>x.it.id));
+  $('items').innerHTML=items.length?items.map(it=>`<div class="it${bad.has(it.id)?' bad':''}" data-id="${it.id}"><img alt="" src="${it.thumb.toDataURL('image/png')}"><div style="min-width:0"><b title="${esc(it.name)}">${esc(it.name)}</b><small>${bad.has(it.id)?'<span style="color:var(--bad)">Larger than the plate</span>':''}</small>
+    <div class="ctl"><input type="number" data-k="w" min="1" step="0.5" value="${it.w}" aria-label="Width in mm">×<input type="number" data-k="h" min="1" step="0.5" value="${it.h}" aria-label="Height in mm"><span class="hint">mm</span></div></div>
+    <div class="ctl" style="flex-direction:column"><span class="hint">copies</span><input type="number" data-k="copies" min="0" max="50" value="${it.copies}" aria-label="Copies of ${esc(it.name)}"><button class="x" data-del aria-label="Remove ${esc(it.name)}">✕</button></div></div>`).join(''):'<p class="hint">Nothing added yet.</p>';
+}
+$('items').addEventListener('change',e=>{ const row=e.target.closest('[data-id]'), k=e.target.dataset.k; if(!row||!k) return; const it=items.find(x=>x.id==row.dataset.id); it[k]=Math.max(k==='copies'?0:1,+e.target.value||0); refresh(); });
+$('items').addEventListener('click',e=>{ if(!e.target.closest('[data-del]')) return; const row=e.target.closest('[data-id]'), i=items.findIndex(x=>x.id==row.dataset.id), it=items.splice(i,1)[0]; refresh();
+  toast('Removed '+it.name+'.',['Undo',()=>{ items.splice(i,0,it); refresh(); }]); });
+const area=(w,h)=>w*h/1e4; // mm² → dm²
+function stats(){ if(!layout) return null; const [PW,PH]=plateSize(), rate=+S.rate, min=+S.minPlate;
+  const used=layout.plates.flat().reduce((a,p)=>a+p.w*p.h,0), plates=layout.plates.length, total=plates*area(PW,PH);
+  const single=layout.plates.flat().reduce((a,p)=>a+Math.max(min,area(p.w+20,p.h+20)*rate),0); // each job on its own plate, 10 mm border
+  return {plates,total,used:used/1e2,fill:used/(plates*PW*PH),cost:Math.max(min*plates,total*rate),single};
+}
+function renderSum(){ const st=stats(); $('sum').hidden=!st; if(!st) return;
+  $('sum').className='sum'; $('sum').innerHTML=`<b>${st.plates} plate${st.plates>1?'s':''} · ${Math.round(st.fill*100)}% used</b><span class="hint">${plateSize().join(' × ')} mm each</span>
+  <dl><dt>Plate area</dt><dd>${st.total.toFixed(2)} dm²</dd><dt>Ganged cost</dt><dd>€ ${st.cost.toFixed(2)}</dd><dt>One plate per job</dt><dd>€ ${st.single.toFixed(2)}</dd><dt>You save</dt><dd style="color:var(--ok)">€ ${Math.max(0,st.single-st.cost).toFixed(2)}</dd></dl>
+  ${layout.misfit.length?`<p class="hint" style="color:var(--bad);margin-top:6px">${layout.misfit.length} job${layout.misfit.length>1?'s are':' is'} larger than the plate and left out.</p>`:''}`; }
+function renderPlates(){
+  const box=$('plates'); box.innerHTML=''; $('empty').hidden=!!items.length; if(!layout) return;
+  const [PW,PH]=plateSize(), m=+S.margin, g=+S.gap/2, k=Math.min(2.2,360/Math.max(PW,PH)), dpr=Math.min(2,devicePixelRatio||1);
+  layout.plates.forEach((pl,i)=>{ const d=document.createElement('div'); d.className='plate'; d.style.animationDelay=(i*70)+'ms'; const c=document.createElement('canvas'); c.width=PW*k*dpr; c.height=PH*k*dpr; c.style.width=PW*k+'px'; c.style.height=PH*k+'px';
+    const x=c.getContext('2d'); x.scale(k*dpr,k*dpr); x.fillStyle=S.negative?'#111':'#fff'; x.fillRect(0,0,PW,PH);
+    x.strokeStyle='rgba(10,166,200,.6)'; x.setLineDash([2,1.5]); x.lineWidth=.3; x.strokeRect(m,m,PW-2*m,PH-2*m); x.setLineDash([]);
+    for(const p of pl){ const X=m+p.x+g, Y=m+p.y+g; x.save(); if(S.mirror){ x.translate(PW,0); x.scale(-1,1); }
+      if(S.negative) x.filter='invert(1)';
+      if(p.rot){ x.translate(X+p.w,Y); x.rotate(Math.PI/2); x.drawImage(p.it.it.thumb,0,0,p.h,p.w); } else x.drawImage(p.it.it.thumb,X,Y,p.w,p.h);
+      x.restore(); x.save(); if(S.mirror){ x.translate(PW,0); x.scale(-1,1); }
+      if(S.ticks) ticks(x,X,Y,p.w,p.h,S.negative?'#eee':'#222');
+      if(S.labels&&+S.gap>=4){ x.fillStyle=S.negative?'#eee':'#444'; x.font='2.4px sans-serif'; x.fillText(p.it.it.name.slice(0,40),X,Y+p.h+2.6); }
+      x.restore(); }
+    const lbl=document.createElement('span'); lbl.textContent=`Plate ${i+1} · ${pl.length} job${pl.length>1?'s':''}`; d.append(c,lbl); box.append(d); });
+}
+function ticks(x,X,Y,w,h,col){ const t=Math.min(3,+S.gap/2-.5); if(t<=0) return; x.strokeStyle=col; x.lineWidth=.25;
+  for(const [cx,cy,dx,dy] of [[X,Y,-1,-1],[X+w,Y,1,-1],[X,Y+h,-1,1],[X+w,Y+h,1,1]]){ x.beginPath(); x.moveTo(cx+dx*.8,cy); x.lineTo(cx+dx*(t+.8),cy); x.moveTo(cx,cy+dy*.8); x.lineTo(cx,cy+dy*(t+.8)); x.stroke(); } }
+
+// ═══ Film PDF (vector artwork kept vector) ═══
+async function exportFilm(){
+  if(!layout||!layout.plates.length) return;
+  try{
+    const {PDFDocument,StandardFonts,rgb,degrees,BlendMode,pushGraphicsState,popGraphicsState,concatTransformationMatrix}=PDFLib;
+    const doc=await PDFDocument.create(), font=await doc.embedFont(StandardFonts.Helvetica), mm=72/25.4, [PW,PH]=plateSize(), m=+S.margin, g=+S.gap/2;
+    const src=new Map(), emb=new Map();
+    const embed=async it=>{ const key=it.file+':'+it.page; if(emb.has(key)) return emb.get(key); const f=files[it.file]; let e;
+      if(f.type==='pdf'){ if(!src.has(it.file)) src.set(it.file,await PDFDocument.load(f.bytes,{ignoreEncryption:true})); e={pdf:await doc.embedPage(src.get(it.file).getPage(it.page))}; }
+      else { const png=await doc.embedPng(f.data.toDataURL('image/png')); e={img:png}; } emb.set(key,e); return e; };
+    for(const pl of layout.plates){
+      const page=doc.addPage([PW*mm,PH*mm]);
+      if(S.negative) page.drawRectangle({x:0,y:0,width:PW*mm,height:PH*mm,color:rgb(1,1,1)}); // something to invert: an empty page has no backdrop
+      if(S.mirror) page.pushOperators(pushGraphicsState(),concatTransformationMatrix(-1,0,0,1,PW*mm,0));
+      for(const p of pl){ const e=await embed(p.it.it), X=(m+p.x+g)*mm, Yt=(m+p.y+g)*mm, w=p.w*mm, h=p.h*mm, y=PH*mm-Yt-h;
+        const o=p.rot?{x:X,y:y+h,width:h,height:w,rotate:degrees(-90)}:{x:X,y,width:w,height:h};
+        if(e.pdf) page.drawPage(e.pdf,o); else page.drawImage(e.img,o);
+        if(S.ticks){ const t=Math.min(3,+S.gap/2-.5)*mm; if(t>0) for(const [cx,cy,dx,dy] of [[X,y+h,-1,1],[X+w,y+h,1,1],[X,y,-1,-1],[X+w,y,1,-1]]){ page.drawLine({start:{x:cx+dx*.8*mm,y:cy},end:{x:cx+dx*(t+.8*mm),y:cy},thickness:.4,color:rgb(0,0,0)}); page.drawLine({start:{x:cx,y:cy+dy*.8*mm},end:{x:cx,y:cy+dy*(t+.8*mm)},thickness:.4,color:rgb(0,0,0)}); } }
+        if(S.labels&&+S.gap>=4) page.drawText(String(p.it.it.name).replace(/[^\x20-\x7E\xA0-\xFF]/g,'?').slice(0,40),{x:X,y:y-2.6*mm,size:6,font,color:rgb(0,0,0)}); }
+      if(S.mirror) page.pushOperators(popGraphicsState());
+      // negative: a white rectangle in Difference mode turns black into clear and clear into black
+      if(S.negative) page.drawRectangle({x:0,y:0,width:PW*mm,height:PH*mm,color:rgb(1,1,1),blendMode:BlendMode.Difference});
+    }
+    doc.setTitle('Plate film'); doc.setCreator('PlateGang'); doc.setProducer('PlateGang · Letterpress Studio by DX5536 (https://github.com/DX5536/LetterpressPrintTools)');
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([await doc.save()],{type:'application/pdf'})); a.download=`Plate film ${layout.plates.length}x ${plateSize().join('x')}mm${S.mirror?' mirrored':''}${S.negative?' negative':''}.pdf`;
+    document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    toast(`Film PDF saved: ${layout.plates.length} plate${layout.plates.length>1?'s':''}, artwork kept as vectors.`);
+  }catch(e){ console.error(e); toast('Could not make the PDF: '+(e.message||e)); }
+}
+async function copySummary(){ const st=stats(); if(!st) return; const [PW,PH]=plateSize();
+  const t=[`Plate ganging: ${st.plates} plate(s) of ${PW} × ${PH} mm (${st.total.toFixed(2)} dm², ${Math.round(st.fill*100)}% used)`,`Ganged cost about € ${st.cost.toFixed(2)} instead of € ${st.single.toFixed(2)} for separate plates`,'']
+    .concat(layout.plates.map((pl,i)=>`Plate ${i+1}: `+pl.map(p=>`${p.it.it.name} (${p.it.it.w} × ${p.it.it.h} mm${p.rot?', turned':''})`).join(', '))).join('\n');
+  try{ await navigator.clipboard.writeText(t); }catch(e){ const a=document.createElement('textarea'); a.value=t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); } toast('Summary copied.'); }
+
+// ═══ Settings, theme, keys ═══
+$('plate').innerHTML=PLATES.map(p=>`<option value="${esc(p[0])}">${p[0]==='custom'?'Custom size…':esc(p[0])+' · '+p[1]+' × '+p[2]+' mm'}</option>`).join('');
+for(const id of ['plate','pw','ph','gap','margin','rate','minPlate','rotate','ticks','labels','mirror','negative']){ const el=$(id);
+  if(el.type==='checkbox') el.checked=!!S[id]; else el.value=S[id];
+  el.addEventListener('change',()=>{ S[id]=el.type==='checkbox'?el.checked:el.tagName==='SELECT'?el.value:Math.max(+el.min||0,Math.min(+el.max||1e6,+el.value||0)); if(el.type==='number') el.value=S[id]; save(); showCustom(); refresh(); }); }
+function showCustom(){ root.querySelectorAll('[data-custom]').forEach(el=>el.hidden=S.plate!=='custom'); }
+showCustom();
+$('fileIn').onchange=e=>{ addFiles([...e.target.files]); e.target.value=''; };
+const hasFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
+for(const el of [$('stage'),$('drop')]){ el.addEventListener('dragover',e=>{ if(!hasFiles(e)) return; e.preventDefault(); $('drop').classList.add('over'); }); el.addEventListener('dragleave',()=>$('drop').classList.remove('over'));
+  el.addEventListener('drop',e=>{ e.preventDefault(); e.stopPropagation(); $('drop').classList.remove('over'); addFiles([...e.dataTransfer.files]); }); }
+let toastT; function toast(m,act){ const t=$('toast'); t.textContent=m; if(act){ const b=document.createElement('button'); b.textContent=act[0]; b.style.cssText='margin-left:12px;background:none;border:0;color:var(--ac);font-weight:700'; b.onclick=()=>{ t.classList.remove('show'); act[1](); }; t.append(b); t.style.pointerEvents='auto'; } else t.style.pointerEvents='';
+  t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>{ t.classList.remove('show'); t.style.pointerEvents=''; },act?7000:3000); }
+document.addEventListener('keydown',e=>{ if(root.host.hidden) return; if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='e'){ e.preventDefault(); exportFilm(); } });
+addEventListener('beforeunload',e=>{ if(items.length){ e.preventDefault(); e.returnValue=''; } });
+
+
+const ON={"copySummary()":()=>{copySummary()},"exportFilm()":()=>{exportFilm()},"$('fileIn').click()":()=>{$('fileIn').click()}};
+root.addEventListener('click',e=>{ const b=e.target.closest('[data-on]'); if(b&&ON[b.dataset.on]) ON[b.dataset.on](); });
+return {hasItems:()=>items.length>0};
+})(root); })();
+</script>
+<script>setNestMode(/[?&]plates\b/.test(location.search)?'plates':(()=>{ try{ return localStorage.getItem('plategang_mode')==='plates'?'plates':'sheet'; }catch(e){ return 'sheet'; } })());</script>
 </body>
 </html>

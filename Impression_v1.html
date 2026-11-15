@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="author" content="DX5536">
+<!-- Letterpress Studio by DX5536 · https://github.com/DX5536/LetterpressPrintTools -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Impression · Letterpress Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e4572e'/%3E%3Cpath d='M6 12h20M6 16h20M6 20h20' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M12 7v4M16 7v6M20 7v4' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f3f4ee;--panel:#fff;--panel2:#f8f8f4;--line:#dfe1d6;--line2:#c6c9b9;--tx:#1a1c14;--tx2:#464a3a;--tx3:#5b604c;
+  --ac:#e4572e;--actx:#b33a17;--acsoft:rgba(228,87,46,.12);--bad:#b3261e;--badsoft:rgba(179,38,30,.1);--warn:#8a5a00;--warnsoft:rgba(214,150,20,.16);
+  --r:10px;--ease:cubic-bezier(.22,1,.36,1);--font:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121310;--panel:#1b1d17;--panel2:#22241d;--line:#2e3127;--line2:#424636;--tx:#ebede4;--tx2:#b6baa8;--tx3:#959a85;--actx:#ff8a65;--acsoft:rgba(228,87,46,.2);--bad:#ff8a80;--badsoft:rgba(255,138,128,.12);--warn:#f2c46d;--warnsoft:rgba(242,196,109,.12);color-scheme:dark}}
+:root[data-theme=dark]{--bg:#121310;--panel:#1b1d17;--panel2:#22241d;--line:#2e3127;--line2:#424636;--tx:#ebede4;--tx2:#b6baa8;--tx3:#959a85;--actx:#ff8a65;--acsoft:rgba(228,87,46,.2);--bad:#ff8a80;--badsoft:rgba(255,138,128,.12);--warn:#f2c46d;--warnsoft:rgba(242,196,109,.12);color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--tx);font:14px/1.45 var(--font);font-variant-numeric:tabular-nums;min-height:100dvh}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.top{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand b{font-size:17px;font-weight:650;letter-spacing:-.02em}.brand b span{color:var(--actx)}.brand small{color:var(--tx3);font-size:12px;margin-left:8px}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 13px;border-radius:var(--r);border:1px solid var(--line2);background:var(--panel);font-weight:600;font-size:13px;white-space:nowrap;transition:border-color .15s,transform .08s}
+.btn:hover{border-color:var(--tx3)}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:#b33a17;border-color:#b33a17;color:#fff}.btn.pri:hover{filter:brightness(1.12)}
+.btn.sm{height:30px;padding:0 10px;font-size:12.5px}.btn.danger{color:var(--bad)}
+.ib{width:34px;height:34px;display:inline-grid;place-items:center;border:0;border-radius:var(--r);background:none;color:var(--tx2)}.ib:hover{background:var(--panel2)}
+.wrap{max-width:1280px;margin:0 auto;padding:14px 16px 32px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:14px;align-items:start}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.box h2{font-size:15px;font-weight:650;display:flex;align-items:center;gap:8px;margin-bottom:4px}.box h2 .sp{flex:1}
+.hint{font-size:12.5px;color:var(--tx3)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.g3{grid-template-columns:repeat(3,1fr)}
+label.f{display:flex;flex-direction:column;gap:3px;min-width:0}label.f span{font-size:12px;color:var(--tx2)}label.f.wide{grid-column:1/-1}
+input,select,textarea{width:100%;height:34px;padding:0 9px;border:1px solid var(--line2);border-radius:8px;background:var(--panel2)}textarea{height:58px;padding:7px 9px;resize:vertical}
+.u{position:relative}.u input{padding-right:40px}.u em{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-style:normal;font-size:11.5px;color:var(--tx3);pointer-events:none}
+.seg{display:flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden}.seg button{flex:1;height:32px;border:0;background:var(--panel2);font-size:12.5px;font-weight:600;color:var(--tx2)}.seg button[aria-pressed=true]{background:var(--acsoft);color:var(--tx);box-shadow:inset 0 -2px 0 var(--ac)}
+.result{margin-top:14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);padding:12px 14px}
+.big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.big b{font-size:30px;font-weight:650;letter-spacing:-.02em}.big span{color:var(--tx2)}
+.lines{margin-top:8px;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--tx2)}.lines b{color:var(--tx)}
+.note{margin-top:8px;font-size:12.5px;padding:6px 10px;border-radius:8px}.note.warn{color:var(--warn);background:var(--warnsoft)}.note.bad{color:var(--bad);background:var(--badsoft)}
+.stack{display:flex;height:34px;margin-top:10px;border-radius:6px;overflow:hidden;border:1px solid var(--line2)}
+.stack i{display:grid;place-items:center;font-style:normal;font-size:11px;color:var(--tx2);border-right:1px solid var(--line2);white-space:nowrap;overflow:hidden;transition:flex-grow .4s var(--ease)}.stack i:last-child{border-right:0}
+.stack .bs{background:var(--panel)}.stack .pl{background:var(--acsoft);color:var(--tx)}.stack .pk{background:repeating-linear-gradient(90deg,var(--panel2) 0 5px,var(--line) 5px 6px)}.stack .st{background:var(--warnsoft)}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--tx2)}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px}th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;color:var(--tx2);font-size:12px}td.n,th.n{text-align:right}
+td button{border:0;background:none;color:var(--tx3);padding:2px 6px;border-radius:6px}td button:hover{color:var(--bad);background:var(--badsoft)}
+.tw{overflow-x:auto}
+.avg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.avg div{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}.avg small{display:block;font-size:11.5px;color:var(--tx2)}.avg b{font-size:17px}.avg em{display:block;font-style:normal;font-size:11.5px;color:var(--tx3)}
+.empty{text-align:center;padding:18px;color:var(--tx2);border:1px dashed var(--line2);border-radius:10px;margin-top:10px;font-size:13px}
+dialog{margin:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--tx);width:min(540px,94vw);padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.35)}dialog h2{font-size:16px;margin-bottom:6px}
+.dlg-act{display:flex;gap:8px;margin-top:14px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);opacity:0;pointer-events:none;background:var(--tx);color:var(--bg);padding:8px 10px 8px 16px;border-radius:10px;font-size:13.5px;transition:opacity .2s,transform .3s var(--ease);z-index:50;display:flex;gap:10px;align-items:center;max-width:min(92vw,480px)}
+#toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}#toast button{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;padding:2px 6px}
+.studio-home{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;color:inherit;opacity:.7;flex-shrink:0;transition:opacity .15s,background .15s}.studio-home:hover,.studio-home:focus-visible{opacity:1;background:rgba(127,127,127,.16)}
+.studio-gh{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:99px;color:inherit;opacity:.65;font:600 12px system-ui,-apple-system,'Segoe UI',sans-serif;text-decoration:none;flex-shrink:0;transition:opacity .15s,background .15s}.studio-gh:hover,.studio-gh:focus-visible{opacity:1;background:rgba(127,127,127,.16)}
+@media (max-width:980px){.wrap{grid-template-columns:1fr}}
+@media (max-width:700px){.studio-gh span,.brand small{display:none}.g,.g3{grid-template-columns:1fr 1fr}.avg{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+ <a href="index.html" class="studio-home" aria-label="All studio tools" title="All studio tools"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></a>
+ <div class="brand"><b>Impre<span>ssion</span></b><small>Packing, plate height and a press log</small></div>
+ <div class="sp"></div>
+ <button class="ib" onclick="toggleTheme()" aria-label="Switch light or dark" title="Light / dark"><svg class="icon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+ <a href="https://github.com/DX5536/LetterpressPrintTools" class="studio-gh" target="_blank" rel="noopener" title="Letterpress Studio by DX5536: source and updates on GitHub" aria-label="Letterpress Studio by DX5536 on GitHub"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>DX5536</span></a>
+</header>
+<div class="wrap">
+ <section class="box" aria-labelledby="packT">
+  <h2 id="packT">Packing <span class="sp"></span><button class="btn sm" onclick="openPress()">+ Press</button></h2>
+  <p class="hint">Works from one setting you know: the packing that gave a kiss impression on your press. Every change in stock, plate or depth is added to or taken from that.</p>
+  <div id="noPress" class="empty" hidden>Add your press first: base height, packing sheet thickness and one known kiss setting.<br><br><button class="btn pri" onclick="openPress()">+ Add press</button></div>
+  <div id="calc">
+   <div class="g">
+    <label class="f"><span>Press</span><select id="press"></select></label>
+    <label class="f"><span>&nbsp;</span><button class="btn" type="button" onclick="openPress(curPress())">Edit press</button></label>
+    <label class="f"><span>Plate</span><select id="plate"><option value="0.95">KF95 · 0.95 mm</option><option value="1.52">KF152 · 1.52 mm</option><option value="">Other</option></select></label>
+    <label class="f"><span>Plate thickness</span><span class="u"><input type="number" id="plateT" min="0.3" max="7" step="0.01"><em>mm</em></span></label>
+    <label class="f"><span>Stock caliper</span><span class="u"><input type="number" id="stock" min="0.05" max="5" step="0.01"><em>mm</em></span></label>
+    <label class="f"><span>or estimate from weight</span><span class="u"><input type="number" id="gsm" min="50" max="3000" step="10" placeholder="600"><em>g/m²</em></span></label>
+    <label class="f wide"><span>Impression depth</span><div class="seg" id="depthSeg" role="group" aria-label="Impression depth"><button type="button" data-d="0">Kiss</button><button type="button" data-d="0.1">Light</button><button type="button" data-d="0.2">Medium</button><button type="button" data-d="0.35">Deep</button></div></label>
+    <label class="f"><span>Depth (into the sheet)</span><span class="u"><input type="number" id="depth" min="0" max="1.5" step="0.05"><em>mm</em></span></label>
+   </div>
+   <div class="result" id="result" aria-live="polite"></div>
+  </div>
+ </section>
+
+ <section class="box" aria-labelledby="logT">
+  <h2 id="logT">Press log</h2>
+  <p class="hint">Log each run after printing. After 3 runs the averages can update PressQuote's make-ready, waste, speed and spoilage.</p>
+  <details id="logDet"><summary>Log a run</summary>
+   <form id="logForm">
+    <div class="g g3">
+     <label class="f wide"><span>Job</span><input name="job" list="jobs" maxlength="120" required placeholder="Pick from the Job board or type"></label>
+     <label class="f"><span>Date</span><input name="d" type="date" required></label>
+     <label class="f"><span>Press</span><select name="press" id="logPress"></select></label>
+     <label class="f"><span>Runs (colours × sides)</span><input name="runs" type="number" min="1" max="20" step="1" value="1" required></label>
+     <label class="f"><span>Make-ready, all runs</span><span class="u"><input name="mr" type="number" min="0" max="2000" step="1" required><em>min</em></span></label>
+     <label class="f"><span>Make-ready waste</span><span class="u"><input name="waste" type="number" min="0" max="100000" step="1" value="0"><em>sheets</em></span></label>
+     <label class="f"><span>Printing time, all runs</span><span class="u"><input name="runMin" type="number" min="1" max="10000" step="1" required><em>min</em></span></label>
+     <label class="f"><span>Impressions, all runs</span><input name="imps" type="number" min="1" max="1000000" step="1" required></label>
+     <label class="f"><span>Good pieces</span><input name="good" type="number" min="0" max="1000000" step="1" required></label>
+     <label class="f"><span>Spoiled pieces</span><input name="spoiled" type="number" min="0" max="1000000" step="1" value="0"></label>
+     <label class="f"><span>Ink used</span><span class="u"><input name="ink" type="number" min="0" max="10000" step="1"><em>g</em></span></label>
+     <label class="f"><span>Stock</span><input name="stock" maxlength="60" placeholder="Cotton 600"></label>
+     <label class="f"><span>Packing used</span><span class="u"><input name="packing" type="number" min="0" max="20" step="0.01"><em>mm</em></span></label>
+     <label class="f wide"><span>Notes</span><input name="notes" maxlength="200" placeholder="Roller height, what went wrong, what worked"></label>
+    </div>
+    <div class="dlg-act"><button class="btn pri">Add to log</button><button class="btn" type="button" onclick="fillPacking()">Use packing from the calculator</button></div>
+   </form>
+  </details>
+  <div id="avg"></div>
+  <div class="tw"><table id="logTable"></table></div>
+ </section>
+</div>
+<datalist id="jobs"></datalist>
+
+<dialog id="pressDlg" aria-labelledby="pressT">
+ <form method="dialog" id="pressForm">
+  <h2 id="pressT">Press</h2>
+  <p class="hint">Measure once with a caliper and a roller gauge; the calculator trusts these numbers.</p>
+  <div class="g">
+   <label class="f wide"><span>Name</span><input name="name" required maxlength="60" placeholder="Heidelberg Windmill"></label>
+   <label class="f"><span>Base height</span><span class="u"><input name="base" type="number" min="5" max="30" step="0.01" required><em>mm</em></span></label>
+   <label class="f"><span>Packing sheet thickness</span><span class="u"><input name="sheet" type="number" min="0.02" max="2" step="0.01" required><em>mm</em></span></label>
+   <p class="hint wide" style="grid-column:1/-1"><b>Known kiss setting:</b> the packing that gave a kiss impression (ink, no bite) with this stock and plate.</p>
+   <label class="f"><span>Packing at kiss</span><span class="u"><input name="refPack" type="number" min="0" max="20" step="0.01" required><em>mm</em></span></label>
+   <label class="f"><span>Stock caliper then</span><span class="u"><input name="refStock" type="number" min="0.05" max="5" step="0.01" required><em>mm</em></span></label>
+   <label class="f"><span>Plate thickness then</span><span class="u"><input name="refPlate" type="number" min="0.3" max="7" step="0.01" required><em>mm</em></span></label>
+   <label class="f"><span>Paper bulk for estimates</span><span class="u"><input name="bulk" type="number" min="0.8" max="3" step="0.05" required><em>cm³/g</em></span></label>
+   <label class="f wide"><span>Rollers and notes</span><textarea name="notes" maxlength="1000" placeholder="Roller trucks, tape on the rails, max sheet, impression lever settings…"></textarea></label>
+  </div>
+  <div class="dlg-act"><button class="btn pri" value="save">Save</button><button class="btn" value="cancel" formnovalidate>Cancel</button><span class="sp"></span><button class="btn danger" value="del" id="pressDel" formnovalidate>Delete</button></div>
+ </form>
+</dialog>
+
+<dialog id="pqDlg" aria-labelledby="pqT">
+ <form method="dialog">
+  <h2 id="pqT">Update PressQuote defaults</h2>
+  <p class="hint">From the last <b id="pqN"></b> logged jobs. New quotes use these; saved quotes keep their prices. If PressQuote is open in another tab, reload it.</p>
+  <div class="tw"><table id="pqTable"></table></div>
+  <div class="dlg-act"><button class="btn pri" value="apply">Update PressQuote</button><button class="btn" value="cancel">Cancel</button></div>
+ </form>
+</dialog>
+<div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='impression_data_v1', THEME='impression_theme', PQ='pressquote_settings_v1', JOBS='jobboard_jobs_v1';
+const TYPE_HIGH=23.32; // 0.918 inch
+const f2=v=>(Math.round(v*100)/100).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+
+// ═══ Maths (pure). All heights in mm. ═══
+// Packing that keeps the same pressure as the known kiss setting, plus the wanted depth:
+// thicker stock or a taller plate need less packing, a deeper bite needs more.
+const packingFor=(p,c)=>p.refPack+(p.refStock-c.stock)+(p.refPlate-c.plate)+c.depth;
+const caliperFrom=(gsm,bulk)=>gsm*bulk/1000;
+function averages(log){ const L=log.slice(-20), s=k=>L.reduce((a,e)=>a+e[k],0), runs=s('runs');
+  return {n:L.length,mrMin:s('mr')/runs,mrWaste:s('waste')/runs,speed:s('imps')/(s('runMin')/60),spoil:s('good')?s('spoiled')/s('good')*100:0,inkPer1000:s('imps')&&L.some(e=>e.ink)?L.filter(e=>e.ink).reduce((a,e)=>a+e.ink,0)/L.filter(e=>e.ink).reduce((a,e)=>a+e.imps,0)*1000:0}; }
+console.assert(Math.abs(packingFor({refPack:1,refStock:.3,refPlate:.95},{stock:.8,plate:.95,depth:.3})-.8)<1e-9,'packing maths changed');
+console.assert(Math.abs(packingFor({refPack:1,refStock:.3,refPlate:.95},{stock:.3,plate:1.52,depth:0})-.43)<1e-9,'plate height maths changed');
+console.assert(Math.abs(caliperFrom(600,1.5)-.9)<1e-9,'caliper estimate changed');
+console.assert((a=>a.mrMin===25&&a.mrWaste===10&&a.speed===600&&Math.abs(a.spoil-50/950*100)<1e-9)(averages([{runs:2,mr:50,waste:20,imps:1000,runMin:100,good:950,spoiled:50,ink:0}])),'press log averages changed');
+
+// ═══ Storage: imported data is untrusted, keep known keys and types only ═══
+const DATE=/^\d{4}-\d{2}-\d{2}$/, num=(v,lo,hi,d=2)=>{ const n=+v; return isFinite(n)?Math.max(lo,Math.min(hi,Math.round(n*10**d)/10**d)):lo; }, str=(v,n)=>String(v==null?'':v).slice(0,n);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const cleanPress=x=>x&&typeof x==='object'?{id:str(x.id,40).replace(/[^\w-]/g,'')||uid(),name:str(x.name,60)||'Press',base:num(x.base,5,30),sheet:num(x.sheet,.02,2),refPack:num(x.refPack,0,20),refStock:num(x.refStock,.05,5),refPlate:num(x.refPlate,.3,7),bulk:num(x.bulk,.8,3)||1.5,notes:str(x.notes,1000)}:null;
+const cleanRun=x=>x&&typeof x==='object'&&DATE.test(x.d)?{id:str(x.id,40).replace(/[^\w-]/g,'')||uid(),d:x.d,job:str(x.job,120),press:str(x.press,60),runs:num(x.runs,1,20,0),mr:num(x.mr,0,2000,0),waste:num(x.waste,0,1e5,0),runMin:num(x.runMin,1,1e4,0),imps:num(x.imps,1,1e6,0),good:num(x.good,0,1e6,0),spoiled:num(x.spoiled,0,1e6,0),ink:num(x.ink,0,1e4,0),stock:str(x.stock,60),packing:num(x.packing,0,20),notes:str(x.notes,200)}:null;
+const D=(()=>{ let v={}; try{ v=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){}
+  const c=v.calc&&typeof v.calc==='object'?v.calc:{};
+  return {presses:(Array.isArray(v.presses)?v.presses:[]).map(cleanPress).filter(Boolean),log:(Array.isArray(v.log)?v.log:[]).map(cleanRun).filter(Boolean),
+    calc:{press:str(c.press,40),plate:num(c.plate,.3,7)||.95,stock:num(c.stock,.05,5)||.6,depth:num(c.depth,0,1.5)}}; })();
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(D)); }catch(e){ toast('Could not save: browser storage is full or blocked.'); } }
+
+// ═══ Packing calculator ═══
+const curPress=()=>D.presses.find(p=>p.id===$('press').value)||D.presses[0];
+function renderPresses(){ const opts=D.presses.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  $('press').innerHTML=opts; $('logPress').innerHTML=opts+'<option value="">Other</option>';
+  if(D.presses.some(p=>p.id===D.calc.press)) $('press').value=D.calc.press;
+  $('noPress').hidden=!!D.presses.length; $('calc').hidden=!D.presses.length; }
+function syncInputs(){ const c=D.calc; $('plateT').value=c.plate; $('plate').value=['0.95','1.52'].includes(String(c.plate))?String(c.plate):''; $('stock').value=c.stock; $('depth').value=c.depth;
+  document.querySelectorAll('#depthSeg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.d===c.depth))); }
+function calc(){ const p=curPress(); if(!p) return; const c=D.calc, pack=packingFor(p,c), plateH=p.base+c.plate, diff=plateH-TYPE_HIGH;
+  const n=Math.floor(Math.max(0,pack)/p.sheet+1e-9), rest=Math.max(0,pack)-n*p.sheet;
+  const tot=p.base+c.plate+Math.max(pack,0)+c.stock;
+  $('result').innerHTML=`<div class="big"><b>${f2(Math.max(0,pack))} mm</b><span>packing</span></div>
+    <div class="lines"><div>= <b>${n}</b> sheet${n===1?'':'s'} of ${f2(p.sheet)} mm${rest>=.005?` + <b>${f2(rest)} mm</b> (a thinner sheet or tissue)`:''}</div>
+    <div>${pack-p.refPack>=0?'Add':'Take out'} <b>${f2(Math.abs(pack-p.refPack))} mm</b> against your kiss setting (${f2(p.refPack)} mm).</div>
+    <div>Plate surface on the base: <b>${f2(plateH)} mm</b> · ${Math.abs(diff)<.03?'type high':`${f2(Math.abs(diff))} mm ${diff<0?'under':'over'} type high (${f2(TYPE_HIGH)} mm)`}</div></div>
+    <div class="stack" aria-hidden="true"><i class="bs" style="flex-grow:${p.base}">Base ${f2(p.base)}</i><i class="pl" style="flex-grow:${Math.max(c.plate*4,2)}">Plate</i><i class="st" style="flex-grow:${Math.max(c.stock*4,2)}">Stock</i><i class="pk" style="flex-grow:${Math.max(pack*4,.01)}">${pack>.2?'Packing':''}</i></div>`+
+    (pack<0?`<p class="note bad">That needs ${f2(-pack)} mm less than no packing at all: use a thinner base or plate, or back off the impression on the press.</p>`:'')+
+    (Math.abs(diff)>=.03?`<p class="note warn">Set the rollers to the plate surface with a roller gauge${diff<0?' (raise the trucks or tape the rails)':''}; type-high settings would ${diff<0?'under-ink':'over-ink and hit the shoulders of'} the plate.</p>`:'')+
+    (c.depth>=.3&&c.stock<.5?`<p class="note warn">Deep impression on a ${f2(c.stock)} mm sheet will show through on the back.</p>`:'');
+  D.calc.press=p.id; save(); }
+$('press').onchange=calc;
+$('plate').onchange=e=>{ if(e.target.value){ D.calc.plate=+e.target.value; $('plateT').value=D.calc.plate; calc(); } else $('plateT').focus(); };
+$('plateT').oninput=e=>{ if(+e.target.value>0){ D.calc.plate=num(e.target.value,.3,7); $('plate').value=['0.95','1.52'].includes(String(D.calc.plate))?String(D.calc.plate):''; calc(); } };
+$('stock').oninput=e=>{ if(+e.target.value>0){ D.calc.stock=num(e.target.value,.05,5); $('gsm').value=''; calc(); } };
+$('gsm').oninput=e=>{ const p=curPress(); if(+e.target.value>0&&p){ D.calc.stock=num(caliperFrom(+e.target.value,p.bulk),.05,5); $('stock').value=D.calc.stock; calc(); } };
+$('depth').oninput=e=>{ D.calc.depth=num(e.target.value,0,1.5); document.querySelectorAll('#depthSeg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.d===D.calc.depth))); calc(); };
+$('depthSeg').onclick=e=>{ const b=e.target.closest('[data-d]'); if(!b) return; D.calc.depth=+b.dataset.d; syncInputs(); calc(); };
+
+// ═══ Press dialog ═══
+let editP=null; const PF=$('pressForm').elements, PK=['name','base','sheet','refPack','refStock','refPlate','bulk','notes'];
+function openPress(p){ editP=p||null; $('pressForm').reset(); const v=p||{sheet:.1,refPlate:D.calc.plate,bulk:1.5};
+  for(const k of PK) PF[k].value=v[k]!=null?v[k]:''; $('pressT').textContent=p?'Edit press':'Add press'; $('pressDel').hidden=!p; $('pressDlg').showModal(); PF.name.focus(); }
+$('pressDlg').addEventListener('close',()=>{ const act=$('pressDlg').returnValue; $('pressDlg').returnValue='';
+  if(act==='save'){ const raw={id:editP?editP.id:uid()}; for(const k of PK) raw[k]=PF[k].value.trim(); const p=cleanPress(raw);
+    if(editP) D.presses[D.presses.indexOf(editP)]=p; else D.presses.push(p); D.calc.press=p.id; save(); renderPresses(); calc(); toast(editP?'Press saved.':`${p.name} added.`); }
+  else if(act==='del'&&editP){ const i=D.presses.indexOf(editP), gone=editP; D.presses.splice(i,1); save(); renderPresses(); calc();
+    toast(`Deleted ${gone.name}.`,()=>{ D.presses.splice(i,0,gone); save(); renderPresses(); calc(); }); }
+  editP=null; });
+
+// ═══ Press log ═══
+const LF=$('logForm').elements;
+function jobsList(){ try{ const j=JSON.parse(localStorage.getItem(JOBS)||'[]'); return Array.isArray(j)?j.filter(x=>x&&x.stage!=='done'&&typeof x.title==='string').map(x=>x.title.slice(0,120)):[]; }catch(e){ return []; } }
+function renderLog(){
+  $('jobs').innerHTML=jobsList().map(t=>`<option value="${esc(t)}">`).join('');
+  const L=D.log.slice().sort((a,b)=>b.d.localeCompare(a.d));
+  $('logTable').innerHTML=L.length?`<thead><tr><th>Date</th><th>Job</th><th class="n">Runs</th><th class="n">Make-ready</th><th class="n">Speed</th><th class="n">Spoiled</th><th class="n">Ink</th><th></th></tr></thead><tbody>`+
+    L.slice(0,30).map(e=>`<tr><td>${fmt(e.d)}</td><td>${esc(e.job)}${e.stock||e.packing?`<br><span class="hint">${esc([e.press,e.stock,e.packing?f2(e.packing)+' mm packing':''].filter(Boolean).join(' · '))}</span>`:''}${e.notes?`<br><span class="hint">${esc(e.notes)}</span>`:''}</td><td class="n">${e.runs}</td><td class="n">${e.mr} min</td><td class="n">${Math.round(e.imps/(e.runMin/60)).toLocaleString()}/h</td><td class="n">${e.spoiled}</td><td class="n">${e.ink?e.ink+' g':''}</td><td><button data-del="${e.id}" aria-label="Delete the run for ${esc(e.job)}">✕</button></td></tr>`).join('')+'</tbody>':'';
+  if(!L.length){ $('avg').innerHTML='<p class="empty">No runs logged yet.</p>'; return; }
+  const a=averages(D.log), ok=a.n>=3;
+  $('avg').innerHTML=`<div class="avg"><div><small>Make-ready per run</small><b>${Math.round(a.mrMin)} min</b><em>${Math.round(a.mrWaste)} sheets waste</em></div><div><small>Speed</small><b>${Math.round(a.speed).toLocaleString()}/h</b><em>impressions</em></div><div><small>Spoilage</small><b>${a.spoil.toLocaleString(undefined,{maximumFractionDigits:1})} %</b><em>of good pieces</em></div><div><small>Ink</small><b>${a.inkPer1000?Math.round(a.inkPer1000)+' g':'–'}</b><em>per 1,000 impressions</em></div></div>
+    <div class="dlg-act"><button class="btn" id="pqBtn" ${ok?'':'disabled'} onclick="openPQ()">Update PressQuote defaults</button><span class="hint" style="align-self:center">${ok?`Average of the last ${a.n} runs logged.`:`Log ${3-a.n} more run${3-a.n>1?'s':''} to update PressQuote.`}</span></div>`; }
+const fmt=d=>new Date(d+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'2-digit'});
+$('logForm').addEventListener('submit',e=>{ e.preventDefault(); const raw={id:uid()}; for(const k of ['job','d','runs','mr','waste','runMin','imps','good','spoiled','ink','stock','packing','notes']) raw[k]=LF[k].value.trim();
+  const p=D.presses.find(x=>x.id===LF.press.value); raw.press=p?p.name:''; const r=cleanRun(raw); if(!r) return;
+  D.log.push(r); save(); renderLog(); const keep=LF.press.value; $('logForm').reset(); LF.d.value=iso(new Date()); LF.press.value=keep; toast(`Run logged for ${r.job}.`,()=>{ D.log=D.log.filter(x=>x.id!==r.id); save(); renderLog(); }); });
+$('logTable').addEventListener('click',e=>{ const b=e.target.closest('[data-del]'); if(!b) return; const i=D.log.findIndex(x=>x.id===b.dataset.del); if(i<0) return; const gone=D.log.splice(i,1)[0]; save(); renderLog();
+  toast(`Deleted the run for ${gone.job}.`,()=>{ D.log.splice(i,0,gone); save(); renderLog(); }); });
+function fillPacking(){ const p=curPress(); if(!p) return; LF.packing.value=f2(Math.max(0,packingFor(p,D.calc))).replace(',','.'); LF.press.value=p.id; }
+
+// ═══ PressQuote defaults: only these four keys are written, everything else in its settings stays ═══
+let pqNew=null;
+function pqRead(){ try{ const s=JSON.parse(localStorage.getItem(PQ)||'{}'); return s&&typeof s==='object'&&!Array.isArray(s)?s:{}; }catch(e){ return {}; } }
+const PQDEF={mrMin:30,mrWaste:10,speed:600,spoil:5}; // PressQuote's own defaults, shown when it has no saved settings
+function openPQ(){ const a=averages(D.log), cur=Object.assign({},PQDEF,pqRead());
+  pqNew={mrMin:Math.max(5,Math.round(a.mrMin/5)*5),mrWaste:Math.round(a.mrWaste),speed:Math.max(10,Math.round(a.speed/10)*10),spoil:Math.round(a.spoil*2)/2};
+  const rows=[['mrMin','Make-ready per run','min'],['mrWaste','Make-ready waste per run','pcs'],['speed','Speed','per hour'],['spoil','Spoilage','%']];
+  $('pqN').textContent=a.n; $('pqTable').innerHTML='<thead><tr><th>PressQuote setting</th><th class="n">Now</th><th class="n">From the log</th></tr></thead><tbody>'+rows.map(([k,l,u])=>`<tr><td>${l}</td><td class="n">${esc(cur[k])} ${u}</td><td class="n"><b>${pqNew[k]} ${u}</b></td></tr>`).join('')+'</tbody>';
+  $('pqDlg').showModal(); }
+$('pqDlg').addEventListener('close',()=>{ if($('pqDlg').returnValue!=='apply'||!pqNew){ pqNew=null; return; } $('pqDlg').returnValue='';
+  const before=localStorage.getItem(PQ), s=pqRead(); Object.assign(s,pqNew); pqNew=null;
+  try{ localStorage.setItem(PQ,JSON.stringify(s)); toast('PressQuote defaults updated. Reload PressQuote if it is open.',()=>{ try{ before==null?localStorage.removeItem(PQ):localStorage.setItem(PQ,before); }catch(e){} }); }
+  catch(e){ toast('Could not update PressQuote: browser storage is full or blocked.'); } });
+
+// ═══ Theme, toast ═══
+function applyTheme(t){ if(t) document.documentElement.setAttribute('data-theme',t); else document.documentElement.removeAttribute('data-theme'); try{ t?localStorage.setItem(THEME,t):localStorage.removeItem(THEME); }catch(e){} }
+function toggleTheme(){ const dark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches); applyTheme(dark?'light':'dark'); }
+try{ applyTheme(localStorage.getItem(THEME)); }catch(e){}
+let toastT, undoFn=null;
+function toast(m,undo){ $('toastMsg').textContent=m; undoFn=undo||null; $('toastBtn').hidden=!undo; $('toast').classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>{ $('toast').classList.remove('show'); undoFn=null; },undo?6000:3000); }
+$('toastBtn').onclick=()=>{ if(undoFn){ undoFn(); undoFn=null; } $('toast').classList.remove('show'); };
+// A backup restored on the Studio home sets 'studio_restore'; reload so this tab doesn't save its old data over it.
+addEventListener('storage',e=>{ if(e.key==='studio_restore') location.reload(); else if(e.key===JOBS) renderLog(); });
+LF.d.value=iso(new Date());
+renderPresses(); syncInputs(); calc(); renderLog();
+</script>
+</body>
+</html>

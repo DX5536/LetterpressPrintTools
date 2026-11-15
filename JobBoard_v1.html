@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="author" content="DX5536">
+<!-- Letterpress Studio by DX5536 · https://github.com/DX5536/LetterpressPrintTools -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job board · Letterpress Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230aa6c8'/%3E%3Cpath d='M7 8h5v16H7zM14 8h5v10h-5zM21 8h5v6h-5z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f2f4f1;--panel:#fff;--panel2:#f7f8f6;--col:#e9ece7;--line:#dde2db;--line2:#c4ccc1;--tx:#171b16;--tx2:#434c41;--tx3:#5a6357;
+  --ac:#0aa6c8;--actx:#0a6f86;--acsoft:rgba(10,166,200,.13);--bad:#b3261e;--badsoft:rgba(179,38,30,.1);--warn:#8a5a00;--warnsoft:rgba(214,150,20,.16);
+  --r:10px;--ease:cubic-bezier(.22,1,.36,1);--font:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111410;--panel:#1a1e19;--panel2:#20251f;--col:#161a15;--line:#2b3229;--line2:#3d463b;--tx:#e9eee7;--tx2:#b3bdb0;--tx3:#929d8f;--actx:#5cd0ea;--acsoft:rgba(10,166,200,.2);--bad:#ff8a80;--badsoft:rgba(255,138,128,.12);--warn:#f2c46d;--warnsoft:rgba(242,196,109,.12);color-scheme:dark}}
+:root[data-theme=dark]{--bg:#111410;--panel:#1a1e19;--panel2:#20251f;--col:#161a15;--line:#2b3229;--line2:#3d463b;--tx:#e9eee7;--tx2:#b3bdb0;--tx3:#929d8f;--actx:#5cd0ea;--acsoft:rgba(10,166,200,.2);--bad:#ff8a80;--badsoft:rgba(255,138,128,.12);--warn:#f2c46d;--warnsoft:rgba(242,196,109,.12);color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+html,body{height:100%}body{background:var(--bg);color:var(--tx);font:14px/1.45 var(--font);font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.app{min-height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+.top{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand b{font-size:17px;font-weight:650;letter-spacing:-.02em}.brand b span{color:var(--actx)}.brand small{color:var(--tx3);font-size:12px;margin-left:8px}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 13px;border-radius:var(--r);border:1px solid var(--line2);background:var(--panel);font-weight:600;font-size:13px;white-space:nowrap;transition:border-color .15s,transform .08s}
+.btn:hover{border-color:var(--tx3)}.btn:active{transform:scale(.97)}
+.btn.pri{background:#0a6f86;border-color:#0a6f86;color:#fff}.btn.pri:hover{filter:brightness(1.1)}
+.btn.danger{color:var(--bad)}.btn:disabled{opacity:.55;cursor:default}
+.ib{width:34px;height:34px;display:inline-grid;place-items:center;border:0;border-radius:var(--r);background:none;color:var(--tx2)}.ib:hover{background:var(--panel2)}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px}
+.search{position:relative}.search input{height:34px;width:min(280px,60vw);padding:0 10px 0 32px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel)}.search svg{position:absolute;left:9px;top:8px;color:var(--tx3)}
+.sum{display:flex;gap:6px;flex-wrap:wrap;font-size:12.5px}
+.sum span{padding:4px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--tx2)}.sum b{color:var(--tx)}
+.sum .bad{color:var(--bad);background:var(--badsoft);border-color:transparent}.sum .bad b{color:inherit}.sum .warn{color:var(--warn);background:var(--warnsoft);border-color:transparent}.sum .warn b{color:inherit}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:10px;padding:0 16px 16px;overflow-x:auto;align-items:start;scrollbar-width:thin}
+.col{background:var(--col);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:180px;transition:background .15s,border-color .15s}
+.col.over{border-color:var(--ac);background:var(--acsoft)}
+.col h2{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650;padding:10px 12px 6px}.col h2 i{font-style:normal;color:var(--tx3);font-weight:600}
+.col .links{display:flex;gap:4px;flex-wrap:wrap;padding:0 12px 6px}.col .links a{font-size:11.5px;color:var(--actx);text-decoration:none;border:1px solid var(--line2);border-radius:99px;padding:1px 8px}.col .links a:hover{border-color:var(--ac)}
+.cards{display:flex;flex-direction:column;gap:8px;padding:4px 8px 10px;flex:1}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 10px 8px;box-shadow:0 1px 2px rgba(0,0,0,.06);cursor:grab;animation:in .3s var(--ease) both}
+.card.drag{opacity:.45}.card.bad{border-left:3px solid var(--bad)}.card.warn{border-left:3px solid #d6961e}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.card h3{font-size:13.5px;font-weight:650;line-height:1.3}.card h3 button{all:unset;cursor:pointer}.card h3 button:hover{text-decoration:underline}.card h3 button:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:3px}
+.card .who{font-size:12.5px;color:var(--tx2);margin-top:2px}
+.card .meta{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;font-size:11.5px}
+.tag{padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--tx2)}.tag.bad{color:var(--bad);background:var(--badsoft);border-color:transparent;font-weight:600}.tag.warn{color:var(--warn);background:var(--warnsoft);border-color:transparent;font-weight:600}
+.card .mv{display:flex;justify-content:space-between;margin-top:6px}
+.card .mv button{height:26px;padding:0 8px;border:1px solid var(--line);border-radius:7px;background:none;font-size:12px;color:var(--tx2)}.card .mv button:hover{border-color:var(--line2);color:var(--tx)}
+.more{font-size:12px;color:var(--tx3);text-align:center;padding:2px 0 4px}
+.empty{font-size:12.5px;color:var(--tx3);text-align:center;padding:14px 6px;border:1px dashed var(--line2);border-radius:10px}
+dialog{margin:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--tx);width:min(520px,94vw);padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog h2{font-size:16px;margin-bottom:12px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label.f{display:flex;flex-direction:column;gap:3px}label.f span{font-size:12px;color:var(--tx2)}label.f.wide{grid-column:1/-1}
+input:not([type=checkbox]),select,textarea{width:100%;height:34px;padding:0 9px;border:1px solid var(--line2);border-radius:8px;background:var(--panel2)}textarea{height:70px;padding:7px 9px;resize:vertical}
+.dlg-act{display:flex;gap:8px;margin-top:14px}
+.hist{font-size:12px;color:var(--tx3);margin-top:10px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);opacity:0;pointer-events:none;background:var(--tx);color:var(--bg);padding:8px 10px 8px 16px;border-radius:10px;font-size:13.5px;transition:opacity .2s,transform .3s var(--ease);z-index:50;display:flex;gap:10px;align-items:center;max-width:min(92vw,480px)}
+#toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}#toast button{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;padding:2px 6px}
+.studio-home{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;color:inherit;opacity:.7;flex-shrink:0;transition:opacity .15s,background .15s}.studio-home:hover,.studio-home:focus-visible{opacity:1;background:rgba(127,127,127,.16)}
+.studio-gh{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:99px;color:inherit;opacity:.65;font:600 12px system-ui,-apple-system,'Segoe UI',sans-serif;text-decoration:none;flex-shrink:0;transition:opacity .15s,background .15s}.studio-gh:hover,.studio-gh:focus-visible{opacity:1;background:rgba(127,127,127,.16)}
+@media (max-width:700px){.studio-gh span,.brand small{display:none}.g{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="top">
+  <a href="index.html" class="studio-home" aria-label="All studio tools" title="All studio tools"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></a>
+  <div class="brand"><b>Job <span>board</span></b><small>Every order from proof to delivery</small></div>
+  <div class="sp"></div>
+  <button class="ib" onclick="toggleTheme()" aria-label="Switch light or dark" title="Light / dark"><svg class="icon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  <a href="https://github.com/DX5536/LetterpressPrintTools" class="studio-gh" target="_blank" rel="noopener" title="Letterpress Studio by DX5536: source and updates on GitHub" aria-label="Letterpress Studio by DX5536 on GitHub"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>DX5536</span></a>
+ </header>
+ <div class="bar">
+  <button class="btn pri" onclick="openJob()" title="N">+ New job</button>
+  <button class="btn" id="impBtn" onclick="importQuotes()">From PressQuote</button>
+  <label class="search"><svg class="icon" viewBox="0 0 24 24" width="16" height="16"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="q" type="search" placeholder="Search jobs, clients, quote no." aria-label="Search jobs" title="/"></label>
+  <span class="sp"></span><div class="sum" id="sum" aria-live="polite"></div>
+ </div>
+ <main class="board" id="board"></main>
+</div>
+<dialog id="dlg" aria-labelledby="dlgT">
+ <form method="dialog" id="form">
+  <h2 id="dlgT">New job</h2>
+  <div class="g">
+   <label class="f wide"><span>Job</span><input name="title" required maxlength="120" placeholder="Wedding invitations, 2 colours"></label>
+   <label class="f"><span>Client</span><input name="client" maxlength="80"></label>
+   <label class="f"><span>Contact (e-mail or phone)</span><input name="contact" maxlength="120"></label>
+   <label class="f"><span>Quantity</span><input name="qty" type="number" min="0" max="1000000" step="1"></label>
+   <label class="f"><span>Due</span><input name="due" type="date"></label>
+   <label class="f"><span>Quote no.</span><input name="quote" maxlength="40" placeholder="Q-2026-001"></label>
+   <label class="f"><span>Stage</span><select name="stage" id="stageSel"></select></label>
+   <label class="f wide"><span>Notes</span><textarea name="notes" maxlength="2000" placeholder="Paper, inks, finishing, delivery address…"></textarea></label>
+  </div>
+  <p class="hist" id="hist"></p>
+  <div class="dlg-act"><button class="btn pri" value="save">Save</button><button class="btn" value="cancel" formnovalidate>Cancel</button><span class="sp"></span><button class="btn danger" value="del" id="delBtn" formnovalidate>Delete</button></div>
+ </form>
+</dialog>
+<div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='jobboard_jobs_v1', THEME='jobboard_theme', QUOTES='pressquote_quotes_v1';
+const STAGES=[
+ {id:'new',name:'New',links:[['PressQuote_v1.html','Quote']]},
+ {id:'proof',name:'Proof sent',links:[['Folio_v1.html','Folio proof']]},
+ {id:'approved',name:'Approved',links:[['CMYK-PaintMixer_v6.html?check','Artwork check']]},
+ {id:'plate',name:'Plate',links:[['PrintNest_v7_2.html?plates','Plates'],['Stouffer_Calculator_and_Document_v2.1.html','Exposure']]},
+ {id:'print',name:'Printing',links:[['CMYK-PaintMixer_v6.html','Ink']]},
+ {id:'cut',name:'Cutting',links:[['PaperGuillotineAssistant_v3.2.html','Guillotine']]},
+ {id:'done',name:'Delivered',links:[]}];
+const SIDX=Object.fromEntries(STAGES.map((s,i)=>[s.id,i]));
+const PROOF_WAIT=3; // days a proof may sit unanswered before it stands out
+const DONE_SHOWN=8;
+
+// ═══ Dates & flags (pure) ═══
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=()=>iso(new Date());
+const days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5); // both YYYY-MM-DD, parsed as UTC, so no DST drift
+function flags(j,t){ const out=[];
+  if(j.stage!=='done'&&j.due){ const d=days(t,j.due); if(d<0) out.push(['bad',`${-d} d overdue`]); else if(d===0) out.push(['warn','Due today']); else if(d<=2) out.push(['warn',`Due in ${d} d`]); }
+  if(j.stage==='proof'&&j.moved.proof){ const w=days(j.moved.proof,t); if(w>=PROOF_WAIT) out.push(['warn',`Proof waiting ${w} d`]); }
+  return out; }
+console.assert(JSON.stringify(flags({stage:'plate',due:'2026-01-01',moved:{}},'2026-01-03'))==='[["bad","2 d overdue"]]','overdue flag changed');
+console.assert(flags({stage:'proof',due:'',moved:{proof:'2026-03-27'}},'2026-03-31')[0][1]==='Proof waiting 4 d','proof waiting flag changed'); // across the DST switch
+console.assert(flags({stage:'done',due:'2026-01-01',moved:{}},'2026-02-01').length===0,'delivered flag changed');
+
+// ═══ Storage: imported data is untrusted, keep known keys and types only ═══
+const DATE=/^\d{4}-\d{2}-\d{2}$/;
+function clean(x){ if(!x||typeof x!=='object') return null; const s=(v,n)=>String(v==null?'':v).slice(0,n);
+  const j={id:s(x.id,40).replace(/[^\w-]/g,'')||uid(),title:s(x.title,120)||'Untitled job',client:s(x.client,80),contact:s(x.contact,120),qty:Math.max(0,Math.min(1e6,Math.round(+x.qty||0))),
+    due:DATE.test(x.due)?x.due:'',quote:s(x.quote,40),quoteId:s(x.quoteId,40),notes:s(x.notes,2000),stage:SIDX[x.stage]!=null?x.stage:'new',created:DATE.test(x.created)?x.created:today(),moved:{}};
+  if(x.moved&&typeof x.moved==='object') for(const k in x.moved) if(SIDX[k]!=null&&DATE.test(x.moved[k])) j.moved[k]=x.moved[k];
+  return j; }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function load(){ try{ const v=JSON.parse(localStorage.getItem(KEY)||'[]'); return Array.isArray(v)?v.map(clean).filter(Boolean):[]; }catch(e){ return []; } }
+let jobs=load();
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(jobs)); }catch(e){ toast('Could not save: browser storage is full or blocked.'); } }
+function quotes(){ try{ const v=JSON.parse(localStorage.getItem(QUOTES)||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } }
+
+// ═══ Render ═══
+function matches(j,q){ return !q||[j.title,j.client,j.contact,j.quote,j.notes].join(' ').toLowerCase().includes(q); }
+function render(){
+  const t=today(), q=$('q').value.trim().toLowerCase(), byDue=(a,b)=>(a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:0;
+  $('board').innerHTML=STAGES.map((s,si)=>{
+    let list=jobs.filter(j=>j.stage===s.id&&matches(j,q)); let more=0;
+    if(s.id==='done'){ list.sort((a,b)=>(b.moved.done||'').localeCompare(a.moved.done||'')); if(!q&&list.length>DONE_SHOWN){ more=list.length-DONE_SHOWN; list=list.slice(0,DONE_SHOWN); } } else list.sort(byDue);
+    return `<section class="col" data-stage="${s.id}" aria-label="${esc(s.name)}"><h2>${esc(s.name)} <i>${jobs.filter(j=>j.stage===s.id).length}</i></h2>`+
+      (s.links.length?`<div class="links">${s.links.map(([h,l])=>`<a href="${h}">${esc(l)}</a>`).join('')}</div>`:'')+
+      `<div class="cards">${list.map((j,i)=>{ const f=flags(j,t), lvl=f.some(x=>x[0]==='bad')?'bad':f.length?'warn':'';
+        return `<article class="card ${lvl}" draggable="true" data-id="${j.id}" style="animation-delay:${Math.min(i,8)*25}ms">
+          <h3><button data-act="edit">${esc(j.title)}</button></h3>${j.client?`<div class="who">${esc(j.client)}</div>`:''}
+          <div class="meta">${f.map(([c,m])=>`<span class="tag ${c}">${esc(m)}</span>`).join('')}${j.due&&!f.length?`<span class="tag">Due ${fmt(j.due)}</span>`:''}${j.qty?`<span class="tag">${j.qty.toLocaleString()} pcs</span>`:''}${j.quote?`<span class="tag">${esc(j.quote)}</span>`:''}</div>
+          <div class="mv"><button data-act="back" ${si?'':'hidden'} aria-label="Move ${esc(j.title)} back to ${si?esc(STAGES[si-1].name):''}">← ${si?esc(STAGES[si-1].name):''}</button><span></span><button data-act="fwd" ${si<STAGES.length-1?'':'hidden'} aria-label="Move ${esc(j.title)} on to ${si<STAGES.length-1?esc(STAGES[si+1].name):''}">${si<STAGES.length-1?esc(STAGES[si+1].name):''} →</button></div></article>`; }).join('')||
+        `<p class="empty">${q?'No match':si===0?'Add a job or bring in accepted quotes':'Nothing here'}</p>`}${more?`<p class="more">+ ${more} older</p>`:''}</div></section>`; }).join('');
+  const active=jobs.filter(j=>j.stage!=='done'), ff=active.map(j=>flags(j,t)), over=ff.filter(f=>f.some(x=>x[0]==='bad')).length, wait=ff.filter(f=>f.some(x=>/^Proof/.test(x[1]))).length;
+  $('sum').innerHTML=`<span><b>${active.length}</b> active</span>`+(over?`<span class="bad"><b>${over}</b> overdue</span>`:'')+(wait?`<span class="warn"><b>${wait}</b> proof${wait>1?'s':''} waiting</span>`:'');
+  const n=pending().length; $('impBtn').textContent=n?`From PressQuote (${n})`:'From PressQuote'; $('impBtn').title=n?`${n} accepted quote${n>1?'s':''} not on the board yet`:'No accepted quotes waiting in PressQuote';
+}
+const fmt=d=>new Date(d+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short'});
+
+// ═══ Moving jobs ═══
+function move(id,stage){ const j=jobs.find(x=>x.id===id); if(!j||j.stage===stage) return; j.stage=stage; j.moved[stage]=today(); save(); render();
+  const c=document.querySelector(`.card[data-id="${id}"] [data-act=fwd]:not([hidden])`)||document.querySelector(`.card[data-id="${id}"] [data-act=edit]`); if(c) c.focus({preventScroll:true}); }
+$('board').addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(!b) return; const id=b.closest('.card').dataset.id, j=jobs.find(x=>x.id===id); if(!j) return;
+  if(b.dataset.act==='edit') openJob(j); else move(id,STAGES[SIDX[j.stage]+(b.dataset.act==='fwd'?1:-1)].id); });
+let dragId=null;
+$('board').addEventListener('dragstart',e=>{ const c=e.target.closest('.card'); if(!c) return; dragId=c.dataset.id; c.classList.add('drag'); e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain',dragId); });
+$('board').addEventListener('dragend',()=>{ dragId=null; document.querySelectorAll('.drag,.over').forEach(x=>x.classList.remove('drag','over')); });
+$('board').addEventListener('dragover',e=>{ const col=e.target.closest('.col'); if(!col||!dragId) return; e.preventDefault(); document.querySelectorAll('.col.over').forEach(x=>x!==col&&x.classList.remove('over')); col.classList.add('over'); });
+$('board').addEventListener('drop',e=>{ const col=e.target.closest('.col'); if(!col||!dragId) return; e.preventDefault(); move(dragId,col.dataset.stage); });
+
+// ═══ Edit dialog ═══
+let editing=null;
+$('stageSel').innerHTML=STAGES.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
+function openJob(j){ editing=j||null; const f=$('form'); f.reset();
+  const v=j||{title:'',client:'',contact:'',qty:'',due:'',quote:'',notes:'',stage:'new'};
+  for(const k of ['title','client','contact','qty','due','quote','notes','stage']) f.elements[k].value=v[k]||(k==='stage'?'new':'');
+  $('dlgT').textContent=j?'Edit job':'New job'; $('delBtn').hidden=!j;
+  $('hist').textContent=j?'Added '+fmt(j.created)+STAGES.filter(s=>j.moved[s.id]&&s.id!=='new').map(s=>` · ${s.name} ${fmt(j.moved[s.id])}`).join(''):'';
+  $('dlg').showModal(); f.elements.title.focus(); }
+$('dlg').addEventListener('close',()=>{ const act=$('dlg').returnValue, f=$('form').elements; $('dlg').returnValue='';
+  if(act==='save'){ const raw={...(editing||{id:uid(),created:today(),moved:{}})}; for(const k of ['title','client','contact','qty','due','quote','notes']) raw[k]=f[k].value.trim();
+    const st=f.stage.value; if(!editing||editing.stage!==st){ raw.moved={...raw.moved,[st]:today()}; } raw.stage=st;
+    const j=clean(raw); if(editing) jobs[jobs.indexOf(editing)]=j; else jobs.push(j); save(); render(); toast(editing?'Job saved.':'Job added to '+STAGES[SIDX[j.stage]].name+'.'); }
+  else if(act==='del'&&editing){ const i=jobs.indexOf(editing), gone=editing; jobs.splice(i,1); save(); render(); toast(`Deleted "${gone.title}".`,()=>{ jobs.splice(Math.min(i,jobs.length),0,gone); save(); render(); }); }
+  editing=null; });
+
+// ═══ PressQuote: accepted quotes become new jobs ═══
+function pending(){ const have=new Set(jobs.map(j=>j.quoteId).filter(Boolean)); return quotes().filter(q=>q&&q.status==='accepted'&&q.id&&!have.has(String(q.id))); }
+function importQuotes(){ const list=pending(); if(!list.length){ toast('No accepted quotes waiting. Mark a quote "Accepted" in PressQuote first.'); return; }
+  const t=today(), added=list.map(q=>{ const c=q.client||{}, jb=q.job||{};
+    return clean({id:uid(),title:jb.title||[q.size,q.stock].filter(Boolean).join(' · ')||'Job '+(q.no||''),client:c.company||c.name,contact:c.email,qty:q.acc,due:jb.due,quote:q.no,quoteId:String(q.id),
+      notes:[q.size&&`${q.size}${q.w&&q.h?` (${q.w} × ${q.h} mm)`:''}`,q.stock,q.front?`${q.front} colour${q.front>1?'s':''} front`:'',q.back?`${q.back} back`:''].filter(Boolean).join(' · '),stage:'new',created:t,moved:{new:t}}); });
+  jobs.push(...added); save(); render();
+  toast(`${added.length} job${added.length>1?'s':''} added from PressQuote.`,()=>{ const ids=new Set(added.map(j=>j.id)); jobs=jobs.filter(j=>!ids.has(j.id)); save(); render(); }); }
+
+// ═══ Theme, toast, keys ═══
+function applyTheme(t){ if(t) document.documentElement.setAttribute('data-theme',t); else document.documentElement.removeAttribute('data-theme'); try{ t?localStorage.setItem(THEME,t):localStorage.removeItem(THEME); }catch(e){} }
+function toggleTheme(){ const dark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches); applyTheme(dark?'light':'dark'); }
+try{ applyTheme(localStorage.getItem(THEME)); }catch(e){}
+let toastT, undoFn=null;
+function toast(m,undo){ $('toastMsg').textContent=m; undoFn=undo||null; $('toastBtn').hidden=!undo; $('toast').classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>{ $('toast').classList.remove('show'); undoFn=null; },undo?6000:3000); }
+$('toastBtn').onclick=()=>{ if(undoFn){ undoFn(); undoFn=null; } $('toast').classList.remove('show'); };
+$('q').addEventListener('input',render);
+document.addEventListener('keydown',e=>{ if(e.target.closest('input,textarea,select,dialog')||e.ctrlKey||e.metaKey||e.altKey) return;
+  if(e.key==='n'||e.key==='N'){ e.preventDefault(); openJob(); } else if(e.key==='/'){ e.preventDefault(); $('q').focus(); } });
+// Quotes accepted in another tab, a Studio restore, or the date changing overnight
+addEventListener('storage',e=>{ if(e.key==='studio_restore') location.reload(); else if(e.key===QUOTES) render(); });
+addEventListener('focus',render);
+render();
+</script>
+</body>
+</html>

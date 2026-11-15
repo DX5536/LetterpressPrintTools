@@ -18,10 +18,10 @@
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --paper:#161513; --paper-2:#1c1b18; --card:#22201d; --ink:#efe9de; --ink-2:#b9b1a3; --ink-3:#857e72;
+  --paper:#161513; --paper-2:#1c1b18; --card:#22201d; --ink:#efe9de; --ink-2:#b9b1a3; --ink-3:#9a9286;
   --line:#33302b; --line-2:#48433b; --accent:#e0614e; --shadow:0,0,0; color-scheme:dark;}}
 :root[data-theme="dark"]{
-  --paper:#161513; --paper-2:#1c1b18; --card:#22201d; --ink:#efe9de; --ink-2:#b9b1a3; --ink-3:#857e72;
+  --paper:#161513; --paper-2:#1c1b18; --card:#22201d; --ink:#efe9de; --ink-2:#b9b1a3; --ink-3:#9a9286;
   --line:#33302b; --line-2:#48433b; --accent:#e0614e; --shadow:0,0,0; color-scheme:dark;}
 *{box-sizing:border-box;margin:0}
 body{background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans);min-height:100vh;
@@ -108,7 +108,7 @@ footer{margin-top:40px;color:var(--ink-3);font-size:12.5px;text-align:center;lin
     <p class="in" style="--i:2">Offline tools for the shop floor and the client meeting. Nothing is uploaded; your settings and logs stay in this browser.</p>
   </div>
 
-  <div class="flow in" style="--i:3" aria-hidden="true"><span>Artwork</span><i></i><span>Paper</span><i></i><span>Proof</span><i></i><span>Ink</span><i></i><span>Plate</span><i></i><span>Quote</span><i></i><span>Check</span></div>
+  <div class="flow in" style="--i:3" aria-hidden="true"><span>Artwork</span><i></i><span>Paper</span><i></i><span>Proof</span><i></i><span>Ink</span><i></i><span>Plate</span><i></i><span>Quote</span><i></i><span>Dielines</span><i></i><span>Jobs</span><i></i><span>Stock</span><i></i><span>Press</span></div>
 
   <nav class="grid" aria-label="Tools">
     <a class="tool in" style="--i:4;--c:#2fb592" href="PrintNest_v7_2.html" data-tool="nest">
@@ -116,8 +116,8 @@ footer{margin-top:40px;color:var(--ink-3);font-size:12.5px;text-align:center;lin
       <span class="step">1 · Artwork <kbd>1</kbd></span>
       <span class="ico"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M12 3.5v17M3.5 12h17"/></svg></span>
       <h2>PrintNest</h2>
-      <p>Nest PDFs and images on the smallest sheet, add cut marks, and get the size to order.</p>
-      <div class="meta"><span>PDF export</span><span>Crop marks</span></div>
+      <p>Nest PDFs and images on the smallest sheet with cut marks, or gang several jobs onto photopolymer plates and export the film.</p>
+      <div class="meta"><span>Sheet &amp; plates</span><span>Film PDF</span></div>
     </a>
     <a class="tool in" style="--i:5;--c:#d99a2b" href="PaperGuillotineAssistant_v3.2.html" data-tool="guillotine">
       <span class="last">Last used</span>
@@ -140,8 +140,8 @@ footer{margin-top:40px;color:var(--ink-3);font-size:12.5px;text-align:center;lin
       <span class="step">4 · Ink <kbd>4</kbd></span>
       <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9 15a3 3 0 0 0 3 3"/></svg></span>
       <h2>PaintMixer</h2>
-      <p>Match a colour with the inks you own and weigh out the recipe in grams.</p>
-      <div class="meta"><span>Recipes</span><span>Mixing tickets</span></div>
+      <p>Check an artwork PDF for inks, plates and fine lines, see how much ink each colour needs and what it costs, then mix and weigh the recipe.</p>
+      <div class="meta"><span>Artwork check</span><span>Ink usage</span></div>
     </a>
     <a class="tool in" style="--i:8;--c:#3d6fd1" href="Stouffer_Calculator_and_Document_v2.1.html" data-tool="stouffer">
       <span class="last">Last used</span>
@@ -159,17 +159,41 @@ footer{margin-top:40px;color:var(--ink-3);font-size:12.5px;text-align:center;lin
       <p>Price a job from paper, plates, press time and finishing, then print the client quote and the job ticket.</p>
       <div class="meta"><span>Quantity tiers</span><span>Job ticket</span></div>
     </a>
-    <a class="tool in" style="--i:10;--c:#e4572e" href="Preflight_v1.html" data-tool="preflight">
+    <a class="tool in" style="--i:10;--c:#5f7186" href="Dielines_v1.html" data-tool="dielines">
       <span class="last">Last used</span>
-      <span class="step">7 · Check <kbd>7</kbd></span>
-      <span class="ico"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 13l2 2 4-4"/></svg></span>
-      <h2>Preflight</h2>
-      <p>Checks a PDF before plates: ink colours and plates, thin lines and gaps, small text, photos, solids and edges.</p>
-      <div class="meta"><span>Plate count</span><span>Plate view</span></div>
+      <span class="step">7 · Dielines <kbd>7</kbd></span>
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 9l9 6 9-6M3 9h18v11H3z"/><path d="M3 9l4-5h10l4 5" stroke-dasharray="2 2"/></svg></span>
+      <h2>Dielines</h2>
+      <p>Cut and fold templates for envelopes, liners, folded cards, tags, coasters, belly bands, business cards, jar labels and tickets.</p>
+      <div class="meta"><span>Design PDF</span><span>Die-maker PDF</span></div>
+    </a>
+    <a class="tool in" style="--i:11;--c:#0aa6c8" href="JobBoard_v1.html" data-tool="jobboard">
+      <span class="last">Last used</span>
+      <span class="step">8 · Jobs <kbd>8</kbd></span>
+      <span class="ico"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="4.5" height="15" rx="1"/><rect x="9.75" y="4" width="4.5" height="10" rx="1"/><rect x="16" y="4" width="4.5" height="6" rx="1"/></svg></span>
+      <h2>Job board</h2>
+      <p>Every order from proof to delivery: deadlines, client contact, overdue proofs, and accepted quotes from PressQuote.</p>
+      <div class="meta"><span>Proof → Delivered</span><span>Overdue alerts</span></div>
+    </a>
+    <a class="tool in" style="--i:12;--c:#9b4dca" href="PaperStock_v1.html" data-tool="stock">
+      <span class="last">Last used</span>
+      <span class="step">9 · Stock <kbd>9</kbd></span>
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M4 15l8 4 8-4M4 11l8 4 8-4M4 7l8-4 8 4-8 4z"/></svg></span>
+      <h2>Paper &amp; stock</h2>
+      <p>Sheets on hand per paper, cost per sheet, stock value and a reorder list when a paper runs low.</p>
+      <div class="meta"><span>Reorder alerts</span><span>Cost per sheet</span></div>
+    </a>
+    <a class="tool in" style="--i:13;--c:#e4572e" href="Impression_v1.html" data-tool="impression">
+      <span class="last">Last used</span>
+      <span class="step">10 · Press <kbd>0</kbd></span>
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M4 9h16M4 13h16M4 17h16"/><path d="M9 4v3M12 4v5M15 4v3"/></svg></span>
+      <h2>Impression</h2>
+      <p>Packing for the impression you want, plate height against type high, and a press log that keeps PressQuote's make-ready and speed honest.</p>
+      <div class="meta"><span>Packing</span><span>Press log</span></div>
     </a>
   </nav>
 
-  <section class="box in" style="--i:12" aria-labelledby="bkTitle">
+  <section class="box in" style="--i:13" aria-labelledby="bkTitle">
     <h3 id="bkTitle">Studio backup</h3>
     <p>Save the inks, presets, machines and plate logs of every tool into one file, and bring them back on another computer. PrintNest keeps its settings in the page address, so bookmark it instead.</p>
     <div class="rows" id="rows"></div>
@@ -180,14 +204,14 @@ footer{margin-top:40px;color:var(--ink-3);font-size:12.5px;text-align:center;lin
     </div>
   </section>
 
-  <footer>Press <b>1</b>–<b>7</b> to open a tool. Works offline, open this file straight from the folder.<br>Made by <b>DX5536</b> · <a href="https://github.com/DX5536/LetterpressPrintTools" target="_blank" rel="noopener">source, updates and issues on GitHub</a></footer>
+  <footer>Press <b>1</b>–<b>8</b> to open a tool. Works offline, open this file straight from the folder.<br>Made by <b>DX5536</b> · <a href="https://github.com/DX5536/LetterpressPrintTools" target="_blank" rel="noopener">source, updates and issues on GitHub</a></footer>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-const PREFIX = { cmyk_: 'PaintMixer', pga3_: 'Guillotine Assistant', paperGuillotine: 'Guillotine Assistant', stoufferCalc_: 'Stouffer Calculator', folio_: 'Folio', pressquote_: 'PressQuote', preflight_: 'Preflight' };
+const PREFIX = { cmyk_: 'PaintMixer', pga3_: 'Guillotine Assistant', paperGuillotine: 'Guillotine Assistant', stoufferCalc_: 'Stouffer Calculator', folio_: 'Folio', pressquote_: 'PressQuote', preflight_: 'PaintMixer · artwork check', plategang_: 'PrintNest · plates', dielines_: 'Dielines', jobboard_: 'Job board', stock_: 'Paper & stock', impression_: 'Impression' };
 const KNOWN = k => Object.keys(PREFIX).some(p => k.startsWith(p));
 const ls = {
   get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
@@ -222,7 +246,7 @@ tools.forEach(a => {
 });
 document.addEventListener('keydown', ev => {
   if(ev.ctrlKey || ev.metaKey || ev.altKey || /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
-  const n = +ev.key; if(n >= 1 && n <= tools.length){ tools[n - 1].focus(); tools[n - 1].click(); }
+  const n = ev.key === '0' ? 10 : +ev.key; if(n >= 1 && n <= tools.length){ tools[n - 1].focus(); tools[n - 1].click(); }
 });
 
 // storage summary

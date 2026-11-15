@@ -5,21 +5,25 @@ Ideas for new tools and bigger improvements, roughly in order of value for the b
 ## Done
 
 - [x] **PressQuote** (tool 6): job pricing, one-page quote and job ticket PDFs, bought-in supplier items on the job ticket only, letterhead upload.
-- [x] **Preflight** (tool 7): checks artwork PDFs before plates.
+- [x] **Preflight**: checks artwork PDFs before plates (now PaintMixer's Check artwork).
+- [x] **PlateGang**: plate ganging with film PDF export (now PrintNest's Plates mode).
+- [x] **Dielines** (tool 7): stationery templates (envelopes, liners, folded cards, tags, coasters, belly bands, business cards, wrap-around and tapered labels, tickets with stub and perforation) as design and die-maker PDFs plus SVG.
+- [x] **Merged:** PlateGang into PrintNest (Plates mode), Preflight into PaintMixer (Check artwork), plus ink usage & cost per colour with Mix to the mixer.
+- [x] **Impression** (tool 10): packing from a known kiss setting, plate height against type high, press log that updates PressQuote's make-ready, waste, speed and spoilage.
+- [x] **Paper & stock** (tool 9): sheets on hand, cost per sheet, stock value, use/receive/count log, reorder list.
+- [x] **Job board** (tool 8): orders from proof to delivery, overdue and proof alerts, accepted quotes from PressQuote.
+- [x] **Folio:** folded leaflets in 8 fold types (Falzarten) and spiral/wire binding (3:1, 2:1).
 
 ## Next tools
 
-- [ ] **Plate ganging.** Place several jobs' artwork on one photopolymer plate (A4/A5/custom) with registration marks and one plate per colour, to cut plate costs. Hands plate sizes to PressQuote and the layout to Stouffer.
-- [ ] **Stationery template maker.** Dielines for envelopes (C6, DL, C5, with liners), folded cards, tags, coasters, belly bands, wrap-around labels: bleed, score and cut lines, exported as PDF for designers and the die-maker.
-- [ ] **Job board.** Orders through proof sent → approved → plate → printed → cut → delivered, with deadlines, client contact and a link to the right tool at each stage; overdue proofs stand out. Could read PressQuote's saved quotes (status "accepted").
-- [ ] **Paper & stock inventory.** Sheets on hand per stock, gsm and size, cost per sheet, reorder alerts. PressQuote and the Guillotine Assistant could pull stocks and prices from it.
-- [ ] **Impression & packing helper.** Packing thickness, impression depth per stock (cotton 300/600 g, duplex), roller height notes per press; a press log per job (make-ready time, ink used) that improves PressQuote's defaults over time.
 - [ ] **Edge-painting & duplex preview.** Show a card edge-on with painted edges, duplex/triplex colour layers and envelope liners (could live in Folio as a new product type).
-- [ ] **Ink usage & cost estimator.** Grams of ink per job from Preflight's coverage per colour, sheet count and stock; feeds PaintMixer batch size and PressQuote ink cost.
 
 ## Improvements to existing tools
 
-- [ ] **Preflight:** read real spot colour names (Pantone) from the PDF's separation colour spaces; export proper vector separations for film; send the plate count straight into a new PressQuote quote.
+- [ ] **PaintMixer Check artwork:** read real spot colour names (Pantone) from the PDF's separation colour spaces; export proper vector separations for film; send the plate count and ink cost straight into a new PressQuote quote.
 - [ ] **PressQuote:** CSV export of saved quotes; quote in German and English; a client-facing "options" table (paper upgrades) on the quote.
 - [ ] **PrintNest / Folio:** a light theme to match the other tools.
 - [ ] **Studio home:** a short "what's new" note per tool version.
+- [ ] **Dielines:** a sheet layout that repeats one template for the die.
+- [ ] **Job board:** print a job ticket from a card (PressQuote already makes one from the quote); CSV export of delivered jobs.
+- [ ] **Paper & stock → PressQuote / Guillotine:** pick a paper from the inventory to fill stock name, sheet size and sheet price; take the sheets used off the stock when a job moves to Printing on the Job board.

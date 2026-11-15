@@ -170,7 +170,7 @@ console.assert((a=>a.mrMin===25&&a.mrWaste===10&&a.speed===600&&Math.abs(a.spoil
 const DATE=/^\d{4}-\d{2}-\d{2}$/, num=(v,lo,hi,d=2)=>{ const n=+v; return isFinite(n)?Math.max(lo,Math.min(hi,Math.round(n*10**d)/10**d)):lo; }, str=(v,n)=>String(v==null?'':v).slice(0,n);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const cleanPress=x=>x&&typeof x==='object'?{id:str(x.id,40).replace(/[^\w-]/g,'')||uid(),name:str(x.name,60)||'Press',base:num(x.base,5,30),sheet:num(x.sheet,.02,2),refPack:num(x.refPack,0,20),refStock:num(x.refStock,.05,5),refPlate:num(x.refPlate,.3,7),bulk:num(x.bulk,.8,3)||1.5,notes:str(x.notes,1000)}:null;
+const cleanPress=x=>x&&typeof x==='object'?{id:str(x.id,40).replace(/[^\w-]/g,'')||uid(),name:str(x.name,60)||'Press',base:num(x.base,5,30),sheet:num(x.sheet,.02,2),refPack:num(x.refPack,0,20),refStock:num(x.refStock,.05,5),refPlate:num(x.refPlate,.3,7),bulk:x.bulk==null||x.bulk===''?1.5:num(x.bulk,.8,3),notes:str(x.notes,1000)}:null;
 const cleanRun=x=>x&&typeof x==='object'&&DATE.test(x.d)?{id:str(x.id,40).replace(/[^\w-]/g,'')||uid(),d:x.d,job:str(x.job,120),press:str(x.press,60),runs:num(x.runs,1,20,0),mr:num(x.mr,0,2000,0),waste:num(x.waste,0,1e5,0),runMin:num(x.runMin,1,1e4,0),imps:num(x.imps,1,1e6,0),good:num(x.good,0,1e6,0),spoiled:num(x.spoiled,0,1e6,0),ink:num(x.ink,0,1e4,0),stock:str(x.stock,60),packing:num(x.packing,0,20),notes:str(x.notes,200)}:null;
 const D=(()=>{ let v={}; try{ v=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){}
   const c=v.calc&&typeof v.calc==='object'?v.calc:{};

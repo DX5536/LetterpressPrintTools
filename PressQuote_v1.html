@@ -299,7 +299,7 @@ function blankQuote(){ const fin={}; for(const [k,,s,p] of FIN){ const d=SET.fin
 let Q=Object.assign(blankQuote(),store.get(KEYS.draft,{})||{}); if(!Array.isArray(Q.buy)) Q.buy=[];
 let LIST=store.get(KEYS.list,[]); if(!Array.isArray(LIST)) LIST=[];
 // ids end up in data attributes only, but keep them plain anyway (a restored backup may come from someone else)
-LIST=LIST.filter(q=>q&&typeof q==='object').map(q=>Object.assign(blankQuote(),q,{id:String(q.id||'').replace(/[^a-z0-9]/gi,'')||newId()}));
+LIST=LIST.filter(q=>q&&typeof q==='object').map(q=>{ const b=blankQuote(), o=v=>v&&typeof v==='object'?v:{}; return Object.assign(b,q,{id:String(q.id||'').replace(/[^a-z0-9]/gi,'')||newId(),client:Object.assign(b.client,o(q.client)),job:Object.assign(b.job,o(q.job))}); });
 function newId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 
 // ═══ Cost model (pure) ═══
@@ -308,7 +308,10 @@ function perSheet(pw,ph,sw,sh,trim){ const w=pw+2*trim, h=ph+2*trim; return Math
 function gridOf(pw,ph,sw,sh,trim){ const w=pw+2*trim, h=ph+2*trim, a=[Math.floor(sw/w),Math.floor(sh/h)], b=[Math.floor(sw/h),Math.floor(sh/w)]; return a[0]*a[1]>=b[0]*b[1]?a:b; }
 function dims(q){ const z=SIZES.find(s=>s[0]===q.size); const sh=SHEETS.find(s=>s[0]===q.sheet);
   return {pw:z?z[1]:num(q.w,100),ph:z?z[2]:num(q.h,100),sw:sh?sh[1]:num(q.sw,320),sh:sh?sh[2]:num(q.sh,450)}; }
+// Settings that change a price. A saved quote keeps a copy (q.rates), so later rate changes never re-price it.
+const RATE_KEYS=['vat','rate','designRate','plateDm2','plateMin','inkMix','mrMin','mrWaste','spoil','speed','lift','minOrder','round'];
 function cost(q,qty,set){
+  set=Object.assign({},set,q.rates&&typeof q.rates==='object'?q.rates:{});
   const {pw,ph,sw,sh}=dims(q), trim=Math.max(0,num(q.trim)), layers=Math.max(1,num(q.layers,1)|0);
   const inkRuns=Math.max(0,num(q.front)|0)+Math.max(0,num(q.back)|0), runs=inkRuns+Math.max(0,num(q.blind)|0), ups=Math.max(1,num(q.ups,1)|0);
   const pps=perSheet(pw,ph,sw,sh,trim);
@@ -336,6 +339,7 @@ function cost(q,qty,set){
 }
 // Self-checks: A6 + 3 mm trim (111 × 154) fits 8 on SRA3 when turned (2 × 4), A4 fits 2; prices are whole cents and unit × qty = net.
 console.assert((()=>{ const q=Object.assign(blankQuote(),{buy:[{supplier:'Alibaba',item:'Ribbon',cost:2,per:'piece',ship:5}]}); return cost(q,100,DEF_SET).L.bought===205&&!jobLine(q).includes('Alibaba'); })(),'bought-in items changed');
+console.assert((q=>cost(Object.assign({},q,{rates:{rate:90}}),500,DEF_SET).net>cost(q,500,DEF_SET).net)(blankQuote()),'saved quote rates changed');
 console.assert(perSheet(105,148,320,450,3)===8&&perSheet(210,297,320,450,3)===2,'pieces per sheet changed');
 console.assert((a=>{ const b=cost(Object.assign(blankQuote(),{layers:'2'}),500,DEF_SET); return b.impressions===a.impressions&&b.sheets>a.sheets; })(cost(blankQuote(),500,DEF_SET)),'duplex should add paper, not press runs');
 console.assert((r=>Math.abs(r.unit*r.qty-r.net)<.001&&r.net>=60&&Math.abs(r.gross-r.net*1.19)<.011)(cost(blankQuote(),100,DEF_SET)),'quote totals changed');
@@ -415,7 +419,7 @@ function tweenTo(v){ cancelAnimationFrame(tweenRaf); const from=tweenFrom, t0=pe
 // ═══ Saved quotes ═══
 function saveQuote(quiet){
   if(!qtyList().length){ toast('Enter at least one quantity first.'); return; }
-  if(!Q.id){ Q.id=newId(); Q.no=SET.prefix+new Date().getFullYear()+'-'+String(SET.nextNo).padStart(3,'0'); SET.nextNo++; Q.created=new Date().toISOString(); store.set(KEYS.set,SET); }
+  if(!Q.id){ Q.id=newId(); Q.no=SET.prefix+new Date().getFullYear()+'-'+String(SET.nextNo).padStart(3,'0'); SET.nextNo++; Q.created=new Date().toISOString(); Q.rates=Object.fromEntries(RATE_KEYS.map(k=>[k,SET[k]])); store.set(KEYS.set,SET); }
   Q.updated=new Date().toISOString();
   const i=LIST.findIndex(x=>x.id===Q.id), copy=JSON.parse(JSON.stringify(Q));
   if(i<0) LIST.unshift(copy); else LIST[i]=copy;
@@ -435,8 +439,8 @@ function renderList(flash){
 }
 $('search').addEventListener('input',()=>renderList());
 $('listBody').onclick=e=>{ const b=e.target.closest('[data-act]'); if(!b) return; const i=LIST.findIndex(x=>x.id===b.dataset.id); if(i<0) return; const x=LIST[i];
-  if(b.dataset.act==='load'){ Q=Object.assign(blankQuote(),JSON.parse(JSON.stringify(x))); toForm(); update(); saveDraft(); renderList(); window.scrollTo({top:0,behavior:REDUCED?'auto':'smooth'}); toast('Opened '+x.no+'.'); }
-  if(b.dataset.act==='dup'){ Q=Object.assign(blankQuote(),JSON.parse(JSON.stringify(x)),{id:'',no:'',status:'draft',created:''}); toForm(); update(); saveDraft(); renderList(); window.scrollTo({top:0,behavior:REDUCED?'auto':'smooth'}); toast('Copy of '+x.no+' ready. Save it to give it a number.'); }
+  if(b.dataset.act==='load'){ Q=Object.assign(blankQuote(),JSON.parse(JSON.stringify(x))); toForm(); update(); saveDraft(); renderList(); window.scrollTo({top:0,behavior:REDUCED?'auto':'smooth'}); toast('Opened '+x.no+(x.rates?' with the rates it was quoted at.':'.')); }
+  if(b.dataset.act==='dup'){ Q=Object.assign(blankQuote(),JSON.parse(JSON.stringify(x)),{id:'',no:'',status:'draft',created:'',rates:null}); toForm(); update(); saveDraft(); renderList(); window.scrollTo({top:0,behavior:REDUCED?'auto':'smooth'}); toast('Copy of '+x.no+' ready. Save it to give it a number.'); }
   if(b.dataset.act==='del'){ LIST.splice(i,1); store.set(KEYS.list,LIST); renderList(); toast('Deleted '+x.no+'.',['Undo',()=>{ LIST.splice(i,0,x); store.set(KEYS.list,LIST); renderList(x.id); }]); }
 };
 
@@ -569,7 +573,9 @@ document.addEventListener('keydown',e=>{ const k=e.key.toLowerCase();
   else if((e.ctrlKey||e.metaKey)&&!e.altKey&&k==='p'){ e.preventDefault(); exportPdf('quote'); }
   else if(e.altKey&&k==='n'){ e.preventDefault(); newQuote(); } });
 // A backup restored on the Studio home sets 'studio_restore'; reload so this tab doesn't save its old data over it.
-addEventListener('storage',e=>{ if(e.key==='studio_restore') location.reload(); });
+// Settings changed in another tab (Impression's update, a second PressQuote): take them in, so saving here does not write old values back.
+addEventListener('storage',e=>{ if(e.key==='studio_restore') location.reload();
+  else if(e.key===KEYS.set){ const s=store.get(KEYS.set,null); if(s&&typeof s==='object'){ Object.assign(SET,s); if($('settings').open) document.querySelectorAll('#setBody [data-s]').forEach(el=>{ if(el!==document.activeElement){ const v=get(SET,el.dataset.s); el.value=v==null?'':v; } }); update(); renderList(); } } });
 
 // ═══ Boot ═══
 try{ applyTheme(localStorage.getItem(KEYS.theme)); }catch(e){}

@@ -784,14 +784,11 @@
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}
-.top{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
-.brand b{font-size:17px;font-weight:650;letter-spacing:-.02em}.brand b span{color:var(--actx)}.brand small{color:var(--tx3);font-size:12px;margin-left:8px}
 .sp{flex:1}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 13px;border-radius:var(--r);border:1px solid var(--line2);background:var(--panel);font-weight:600;font-size:13px;white-space:nowrap;transition:border-color .15s,transform .08s,background .15s}
 .btn:hover{border-color:var(--tx3)}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.pri{background:#0a6f86;border-color:#0a6f86;color:#fff}.btn.pri:hover{filter:brightness(1.08)}
 .btn.q{background:none;border-color:transparent;color:var(--tx2)}.btn.q:hover{background:var(--panel2)}.btn.sm{height:28px;padding:0 9px;font-size:12px}
-.ib{width:34px;height:34px;display:inline-grid;place-items:center;border:0;border-radius:var(--r);background:none;color:var(--tx2)}.ib:hover{background:var(--panel2)}
 .work{display:grid;grid-template-columns:380px minmax(0,1fr);min-height:0}
 .side{border-right:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:16px;scrollbar-width:thin}
 .drop{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:18px 14px;border:1.5px dashed var(--line2);border-radius:14px;background:var(--panel2);transition:border-color .2s,background .2s}
@@ -824,9 +821,6 @@ input[type=number],select{width:100%;height:32px;padding:0 8px;border:1px solid 
 .empty .hint{color:var(--tx2)}.empty svg{width:84px;height:84px;color:var(--ac);animation:float 4s ease-in-out infinite}@keyframes float{50%{transform:translateY(-8px)}}
 #toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);opacity:0;pointer-events:none;background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:13.5px;transition:opacity .2s,transform .3s var(--ease);z-index:50;max-width:min(92vw,480px)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
-.studio-home{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;color:inherit;opacity:.7;flex-shrink:0;transition:opacity .15s,background .15s}.studio-home:hover,.studio-home:focus-visible{opacity:1;background:rgba(127,127,127,.16)}
-.studio-gh{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:99px;color:inherit;opacity:.65;font:600 12px system-ui,-apple-system,'Segoe UI',sans-serif;text-decoration:none;flex-shrink:0;transition:opacity .15s,background .15s}.studio-gh:hover,.studio-gh:focus-visible{opacity:1;background:rgba(127,127,127,.16)}
-@media (max-width:700px){.studio-gh span,.brand small{display:none}}
 @media (max-width:900px){body{overflow:auto}.app{height:auto}.work{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--line)}.stage{min-height:70vh}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 :host{--panel:var(--surface);--panel2:var(--surface-2);--line2:var(--line-strong);--tx:var(--text);--tx2:var(--text-2);--tx3:#9aa0a7;--ac:var(--accent);--actx:var(--accent);--acsoft:var(--accent-soft);--bad:#ff7b72;--warn:#e3b45a;--ok:#5fd29a;--stage:#0b0c0d;--r:10px;--ease:cubic-bezier(.22,1,.36,1);display:block;min-height:0;overflow:hidden;color-scheme:dark}.gw{height:100%;display:flex;flex-direction:column}.work{flex:1;min-height:0}@media (max-width:900px){.work{flex:none}}.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.btn.pri:hover{filter:none;background:#55d6b7}</style><div class="gw"> <div class="work">
@@ -2245,6 +2239,7 @@ function updatePanCursor(){
 
 // ── Paste an image or PDF from the clipboard ─────────────────
 document.addEventListener('paste',e=>{
+  if(document.body.dataset.mode==='plates') return; // Plates mode: the paper sheet is hidden
   const fs=[...(e.clipboardData?.files||[])]; if(!fs.length) return;
   e.preventDefault();
   handleFiles(fs.map((f,i)=>f.name&&!/^image\.(png|jpe?g)$/i.test(f.name)?f:new File([f],`Pasted image ${++_pasteSeq}.${/jpe?g/i.test(f.type)?'jpg':'png'}`,{type:f.type})));
@@ -2689,9 +2684,8 @@ window.PG=(function(root){
 'use strict';
 (function(){ if(!window.pdfjsLib) return; const el=document.getElementById('pdfWorkerSrc'); if(el&&el.textContent.length>1000){ try{ pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([el.textContent],{type:'text/javascript'})); }catch(e){} } })();
 const $=id=>root.getElementById(id);
-const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KEY='plategang_settings_v1', THEME='plategang_theme';
+const KEY='plategang_settings_v1';
 const PLATES=[['A4',210,297],['A5',148,210],['A3',297,420],['8 × 10"',203,254],['9 × 12"',229,305],['custom',0,0]];
 const pq=(()=>{ try{ return JSON.parse(localStorage.getItem('pressquote_settings_v1')||'{}')||{}; }catch(e){ return {}; } })();
 const DEF={plate:'A4',pw:210,ph:297,gap:8,margin:6,rate:+pq.plateDm2||3.2,minPlate:+pq.plateMin||12,rotate:true,ticks:true,labels:true,mirror:false,negative:false};

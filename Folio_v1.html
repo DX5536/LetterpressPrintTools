@@ -532,40 +532,57 @@ function swatchCss(k){ const F=FINISHES[k], x=F[6]||{};
   return F[2]?`linear-gradient(180deg,${d} 0%,${F[1]} 35%,${l} 50%,${F[1]} 62%,${d} 100%)`:F[1]; }
 // Holographic overlay: a pastel rainbow (soft swirls, or straight bands for stripe foils) that slides with the
 // viewing angle, so the colours move as the menu turns, like real hologram foil. Dimmed by the room light.
-const holoLight={value:1};
-const swirlCache={};
-function holoSwirl(kind){
-  if(swirlCache[kind]) return swirlCache[kind];
-  const n=512, c=newCanvas(n,n), x=c.getContext('2d'), im=x.createImageData(n,n), d=im.data, sat=kind==='oil'?78:62, lit=kind==='oil'?70:80;
-  for(let j=0;j<n;j++) for(let i=0;i<n;i++){
-    const u=i/n*Math.PI*2, v=j/n*Math.PI*2; // periodic, so the texture tiles without seams
-    const t=kind==='stripe'?u*2+Math.sin(v)*.15:Math.sin(u+Math.sin(v*2)*1.3)+Math.sin(v*1+Math.cos(u*2)*1.1)*.9+Math.sin((u+v)*1+.7)*.6;
-    const c2=new THREE.Color().setHSL(((t*.16)%1+1)%1,sat/100,lit/100), k=(j*n+i)*4;
-    d[k]=c2.r*255; d[k+1]=c2.g*255; d[k+2]=c2.b*255; d[k+3]=255; }
-  x.putImageData(im,0,0);
-  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.MirroredRepeatWrapping; t.encoding=THREE.sRGBEncoding; swirlCache[kind]=t; return t; }
-function holoOverlay(geo,mask,kind){
-  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,toneMapped:false,
-    uniforms:{mask:{value:mask},holo:{value:holoSwirl(kind==='stripe'?'stripe':kind==='oil'?'oil':'swirl')},light:holoLight,strength:{value:kind==='crystal'||kind==='sand'?.7:.85}},
-    vertexShader:`varying vec2 vUv; varying vec3 vView; varying vec3 vN;
-      void main(){ vUv=uv; vec4 wp=modelMatrix*vec4(position,1.); vView=normalize(cameraPosition-wp.xyz); vN=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*wp; }`,
-    fragmentShader:`uniform sampler2D mask, holo; uniform float light, strength; varying vec2 vUv; varying vec3 vView; varying vec3 vN;
+// Holographic foil, after holospot by Dmitry Kurash (MIT, https://github.com/dmitrykurash/holospot): instead of a moving
+// gradient, every pixel works out which wavelengths its grooves send toward the eye from each light (grating equation
+// lambda = d·|(L+V)·g|/m, bright only near the plane across the grooves). The groove field gives the foil its look.
+const HOLO={kp:{value:new THREE.Vector3()},kc:{value:new THREE.Color()},fp:{value:new THREE.Vector3()},fc:{value:new THREE.Color()},
+  pp:{value:new THREE.Vector3()},pc:{value:new THREE.Color()},ec:{value:new THREE.Color()},side:{value:0}};
+const HOLO_KIND={fine:0,stripe:1,crystal:2,sand:3,oil:4};
+function holoOverlay(geo,mask,kind,sizeMm,tint){
+  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    uniforms:Object.assign({mask:{value:mask},kind:{value:HOLO_KIND[kind]||0},size:{value:new THREE.Vector2(...sizeMm)},tint:{value:tint}},HOLO),
+    vertexShader:`varying vec2 vUv; varying vec3 vW, vN, vT, vB;
+      void main(){ vUv=uv; vec4 wp=modelMatrix*vec4(position,1.); vW=wp.xyz; mat3 M=mat3(modelMatrix);
+        vN=normalize(M*normal); vT=normalize(M*vec3(1.,0.,0.)); vB=normalize(M*vec3(0.,0.,-1.)); gl_Position=projectionMatrix*viewMatrix*wp; }`,
+    fragmentShader:`uniform sampler2D mask; uniform int kind; uniform vec2 size; uniform vec3 tint, kp, kc, fp, fc, pp, pc, ec; uniform float side;
+      varying vec2 vUv; varying vec3 vW, vN, vT, vB;
+      float h1(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+      vec2 h2(vec2 p){ return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453); }
+      float lobe(float x,float m,float a,float b){ float t=(x-m)/(x<m?a:b); return exp(-.5*t*t); }
+      vec3 spec(float l){ // wavelength (nm) to linear sRGB: CIE 1931 multi-lobe fit (Wyman, Sloan & Shirley 2013)
+        float X=1.056*lobe(l,599.8,37.9,31.)+.362*lobe(l,442.,16.,26.7)-.065*lobe(l,501.1,20.4,26.2);
+        float Y=.821*lobe(l,568.8,46.9,40.5)+.286*lobe(l,530.9,16.3,31.1);
+        float Z=1.217*lobe(l,437.,11.8,36.)+.681*lobe(l,459.,26.,13.8);
+        return max(mat3(3.2406,-.9689,.0557,-1.5372,1.8758,-.2040,-.4986,.0415,1.057)*vec3(X,Y,Z),0.); }
+      // diffracted orders 1-3 from one light: wavelength from the groove-normal part of L+V, lobe from the part along the grooves
+      vec3 orders(vec3 L,vec3 V,vec3 n,vec3 g,vec3 t,float d,float fan){
+        if(dot(L,n)<=0.||dot(V,n)<=0.) return vec3(0.);
+        vec3 H=L+V; float qt=dot(H,t), w=exp(-.5*qt*qt/(fan*fan)); if(w<.002) return vec3(0.);
+        float qg=abs(dot(H,g)); vec3 c=vec3(0.);
+        for(int m=1;m<=3;m++){ float l=d*qg/float(m); if(l>370.&&l<790.) c+=(spec(l-9.)+spec(l)+spec(l+9.))/(3.*float(m*m)); }
+        return c*w; }
       void main(){ float a=texture2D(mask,vUv).g; if(a<.25) discard;
-        float facing=max(dot(vView,vN),0.);
-        vec2 shift=vView.xz*.9+vec2(facing*.6);           // colours slide as the viewing angle changes
-        vec3 c=texture2D(holo,vUv*1.4+shift).rgb;
-        float alpha=strength*(.55+.45*pow(1.-facing,1.5))*a;  // stronger at grazing angles
-        gl_FragColor=linearToOutputTexel(vec4(c*light,alpha)); }`});
+        vec2 p=vUv*size, gd=vec2(-.5,.866); float d=1000., amp=1.; vec2 tilt=vec2(0.);
+        if(kind==1){ float s=floor(p.x/6.), an=h1(vec2(s,3.))*3.1416; gd=vec2(cos(an),sin(an)); d=900.+300.*h1(vec2(s,7.)); }        // multi stripe
+        else if(kind==2){ vec2 c=p/2.5, i=floor(c), f=fract(c), id=i; float md=9.;                                              // cracked-ice shards
+          for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 o=vec2(x,y), r=o+h2(i+o)*.9-f; float q=dot(r,r); if(q<md){ md=q; id=i+o; } }
+          float an=h1(id)*3.1416, k=h1(id+5.); gd=vec2(cos(an),sin(an)); d=k<.33?1150.:k<.66?1080.:870.; tilt=(h2(id+9.)-.5)*.035; }
+        else if(kind==3){ vec2 id=floor(p/.3); float an=h1(id)*3.1416; gd=vec2(cos(an),sin(an)); d=800.+600.*h1(id+2.); tilt=(h2(id+4.)-.5)*.14; amp=1.6; } // glitter flakes
+        else if(kind==4){ float an=1.6*(sin(p.x*.08+sin(p.y*.05)*2.)+cos(p.y*.07+sin(p.x*.04)*1.7)); gd=vec2(cos(an),sin(an)); d=1100.; } // oil: turning grooves
+        vec3 T=normalize(vT), B=normalize(vB), n=normalize(normalize(vN)+tilt.x*T+tilt.y*B), g=normalize(gd.x*T+gd.y*B), t=cross(n,g), V=normalize(cameraPosition-vW);
+        vec3 c=kc*orders(normalize(kp-vW),V,n,g,t,d,.12)+fc*orders(normalize(fp),V,n,g,t,d,.12)+pc*orders(normalize(pp-vW),V,n,g,t,d,.12);
+        for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) c+=ec*.3*orders(normalize(vec3(float(i)*12.,29.,float(j)*12.)-vW),V,n,g,t,d,.25); // ceiling panel
+        vec3 sp=side>.5?vec3(-49.,8.,0.):vec3(0.,8.,-49.);
+        for(int i=-1;i<=1;i++) c+=ec*.2*orders(normalize(sp+(side>.5?vec3(0.,0.,float(i)*14.):vec3(float(i)*14.,0.,0.))-vW),V,n,g,t,d,.22); // wall panel
+        c+=ec*.22*(.6+.4*pow(1.-max(dot(V,n),0.),2.)); // zeroth order: the foil mirrors the bright room, a silver sheen under the colours
+        gl_FragColor=linearToOutputTexel(vec4(c*tint*amp*.8,a)); }`});
   const o=new THREE.Mesh(geo.clone(),m); o.position.y=.004; return o; }
-// Holographic foils: rainbow flecks or bands, drawn once per kind
-const holoCache={};
-function holoTex(kind,base){
-  const key=kind+base; if(holoCache[key]) return holoCache[key];
-  const n=1024, c=newCanvas(n,n), x=c.getContext('2d'); x.fillStyle='#'+new THREE.Color(base).multiplyScalar(.7).getHexString(); x.fillRect(0,0,n,n); let r=97531; const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
-  if(kind==='stripe'||kind==='oil'){ for(let i=0;i<n;i+=2){ const h=kind==='oil'?(Math.sin(i*.02)*60+Math.sin(i*.007)*120+200)%360:(i/n*1440)%360; x.fillStyle=`hsla(${h},95%,58%,.8)`; if(kind==='oil'){ x.beginPath(); x.ellipse(n/2+Math.sin(i*.01)*200,n/2,n*.7-i*.3,Math.max(4,i*.4),Math.sin(i*.003),0,7); x.fill(); } else x.fillRect(i,0,2,n); } }
-  else { const cnt=kind==='crystal'?1500:kind==='sand'?14000:5000; for(let i=0;i<cnt;i++){ x.fillStyle=`hsl(${rnd()*360},95%,${50+rnd()*30}%)`;
-    const s=kind==='crystal'?12+rnd()*22:kind==='sand'?3+rnd()*4:2; if(kind==='fine') x.fillRect(0,rnd()*n,n,2); else { x.save(); x.translate(rnd()*n,rnd()*n); x.rotate(rnd()*3); x.fillRect(-s/2,-s/2,s,s*(kind==='crystal'?.8:1)); x.restore(); } } }
-  const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=MAXANI; holoCache[key]=t; return t; }
+// keep the hologram lights in step with the scene lights (called from setLight)
+function syncHolo(L,kc){
+  HOLO.kp.value.copy(key.position); HOLO.kc.value.copy(key.color).multiplyScalar(key.intensity);
+  HOLO.fp.value.copy(fill.position); HOLO.fc.value.copy(fill.color).multiplyScalar(fill.intensity);
+  HOLO.pp.value.copy(candle.position).add(flame.position); HOLO.pc.value.copy(flame.color).multiplyScalar(candle.visible?flame.intensity*.6:0);
+  HOLO.ec.value.copy(kc).multiplyScalar(L.e*S.bright/100); HOLO.side.value=L.side?1:0; }
 const PAPERS={uncoated:['Uncoated offset','Natural feel, writes well, colours softer',.95,0,0,'fine',.004],
   matte:['Matte coated','Smooth, no glare, crisp colours',.72,0,0,'fine',.002],
   silk:['Silk / satin','Soft sheen, the safe choice for menus',.45,.15,0,'',0],
@@ -736,7 +753,8 @@ const cv=$('cv');
 THREE.ColorManagement.legacyMode=false; // hex colours are sRGB; without this every cover colour renders far too light
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});
 R.outputEncoding=THREE.sRGBEncoding; R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1;
-R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap; R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap; R.setPixelRatio(Math.min(devicePixelRatio,1.5));
+R.shadowMap.autoUpdate=false; // shadow maps are redrawn only when something casts differently, not when only the camera moves
 const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(32,1,.5,600);
 const pmrem=new THREE.PMREMGenerator(R);
 const MAXANI=R.capabilities.getMaxAnisotropy();
@@ -771,6 +789,47 @@ function procTex(kind,col){
   texCache.set(id,t); return t;
 }
 
+// Normal maps for the cover materials, generated once: a tileable height field (leather pebble grain, linen weave,
+// wood grain) turned into normals. Each tile stands for a real size in mm, so the grain keeps its scale on any cover.
+const NORMAL_TILE={leather:20,linen:9,wood:60}, normalCache={};
+function normalTex(kind){
+  if(normalCache[kind]) return normalCache[kind];
+  const n=512, h=new Float32Array(n*n); let seed=24681; const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const wrap=(x,y)=>((y+n)%n)*n+((x+n)%n);
+  if(kind==='leather'){ // pebbles: many soft domes of varied size, plus a slow wrinkle
+    for(let i=0;i<5200;i++){ const cx=r()*n, cy=r()*n, rad=3+r()*6.5, amp=.6+r()*.6;
+      for(let y=-rad;y<=rad;y++) for(let x=-rad;x<=rad;x++){ const d=(x*x+y*y)/(rad*rad); if(d<1) h[wrap(Math.round(cx+x),Math.round(cy+y))]+=amp*(1-d)*(1-d); } }
+    for(let y=0;y<n;y++) for(let x=0;x<n;x++) h[y*n+x]+=.6*Math.sin((x+y*.7)/n*Math.PI*6+Math.sin(y/n*Math.PI*4)*1.5); }
+  else if(kind==='linen'){ // over-under weave with uneven threads
+    const th=8, wob=Array.from({length:n/th},()=>.75+r()*.5);
+    for(let y=0;y<n;y++) for(let x=0;x<n;x++){ const cx=Math.floor(x/th), cy=Math.floor(y/th), fx=(x%th)/th, fy=(y%th)/th, over=(cx+cy)%2;
+      const warp=Math.sin(fx*Math.PI)*wob[cx], weft=Math.sin(fy*Math.PI)*wob[cy]; h[y*n+x]=over?warp+.35*weft:weft+.35*warp; } }
+  else { // wood: stretched rings with knots of noise
+    for(let y=0;y<n;y++){ const ph=Math.sin(y/n*Math.PI*2*3)*12; for(let x=0;x<n;x++) h[y*n+x]=Math.sin((y+ph+Math.sin(x/n*Math.PI*4)*6)/n*Math.PI*2*28)*.5+r()*.15; } }
+  const c=newCanvas(n,n), x=c.getContext('2d'), im=x.createImageData(n,n), d=im.data, k={leather:2.2,linen:1.6,wood:1.1}[kind];
+  for(let y=0;y<n;y++) for(let X=0;X<n;X++){ const ax=(h[wrap(X-1,y)]-h[wrap(X+1,y)])*k, ay=(h[wrap(X,y+1)]-h[wrap(X,y-1)])*k, l=Math.hypot(ax,ay,1), j=(y*n+X)*4;
+    d[j]=(ax/l*.5+.5)*255; d[j+1]=(ay/l*.5+.5)*255; d[j+2]=(1/l*.5+.5)*255; d[j+3]=255; }
+  x.putImageData(im,0,0); const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=MAXANI; return normalCache[kind]=t; }
+// A cover board with rounded corners and softly rounded edges (a box reads as a block, not a book).
+function boardGeo(w,t,h,rc){ const s=new THREE.Shape(), x0=-w/2, y0=-h/2, r=Math.max(.001,Math.min(rc,w/4,h/4)), bt=Math.min(t*.32,.07);
+  s.moveTo(x0+r,y0); s.lineTo(x0+w-r,y0); s.quadraticCurveTo(x0+w,y0,x0+w,y0+r); s.lineTo(x0+w,y0+h-r); s.quadraticCurveTo(x0+w,y0+h,x0+w-r,y0+h);
+  s.lineTo(x0+r,y0+h); s.quadraticCurveTo(x0,y0+h,x0,y0+h-r); s.lineTo(x0,y0+r); s.quadraticCurveTo(x0,y0,x0+r,y0);
+  const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(.001,t-2*bt),bevelEnabled:true,bevelThickness:bt,bevelSize:bt*.9,bevelSegments:3,curveSegments:8});
+  g.translate(0,0,-(t-2*bt)/2); g.rotateX(-Math.PI/2); // thickness along y, as the boxes it replaces
+  // regroup the triangles: 0 = top face, 1 = bottom face, 2 = edges and bevels; faces get one UV square over the board,
+  // edges run their UV along the outline so the texture is not smeared across the thin side
+  const pa=g.attributes.position.array, na=g.attributes.normal.array, buckets=[[],[],[]];
+  for(let q=0;q<pa.length/9;q++){ const ny=(na[q*9+1]+na[q*9+4]+na[q*9+7])/3; buckets[ny>.9?0:ny<-.9?1:2].push(q); }
+  const out=new THREE.BufferGeometry(), P2=[], N2=[], UV=[]; let start=0;
+  buckets.forEach((list,gi)=>{ for(const q of list) for(let v=0;v<3;v++){ const i=q*9+v*3, x=pa[i], y=pa[i+1], z=pa[i+2]; P2.push(x,y,z); N2.push(na[i],na[i+1],na[i+2]);
+      if(gi<2) UV.push((x+w/2)/w,(-z+h/2)/h); else UV.push((x-z)/w,(y+t/2)/w); }
+    out.addGroup(start,list.length*3,gi); start+=list.length*3; });
+  out.setAttribute('position',new THREE.Float32BufferAttribute(P2,3)); out.setAttribute('normal',new THREE.Float32BufferAttribute(N2,3)); out.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));
+  g.dispose(); return out; }
+// Paper edges between the printed faces, so a closed book shows its stack of sheets
+const hiddenMat=new THREE.MeshBasicMaterial({visible:false}), edgeMats=[0xf3f0e8,0xece8df,0xf7f5ef].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.95}));
+let sheetT=.02;
+
 // Environment for reflections, one per light preset
 const envCache=new Map();
 function envFor(id){
@@ -793,7 +852,7 @@ function setLight(id){
   candle.visible=!!L.p; flame.intensity=(L.p||0)*br; flame.color.copy(kelvin(1800));
   candle.position.set(geo.W*U*1.35+4,0,-geo.H*U*.25);
   R.toneMappingExposure=L.spot||L.p?1.15:1;
-  holoLight.value=clamp((L.a*1.1+L.s*.35+(L.p||0)*.2)*br,.12,1);
+  syncHolo(L,kc);
   $('lightName').textContent=LIGHTS[id][0];
 }
 
@@ -830,10 +889,15 @@ function paperMat(p,flip){
 function coverMats(){
   const kind=prod().wood&&S.mat!=='paper'?'wood':S.mat==='paper'?'leather':S.mat;
   const t=procTex(kind).clone(); t.needsUpdate=true; t.repeat.set(1.5,1.5);
+  const nt=normalTex(kind).clone(); nt.needsUpdate=true; const cw=(geo.W+8)/NORMAL_TILE[kind], ch=(geo.H+8)/NORMAL_TILE[kind]; nt.repeat.set(cw,ch);
   const rough={leather:.55,linen:.95,wood:.6}[kind];
-  const m=new THREE.MeshPhysicalMaterial({color:new THREE.Color(S.color).multiplyScalar(1.18),map:t,roughness:rough,bumpMap:t,bumpScale:kind==='linen'?.04:.025,sheen:kind==='linen'?.6:0,sheenColor:new THREE.Color(S.color).lerp(new THREE.Color(1,1,1),.4),clearcoat:kind==='leather'?.25:0,clearcoatRoughness:.5});
+  const m=new THREE.MeshPhysicalMaterial({color:new THREE.Color(S.color).multiplyScalar(1.18),map:t,roughness:rough,normalMap:nt,normalScale:new THREE.Vector2(...Array(2).fill(kind==='wood'?.3:kind==='leather'?.22:.5)),sheen:kind==='linen'?.6:0,sheenColor:new THREE.Color(S.color).lerp(new THREE.Color(1,1,1),.4),clearcoat:kind==='leather'?.25:0,clearcoatRoughness:.5});
   const inner=m.clone(); inner.color=m.color.clone().multiplyScalar(.88);
-  return {outer:m,inner};
+  if(kind==='leather'){ inner.normalScale=new THREE.Vector2(.05,.05); inner.roughness=.92; inner.clearcoat=0; inner.sheen=.9; inner.sheenRoughness=.7;
+    inner.sheenColor=new THREE.Color(S.color).lerp(new THREE.Color(1,1,1),.25); inner.color=new THREE.Color(S.color).multiplyScalar(1.05); } // soft inside, velvety under light
+  // cut edges: sealed and painted smooth, a shade darker than the face (no grain or mottling smeared along them)
+  const edge=new THREE.MeshPhysicalMaterial({color:new THREE.Color(S.color).multiplyScalar(kind==='leather'?.62:.8),roughness:kind==='leather'?.42:.85,clearcoat:kind==='leather'?.3:0,clearcoatRoughness:.4});
+  return {outer:m,inner,edge};
 }
 const metal=new THREE.MeshStandardMaterial({color:0xc9c3b8,metalness:1,roughness:.3});
 const pvc=()=>new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.08,roughness:.08,clearcoat:1,clearcoatRoughness:.05,metalness:0,depthWrite:false,side:THREE.DoubleSide});
@@ -861,13 +925,13 @@ function decalMesh(w,h){
     const inv=newCanvas(c.width,c.height), ix=inv.getContext('2d'); ix.fillStyle='#fff'; ix.fillRect(0,0,c.width,c.height); ix.drawImage(a,0,0); // white where the mark is
     const at=new THREE.CanvasTexture(inv);
     const x=F[6]||{}, col=S.finish==='deboss'?new THREE.Color(S.color).multiplyScalar(.45):x.clear?new THREE.Color(S.color).multiplyScalar(1.12):new THREE.Color(F[1]);
-    m=new THREE.MeshPhysicalMaterial({color:x.holo?0xffffff:col,metalness:F[2],roughness:F[3],alphaMap:at,transparent:true,alphaTest:.25,clearcoat:F[2]||x.clear?.6:0,clearcoatRoughness:x.clear?.02:.1,envMapIntensity:1.4});
-    if(x.holo){ if(x.holo==='crystal'||x.holo==='sand') m.map=holoTex(x.holo,F[1]); m.iridescence=1; m.iridescenceIOR=1.7; m.iridescenceThicknessRange=[150,900];
+    m=new THREE.MeshPhysicalMaterial({color:col,metalness:F[2],roughness:F[3],alphaMap:at,transparent:true,alphaTest:.25,clearcoat:F[2]||x.clear?.6:0,clearcoatRoughness:x.clear?.02:.1,envMapIntensity:1.4});
+    if(x.holo){ if(x.holo==='oil'){ m.iridescence=1; m.iridescenceIOR=1.7; m.iridescenceThicknessRange=[150,900]; } // oil slick is also a thin film
       holoOv=x.holo; m.userData.mask=at; }
     if(x.clear) m.clearcoat=1;
   }
   const ar=c.height/c.width; let pw=sz, ph=sz*ar; if(ph>h*.9){ ph=h*.9; pw=ph/ar; } // a tall logo is limited by the cover height
-  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(pw,ph).rotateX(-Math.PI/2),m); mesh.position.set(S.logoX/100*w,0,(S.logoY/100-.5)*h); mesh.receiveShadow=true; mesh.userData={w,h,sz:pw}; if(holoOv) mesh.add(holoOverlay(mesh.geometry,m.userData.mask,holoOv)); return mesh;
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(pw,ph).rotateX(-Math.PI/2),m); mesh.position.set(S.logoX/100*w,0,(S.logoY/100-.5)*h); mesh.receiveShadow=true; mesh.userData={w,h,sz:pw,ls:S.logoSize}; if(holoOv){ const tc=new THREE.Color(F[1]), mx=Math.max(tc.r,tc.g,tc.b)||1; mesh.add(holoOverlay(mesh.geometry,m.userData.mask,holoOv,[pw/U,ph/U],tc.multiplyScalar(1/mx))); } return mesh;
 }
 function stitchMesh(w,h,inset){
   if(!S.stitch||S.mat==='wood'||prod().wood) return null;
@@ -885,7 +949,9 @@ const anims=new Set();
 function leafGroup(){ const g=new THREE.Group(); book.add(g); return g; }
 function sheetMeshes(g,w,h,front,back,dir=1,x0=0){
   const geoP=new THREE.PlaneGeometry(w,h).rotateX(-Math.PI/2).translate(dir*(x0+w/2),0,0);
-  const f=new THREE.Mesh(geoP,front), b=new THREE.Mesh(geoP,back); f.castShadow=b.castShadow=true; f.receiveShadow=b.receiveShadow=true; g.add(f,b); return [f,b];
+  const f=new THREE.Mesh(geoP,front), b=new THREE.Mesh(geoP,back); f.castShadow=b.castShadow=true; f.receiveShadow=b.receiveShadow=true; g.add(f,b);
+  const em=edgeMats[g.children.length%3], e=new THREE.Mesh(new THREE.BoxGeometry(w,Math.max(sheetT*.92,.006),h).translate(dir*(x0+w/2),0,0),[em,em,hiddenMat,hiddenMat,em,em]); g.add(e); // the sheet's cut edges
+  return [f,b];
 }
 function addLeaf(g,y0,y1,fold,extra){ const L={g,y0,y1,fold,a:0,from:0,to:0,t0:0,dur:0,...extra}; leaves.push(L); place(L); return L; }
 function place(L){ const t=Math.abs(L.a/Math.PI); L.g.rotation[L.ax||'z']=L.a; L.g.position.y=lerp(L.y0,L.y1,t)+Math.sin(t*Math.PI)*(L.lift||geo.W*U*.06); }
@@ -895,10 +961,11 @@ function holeDots(g,w,h,dir,n,xmm,yTop,yBot){ // punched holes on both faces
 }
 
 function buildBook(){
-  if(book){ scene.remove(book); book.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material){ for(const m of [].concat(o.material)){ for(const t of [m.map,m.alphaMap,m.uniforms&&m.uniforms.holo.value]) if(t&&!isPageTex(t)&&!isCached(t)) t.dispose(); m.dispose(); } } }); }
+  if(book){ scene.remove(book); book.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material){ for(const m of [].concat(o.material)){ if(m===hiddenMat||edgeMats.includes(m)) continue; for(const t of [m.map,m.alphaMap,m.normalMap,m.uniforms&&m.uniforms.mask&&m.uniforms.mask.value]) if(t&&!isPageTex(t)&&!isCached(t)) t.dispose(); m.dispose(); } } }); }
   decal=null; book=new THREE.Group(); scene.add(book); leaves=[]; steps=[]; hw=[];
   const P=prod(), W=geo.W*U, H=geo.H*U, n=pages.length;
   const gsm=+S.gsm, tp=Math.max(.012,gsm/1000*1.15*U*10)*(P.id==='sleeve'?3:1); // ~0.115 mm per 100 gsm; sleeves add PVC
+  sheetT=tp/(P.id==='sleeve'?3:1);
   
   const cm=coverMats(), m=P.cover?(P.wood?6:4)*U:0, ct=P.cover?(P.wood?6:2.6)*U:0;
   const pairs=[]; let list=[];
@@ -915,12 +982,12 @@ function buildBook(){
   const inner=P.id==='corners'?0:pairs.length, base=ct, top=base+inner*tp;
   // back cover (static, right)
   if(P.cover){
-    const bc=new THREE.Mesh(new THREE.BoxGeometry(W+m,ct,H+2*m),[cm.outer,cm.outer,cm.inner,cm.outer,cm.outer,cm.outer]);
+    const bc=new THREE.Mesh(boardGeo(W+m,ct,H+2*m,2.5*U),[cm.inner,cm.outer,cm.edge]); // its top faces the pages
     bc.position.set((W+m)/2,ct/2,0); bc.castShadow=bc.receiveShadow=true; book.add(bc);
     const st=stitchMesh(W+m,H+2*m,4*U); if(st){ st.rotation.x=Math.PI; st.position.set(0,-ct/2-.006,0); bc.add(st); }
     if(P.id==='corners') cornerInsert(book,W,H,PM(list[1]),ct+.012,1,cm);
     // front cover leaf
-    const g=leafGroup(), fc=new THREE.Mesh(new THREE.BoxGeometry(W+m,ct,H+2*m),[cm.outer,cm.outer,cm.outer,cm.inner,cm.outer,cm.outer]);
+    const g=leafGroup(), fc=new THREE.Mesh(boardGeo(W+m,ct,H+2*m,2.5*U),[cm.outer,cm.inner,cm.edge]); // outside up when closed
     fc.position.x=(W+m)/2; fc.castShadow=fc.receiveShadow=true; g.add(fc);
     const st2=stitchMesh(W+m,H+2*m,4*U); if(st2){ st2.position.y=ct/2+.006; g.add(st2); }
     const dm=decalMesh(W+m,H+2*m); if(dm){ dm.position.y=ct/2+.012; g.add(dm); decal=dm; }
@@ -965,7 +1032,7 @@ function cornerInsert(parent,W,H,p,y,side,cm){
 }
 function buildClip(W,H,list,cm){
   const t=.8, m=1.2;
-  const board=new THREE.Mesh(new THREE.BoxGeometry(W+2*m,t,H+2*m+3),cm.outer); board.position.set(W/2,t/2,-1.5); board.castShadow=board.receiveShadow=true; book.add(board);
+  const board=new THREE.Mesh(boardGeo(W+2*m,t,H+2*m+3,3*U),[cm.outer,cm.outer,cm.edge]); board.position.set(W/2,t/2,-1.5); board.castShadow=board.receiveShadow=true; book.add(board);
   const g=leafGroup(); sheetMeshes(g,W,H,paperMat(pages[list[0]]||null,false),paperMat(null,true)); g.position.x=0;
   addLeaf(g,t+.02,t+.02,0,{clip:true});
   const clip=new THREE.Group(), plate=new THREE.Mesh(new THREE.BoxGeometry(W*.42,.18,3),metal); plate.position.y=.35; const roll=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,W*.36,20).rotateZ(Math.PI/2),metal); roll.position.set(0,.6,-1.1);
@@ -1005,7 +1072,7 @@ function buildFold(W,H,tp){
 }
 const openStep=()=>Math.max(1,steps.findIndex(s=>s.open));
 const isPageTex=t=>{ for(const e of pageTex.values()) if(e.f===t||e.b===t) return true; return false; };
-const isCached=t=>{ for(const v of texCache.values()) if(v===t) return true; return Object.values(holoCache).includes(t)||Object.values(swirlCache).includes(t); };
+const isCached=t=>{ for(const v of texCache.values()) if(v===t) return true; return false; };
 
 // ═══ Views & animation ═══════════════════════════════════════
 const maxView=()=>Math.max(0,steps.length-1);
@@ -1114,7 +1181,7 @@ function toggleRotate(){ C.auto=!C.auto; $('rotBtn').setAttribute('aria-pressed'
 
 // ═══ Render loop (draws only when something changes) ═════════
 let dirty=true, compare=false;
-const need=()=>{ dirty=true; };
+let shadowDirty=true; const need=()=>{ dirty=true; shadowDirty=true; };
 function resize(){ const r=cv.getBoundingClientRect(); if(!r.width) return; R.setSize(r.width,r.height,false); cam.aspect=r.width/r.height; cam.updateProjectionMatrix(); need(); }
 new ResizeObserver(resize).observe(cv);
 function frame(now){ requestAnimationFrame(frame); draw(now); }
@@ -1124,14 +1191,16 @@ function draw(now){
   for(const L of anims){ const k=L.dur?clamp((now-L.t0)/L.dur,0,1):1; if(now<L.t0){ moving=true; continue; } L.a=lerp(L.from,L.to,ease(k)); place(L); if(k>=1) anims.delete(L); else moving=true; }
   if(anims.size||moving) syncHw();
   if(clipAnim){ const k=clamp((now-clipAnim.t0)/500,0,1), L=leaves[0]; if(k>.5&&!clipAnim.swap){ clipAnim.set(); clipAnim.swap=true; } L.g.position.y=L.y0+Math.sin(k*Math.PI)*1.2; L.g.position.x=Math.sin(k*Math.PI)*geo.W*U*.6; if(k>=1){ L.g.position.x=0; clipAnim=null; } moving=true; }
+  const objMoving=moving; // pages or covers turning: their shadows move too
   if(updateCam(now)) moving=true;
   const flick=LIGHTS[compare?S.cmpA:S.light][2].p&&!REDUCED;
   if(flick){ flame.intensity=LIGHTS.candle[2].p*S.bright/100*(.85+Math.sin(now*.011)*.06+Math.sin(now*.037)*.05+Math.random()*.04); moving=true; }
   if(!dirty&&!moving) return; dirty=false;
+  if(objMoving||shadowDirty){ R.shadowMap.needsUpdate=true; shadowDirty=false; }
   if(!compare){ R.setScissorTest(false); setLight(S.light); R.render(scene,cam); return; }
   const w=R.domElement.width/R.getPixelRatio(), h=R.domElement.height/R.getPixelRatio();
   cam.aspect=(w/2)/h; cam.updateProjectionMatrix(); R.setScissorTest(true);
-  for(const [i,id] of [[0,S.cmpA],[1,S.cmpB]]){ setLight(id); R.setViewport(i*w/2,0,w/2,h); R.setScissor(i*w/2,0,w/2,h); R.render(scene,cam); }
+  for(const [i,id] of [[0,S.cmpA],[1,S.cmpB]]){ setLight(id); R.shadowMap.needsUpdate=true; R.setViewport(i*w/2,0,w/2,h); R.setScissor(i*w/2,0,w/2,h); R.render(scene,cam); }
   R.setScissorTest(false); R.setViewport(0,0,w,h); cam.aspect=w/h; cam.updateProjectionMatrix();
 }
 requestAnimationFrame(frame);
@@ -1317,7 +1386,12 @@ $('gfUse').onclick=async()=>{ const n=$('gfName').value.trim().replace(/\s+/g,' 
   if(ok){ $('gfName').value=''; renderFonts(); toast((local||gname)+(local?' (installed font)':' (Google font)')+' is on the cover.','ok'); }
   else toast(navigator.onLine===false?`“${n}” is not installed on this computer, and Google fonts need the internet.`:`No installed or Google font called “${n}”.`,'err'); };
 $('gfName').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('gfUse').click(); } }); $('foilChips').onclick=e=>{ const b=e.target.closest('[data-f]'); if(b) set('finish',b.dataset.f,'cover'); };
-let lsT; for(const k of ['logoSize','logoX','logoY','textSize']) $(k).oninput=e=>{ S[k]=+e.target.value; $('logoSizeOut').textContent=S.logoSize+'% of the cover width'; $('textSizeOut').textContent=S.textSize+'%'; save(); clearTimeout(lsT); lsT=setTimeout(buildBook,60); };
+// Moving the logo only moves its mesh; a new size scales it at once and rebuilds the sharp texture when the slider stops.
+function liveDecal(k){ if(!decal) return false; const u=decal.userData;
+  if(k==='logoX'||k==='logoY'){ decal.position.x=S.logoX/100*u.w; decal.position.z=(S.logoY/100-.5)*u.h; return true; }
+  if(k==='logoSize'){ const f=S.logoSize/(u.ls||S.logoSize); decal.scale.set(f,1,f); return true; } return false; }
+let lsT; for(const k of ['logoSize','logoX','logoY','textSize']) $(k).oninput=e=>{ S[k]=+e.target.value; $('logoSizeOut').textContent=S.logoSize+'% of the cover width'; $('textSizeOut').textContent=S.textSize+'%'; save();
+  const live=liveDecal(k); if(live) need(); clearTimeout(lsT); if(!live||k==='logoSize') lsT=setTimeout(buildBook,live?450:120); };
 $('foldSel').onchange=e=>{ view=0; set('fold',e.target.value,'book'); if(pages.length) setTimeout(()=>goTo(1),300); }; $('coilSel').onchange=e=>set('coil',e.target.value,'cover'); $('pitchSel').onchange=e=>set('pitch',e.target.value,'book');
 $('gsm').onchange=e=>set('gsm',e.target.value); $('hwCount').onchange=e=>set('hw',e.target.value);
 $('bright').oninput=e=>{ S.bright=+e.target.value; save(); need(); }; $('lightAng').oninput=e=>{ S.lightAng=+e.target.value; save(); need(); };

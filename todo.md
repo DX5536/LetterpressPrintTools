@@ -9,6 +9,7 @@ Ideas for new tools and bigger improvements, roughly in order of value for the b
 - [x] **PlateGang**: plate ganging with film PDF export (now PrintNest's Plates mode).
 - [x] **Dielines** (tool 8): stationery templates (envelopes, liners, folded cards, tags, coasters, belly bands, business cards, wrap-around and tapered labels, tickets with stub and perforation) as design and die-maker PDFs plus SVG.
 - [x] **CardPress** (tool 4): letterpress business cards in 3D on cotton papers, ink/foil/blind/emboss, transparent ink on dark paper, plate PDF.
+- [x] **Folio:** blind emboss/deboss and stamped-foil relief, letterpress impression on pages, 2/3/4/6 holes, large metal rings + mechanism, silver/gold corner protectors.
 - [x] **CardPress:** orbit view, R3–R13 corners, custom size, PDF import (colours → plates), edge paint/foil, light-foil warning, phone layout; Folio book-like covers and speed fixes.
 - [x] **Folio:** physically based holographic foils (grating equation per light, after holospot).
 - [x] **Merged:** PlateGang into PrintNest (Plates mode), Preflight into PaintMixer (Check artwork), plus ink usage & cost per colour with Mix to the mixer.

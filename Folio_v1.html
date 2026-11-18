@@ -294,7 +294,8 @@ kbd{font:600 12px var(--font);color:var(--tx);background:var(--s3);border:1px so
     <div class="pb"><div class="cards" id="prodCards"></div>
      <div class="grp" id="foldRow" hidden><label class="f"><span>Fold (Falzart)</span><select id="foldSel"></select></label><p class="hint" id="foldNote"></p></div>
      <div class="grp" id="coilRow" hidden><div class="row2"><label class="f"><span>Coil colour</span><select id="coilSel"></select></label><label class="f"><span>Pitch</span><select id="pitchSel"><option value="3:1">3:1 · 8.47 mm, up to about 14 mm thick</option><option value="2:1">2:1 · 12.7 mm, for thicker books</option></select></label></div><p class="hint" id="pitchNote"></p></div>
-     <div class="grp" id="ringRow" hidden><label class="f"><span>Rings / screws</span><select id="hwCount"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label></div>
+     <div class="grp" id="cornerRow" hidden><label class="f"><span>Corner protectors</span><select id="cornerSel"><option value="none">None</option><option value="silver">Silver metal</option><option value="gold">Gold metal</option></select></label></div>
+     <div class="grp" id="ringRow" hidden><label class="f" id="ringSizeRow"><span>Ring size</span><select id="ringSize"><option value="small">Standard rings</option><option value="large">Large metal rings + mechanism</option></select></label><label class="f"><span>Rings / screws</span><select id="hwCount"><option value="2">2 holes</option><option value="3">3 holes</option><option value="4">4 holes</option><option value="6">6 holes</option></select></label></div>
     </div>
    </section>
 
@@ -327,6 +328,7 @@ kbd{font:600 12px var(--font);color:var(--tx);background:var(--s3);border:1px so
     <div class="ph"><h2>Paper</h2><p>The stock the inner pages are printed on.</p></div>
     <div class="pb">
      <div class="cards" id="paperCards"></div>
+     <label class="f"><span>Letterpress impression</span><select id="press"><option value="none">None (flat print)</option><option value="kiss">Kiss</option><option value="light">Light</option><option value="deep">Deep</option></select></label>
      <label class="f"><span>Weight</span><select id="gsm"><option>90</option><option>120</option><option>150</option><option selected>170</option><option>250</option><option>300</option><option>350</option></select></label>
      <p class="hint" id="paperNote"></p>
     </div>
@@ -468,7 +470,7 @@ const FINISHES={
   hgfine:['Hologram silverfine','#d4d6d8',1,.18,HG,'HG-40',{holo:'fine'}],hgsandfine:['Hologram silver sandfine','#c9cbcd',1,.25,HG,'HG-70',{holo:'sand'}],
   stripe1:['Multi stripe','#c8c8c8',1,.15,HG,'M-01',{holo:'stripe'}],stripe2:['Multi stripe 2','#b8a8d8',1,.15,HG,'M-02',{holo:'stripe'}],
   rainbow:['Rainbow silver','#c6ccd6',1,.2,HG,'RS-01',{holo:'fine'}],oil:['Oil slick','#c9d6e6',1,.15,HG,'RBC5C',{holo:'oil'}],
-  white:['White print','#f2efe8',0,.65,PR,''],deboss:['Blind deboss','',0,.75,PR,''],laser:['Laser engraved','#2b1a10',0,.9,PR,''],color:['Full colour print','',0,.5,PR,'']};
+  white:['White print','#f2efe8',0,.65,PR,''],deboss:['Blind deboss','',0,.75,PR,''],emboss:['Blind emboss','',0,.6,PR,''],laser:['Laser engraved','#2b1a10',0,.9,PR,''],color:['Full colour print','',0,.5,PR,'']};
 // Fonts for cover text. Built-in ones work offline; Google ones load on demand when online.
 const BUILTIN={serif:['Classic serif','Georgia,"Times New Roman",serif','600'],sans:['Modern sans','"Segoe UI",Helvetica,Arial,sans-serif','600'],script:['Script','"Brush Script MT","Segoe Script",cursive','italic 400'],caps:['Spaced capitals','Georgia,serif','500']};
 const GFONTS={'Elegant serif':['Playfair Display','Cormorant Garamond','Libre Baskerville','Bodoni Moda','Lora','Marcellus'],
@@ -527,7 +529,7 @@ function swatchCss(k){ const F=FINISHES[k], x=F[6]||{};
   if(x.holo==='stripe'||x.holo==='oil'||k==='rainbow') return 'linear-gradient(135deg,#f35 0%,#fc3 20%,#3d6 40%,#3cf 60%,#93f 80%,#f6c 100%)';
   if(x.holo) return `radial-gradient(circle at 30% 30%,#fff 0 6%,transparent 7%),radial-gradient(circle at 70% 60%,#9ff 0 5%,transparent 6%),radial-gradient(circle at 45% 75%,#f9f 0 5%,transparent 6%),conic-gradient(from 30deg,${F[1]},#e6f,#6ef,${F[1]},#fe6,${F[1]})`;
   if(x.clear) return 'linear-gradient(160deg,rgba(255,255,255,.85),rgba(255,255,255,.15) 45%,rgba(255,255,255,.7) 55%,rgba(255,255,255,.1))';
-  if(!F[1]) return k==='deboss'?'linear-gradient(135deg,#555,#888)':'conic-gradient(#e33,#fc3,#3c6,#39f,#c3f,#e33)';
+  if(!F[1]) return k==='deboss'?'linear-gradient(135deg,#555,#888)':k==='emboss'?'linear-gradient(315deg,#555,#999)':'conic-gradient(#e33,#fc3,#3c6,#39f,#c3f,#e33)';
   const c=new THREE.Color(F[1]), d='#'+c.clone().multiplyScalar(.45).getHexString(), l='#'+c.clone().lerp(new THREE.Color(1,1,1),F[3]>.4?.15:.55).getHexString();
   return F[2]?`linear-gradient(180deg,${d} 0%,${F[1]} 35%,${l} 50%,${F[1]} 62%,${d} 100%)`:F[1]; }
 // Holographic overlay: a pastel rainbow (soft swirls, or straight bands for stripe foils) that slides with the
@@ -615,9 +617,10 @@ const COILS={silver:['Silver wire',0xc9c6c0,1,.3],black:['Black',0x161616,.2,.45
 // ═══ State ═══════════════════════════════════════════════════
 const S={product:'sleeve',size:'auto',orient:'auto',bleed:'auto',cw:210,ch:297,mat:'leather',color:'#3a281e',stitch:true,stitchColor:'#e8dcc0',
   text:'MENU',font:'serif',finish:'gold',logoSize:45,logoY:40,logoX:50,textSize:100,paper:'silk',gsm:'170',light:'restaurant',bright:100,lightAng:-30,table:'darkwood',
-  cmpA:'restaurant',cmpB:'office',hw:'3',fold:'roll',coil:'silver',pitch:'3:1',order:{}};
+  cmpA:'restaurant',cmpB:'office',press:'none',ringSize:'small',corners:'none',hw:'3',fold:'roll',coil:'silver',pitch:'3:1',order:{}};
 const SAVE_KEY='folio_settings_v1';
 try{ const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); if(d&&typeof d==='object') for(const k in S) if(k in d&&typeof d[k]===typeof S[k]) S[k]=d[k]; }catch(e){}
+if(!['none','kiss','light','deep'].includes(S.press)) S.press='none'; if(!['small','large'].includes(S.ringSize)) S.ringSize='small'; if(!['none','silver','gold'].includes(S.corners)) S.corners='none';
 for(const [k,T] of [['light',LIGHTS],['cmpA',LIGHTS],['cmpB',LIGHTS],['paper',PAPERS],['finish',FINISHES],['mat',MATERIALS]]) if(!T[S[k]]) S[k]=Object.keys(T)[k==='light'?1:0];
 if(!['darkwood','oak','cloth','slate','none'].includes(S.table)) S.table='darkwood';
 if(!FOLDS[S.fold]) S.fold='roll'; if(!COILS[S.coil]) S.coil='silver'; if(!['3:1','2:1'].includes(S.pitch)) S.pitch='3:1';
@@ -829,6 +832,13 @@ function boardGeo(w,t,h,rc){ const s=new THREE.Shape(), x0=-w/2, y0=-h/2, r=Math
 // Paper edges between the printed faces, so a closed book shows its stack of sheets
 const hiddenMat=new THREE.MeshBasicMaterial({visible:false}), edgeMats=[0xf3f0e8,0xece8df,0xf7f5ef].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.95}));
 let sheetT=.02;
+// Metal corner protectors: a folded triangle of sheet metal over the outer corners, wrapping both faces of the board.
+const CORNER_MET={silver:new THREE.MeshPhysicalMaterial({color:0xd5d8dc,metalness:1,roughness:.22,clearcoat:.4,envMapIntensity:2.4}),gold:new THREE.MeshPhysicalMaterial({color:0xd1a94e,metalness:1,roughness:.25,clearcoat:.4,envMapIntensity:2.4})};
+function cornerCaps(parent,x,zHalf,y,t){ const mat=CORNER_MET[S.corners]; if(!mat) return; const L=16*U, th=t+.09;
+  for(const sz of [1,-1]){ const sh=new THREE.Shape(); sh.moveTo(0,0); sh.lineTo(-L,0); sh.lineTo(0,L); sh.closePath(); // after the turn flat, +shape y points into the board
+    const g=new THREE.ExtrudeGeometry(sh,{depth:th,bevelEnabled:true,bevelThickness:.025,bevelSize:.03,bevelSegments:2}); g.translate(0,0,-th/2); g.rotateX(-Math.PI/2); // triangle flat on the board
+    const c=new THREE.Mesh(g,mat); c.position.set(x+.03,y,sz*(zHalf+.03)); if(sz<0) c.scale.z=-1; c.castShadow=true; parent.add(c);
+    for(const yy of [th/2+.012,-th/2-.012]){ const r=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.03,14),mat); r.position.set(x-L*.33,y+yy,sz*(zHalf-L*.33)); parent.add(r); } } } // a rivet each side
 
 // Environment for reflections, one per light preset
 const envCache=new Map();
@@ -879,11 +889,24 @@ function cropTex(t,p,flip){
   const fw=p.wMm, fh=p.hMm, b=Math.min(geo.b,(fw-1)/2,(fh-1)/2), sx=(fw-2*b)/fw, sy=(fh-2*b)/fh, ox=b/fw, oy=b/fh;
   t.repeat.set(flip?-sx:sx,sy); t.offset.set(flip?ox+sx:ox,oy); return t;
 }
+// Letterpress on the pages: the inked areas are pressed into the sheet. The page's darkness is the plate; a softened copy
+// becomes the height, turned into a normal map (cached per page and depth). Strongest on soft cotton, as in the press.
+const PRESS={kiss:.6,light:1.6,deep:3.4}, pressCache=new WeakMap();
+function pressTex(p,flip){ const k=PRESS[S.press]; if(!k||!p||!p.canvas) return null; let byDepth=pressCache.get(p.canvas); if(!byDepth) pressCache.set(p.canvas,byDepth={});
+  if(!byDepth[S.press]){ const src=p.canvas, s=Math.min(1,1400/Math.max(src.width,src.height)), w=Math.max(2,Math.round(src.width*s)), h=Math.max(2,Math.round(src.height*s));
+    const c=newCanvas(w,h), x=c.getContext('2d',{willReadFrequently:true}); x.filter=`blur(${(w/700).toFixed(2)}px)`; x.drawImage(src,0,0,w,h); const d=x.getImageData(0,0,w,h).data;
+    const ink=new Float32Array(w*h); for(let i=0;i<w*h;i++){ const l=(.2126*d[i*4]+.7152*d[i*4+1]+.0722*d[i*4+2])/255; ink[i]=Math.min(1,Math.max(0,(.92-l)/.6)); } // paper white = 0, solid ink = 1
+    const n=newCanvas(w,h), nx=n.getContext('2d'), im=nx.createImageData(w,h), o=im.data, g=k*w/900;
+    for(let y=0;y<h;y++) for(let X=0;X<w;X++){ const i=y*w+X, ax=(ink[i+(X<w-1)]-ink[i-(X>0)])*g, ay=(ink[i-(y>0?w:0)]-ink[i+(y<h-1?w:0)])*g, l=Math.hypot(ax,ay,1), j=i*4; // height = -ink
+      o[j]=(ax/l*.5+.5)*255; o[j+1]=(ay/l*.5+.5)*255; o[j+2]=(1/l*.5+.5)*255; o[j+3]=255; }
+    nx.putImageData(im,0,0); byDepth[S.press]=n; }
+  const t=new THREE.CanvasTexture(byDepth[S.press]); t.anisotropy=MAXANI; if(flip){ t.wrapS=THREE.RepeatWrapping; } return cropTex(t,p,flip); }
 function paperMat(p,flip){
   const P=PAPERS[S.paper];
   const m=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:P[2],clearcoat:P[3],clearcoatRoughness:.08,sheen:P[4],sheenColor:new THREE.Color(1,1,1),sheenRoughness:.9,side:flip?THREE.BackSide:THREE.FrontSide});
   if(p) m.map=cropTex(texOf(p.canvas,flip),p,flip); else m.color.set(0xfafaf7);
   if(P[5]){ m.bumpMap=procTex(P[5]); m.bumpScale=P[6]; }
+  const pt=pressTex(p,flip); if(pt){ m.normalMap=pt; const f=S.paper==='cotton'||S.paper==='felt'?1:.7; m.normalScale=new THREE.Vector2(f,f); } // soft stock takes the deepest bite
   return m;
 }
 function coverMats(){
@@ -899,7 +922,7 @@ function coverMats(){
   const edge=new THREE.MeshPhysicalMaterial({color:new THREE.Color(S.color).multiplyScalar(kind==='leather'?.62:.8),roughness:kind==='leather'?.42:.85,clearcoat:kind==='leather'?.3:0,clearcoatRoughness:.4});
   return {outer:m,inner,edge};
 }
-const metal=new THREE.MeshStandardMaterial({color:0xc9c3b8,metalness:1,roughness:.3});
+const metal=new THREE.MeshStandardMaterial({color:0xc9c3b8,metalness:1,roughness:.3,envMapIntensity:2});
 const pvc=()=>new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.08,roughness:.08,clearcoat:1,clearcoatRoughness:.05,metalness:0,depthWrite:false,side:THREE.DoubleSide});
 
 // Logo + cover text into one canvas: alpha = the mark.
@@ -915,8 +938,24 @@ function decalCanvas(){
   let y=0; for(const p of parts){ p.draw(y); y+=p.h+gap; }
   return c;
 }
+// Relief of the cover mark as a normal map: the die pushes a softened copy of the shape into the cover (sign -1, deboss)
+// or up from behind (sign +1, emboss). Foil stamping presses a little too. Returns the normal map and the soft shoulder mask.
+function reliefMaps(mask,sign,soft){ const s=Math.min(1,1024/Math.max(mask.width,mask.height)), w=Math.max(2,Math.round(mask.width*s)), h=Math.max(2,Math.round(mask.height*s));
+  const c=newCanvas(w,h), x=c.getContext('2d'); x.fillStyle='#000'; x.fillRect(0,0,w,h); x.filter=`blur(${Math.max(1,soft*w).toFixed(1)}px)`; x.drawImage(mask,0,0,w,h); x.filter='none';
+  // the shoulder: the mark widened by the blur, at full strength, so the whole slope is drawn
+  const sh=newCanvas(w,h), sx=sh.getContext('2d'); sx.filter=`blur(${Math.max(1,soft*w*1.5).toFixed(1)}px)`; for(let i=0;i<4;i++) sx.drawImage(mask,0,0,w,h); sx.filter='none'; sx.globalCompositeOperation='lighter'; sx.drawImage(sh,0,0); sx.drawImage(mask,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data, H=i=>d[i*4]/255, n=newCanvas(w,h), nx=n.getContext('2d'), im=nx.createImageData(w,h), o=im.data, k=sign*Math.max(2,soft*w)*.9;
+  for(let y=0;y<h;y++) for(let X=0;X<w;X++){ const i=y*w+X, ax=(H(i-(X>0))-H(i+(X<w-1)))*k, ay=(H(i+(y<h-1?w:0))-H(i-(y>0?w:0)))*k, l=Math.hypot(ax,ay,1), j=i*4;
+    o[j]=(ax/l*.5+.5)*255; o[j+1]=(ay/l*.5+.5)*255; o[j+2]=(1/l*.5+.5)*255; o[j+3]=255; }
+  nx.putImageData(im,0,0); return {normal:new THREE.CanvasTexture(n),shoulder:new THREE.CanvasTexture(sh)}; }
+// Self-check: a pressed-in square tilts its left wall to face right (red > 0.5 inside the left edge), a raised one the other way.
+(()=>{ const m=newCanvas(40,40), x=m.getContext('2d'); x.fillStyle='#000'; x.fillRect(0,0,40,40); x.fillStyle='#fff'; x.fillRect(12,12,16,16);
+  const red=r=>{ const c=r.normal.image.getContext('2d'); return c.getImageData(12,20,1,1).data[0]; }, de=red(reliefMaps(m,-1,.05)), em=red(reliefMaps(m,1,.05));
+  console.assert(de>128&&em<128,'cover relief direction changed'); })();
 function decalMesh(w,h){
   let c=decalCanvas(); if(!c) return null; c=trimAlpha(c);
+  const RELIEF=S.finish==='deboss'?-1:S.finish==='emboss'?1:0, pressed=!RELIEF&&S.finish!=='color'&&S.finish!=='white'&&S.finish!=='laser'; // foils are stamped in a little
+  let pad=0; if(RELIEF||pressed){ pad=Math.round(Math.max(c.width,c.height)*.035); const p=newCanvas(c.width+2*pad,c.height+2*pad); p.getContext('2d').drawImage(c,pad,pad); c=p; }
   const F=FINISHES[S.finish], sz=S.logoSize/100*w, t=new THREE.CanvasTexture(c); t.anisotropy=MAXANI;
   let m, holoOv=null;
   if(S.finish==='color'){ t.encoding=THREE.sRGBEncoding; m=new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.5,alphaTest:.1}); }
@@ -924,13 +963,17 @@ function decalMesh(w,h){
     const a=newCanvas(c.width,c.height), ax=a.getContext('2d'); ax.fillStyle='#000'; ax.fillRect(0,0,c.width,c.height); ax.globalCompositeOperation='destination-out'; ax.drawImage(c,0,0);
     const inv=newCanvas(c.width,c.height), ix=inv.getContext('2d'); ix.fillStyle='#fff'; ix.fillRect(0,0,c.width,c.height); ix.drawImage(a,0,0); // white where the mark is
     const at=new THREE.CanvasTexture(inv);
-    const x=F[6]||{}, col=S.finish==='deboss'?new THREE.Color(S.color).multiplyScalar(.45):x.clear?new THREE.Color(S.color).multiplyScalar(1.12):new THREE.Color(F[1]);
-    m=new THREE.MeshPhysicalMaterial({color:col,metalness:F[2],roughness:F[3],alphaMap:at,transparent:true,alphaTest:.25,clearcoat:F[2]||x.clear?.6:0,clearcoatRoughness:x.clear?.02:.1,envMapIntensity:1.4});
+    const x=F[6]||{}, col=x.clear?new THREE.Color(S.color).multiplyScalar(1.12):new THREE.Color(F[1]||'#888');
+    if(RELIEF){ // blind: the cover's own colour, pressed smooth (a deboss is burnished a little darker), shaped only by its relief
+      const r=reliefMaps(inv,RELIEF,.006); m=new THREE.MeshPhysicalMaterial({color:new THREE.Color(S.color).multiplyScalar(RELIEF<0?.92:1.12),roughness:RELIEF<0?.42:.55,clearcoat:S.mat==='leather'?.25:0,clearcoatRoughness:.4,
+        normalMap:r.normal,normalScale:new THREE.Vector2(1.6,1.6),alphaMap:r.shoulder,transparent:true,depthWrite:false}); }
+    else { m=new THREE.MeshPhysicalMaterial({color:col,metalness:F[2],roughness:F[3],alphaMap:at,transparent:true,alphaTest:.25,clearcoat:F[2]||x.clear?.6:0,clearcoatRoughness:x.clear?.02:.1,envMapIntensity:1.4});
+      if(pressed){ const r=reliefMaps(inv,-1,.005); m.normalMap=r.normal; m.normalScale=new THREE.Vector2(.9,.9); } }
     if(x.holo){ if(x.holo==='oil'){ m.iridescence=1; m.iridescenceIOR=1.7; m.iridescenceThicknessRange=[150,900]; } // oil slick is also a thin film
       holoOv=x.holo; m.userData.mask=at; }
     if(x.clear) m.clearcoat=1;
   }
-  const ar=c.height/c.width; let pw=sz, ph=sz*ar; if(ph>h*.9){ ph=h*.9; pw=ph/ar; } // a tall logo is limited by the cover height
+  const ar=c.height/c.width; let pw=sz*c.width/(c.width-2*pad||1), ph=pw*ar; /* the size is the mark's, padding added round it */ if(ph>h*.9){ ph=h*.9; pw=ph/ar; } // a tall logo is limited by the cover height
   const mesh=new THREE.Mesh(new THREE.PlaneGeometry(pw,ph).rotateX(-Math.PI/2),m); mesh.position.set(S.logoX/100*w,0,(S.logoY/100-.5)*h); mesh.receiveShadow=true; mesh.userData={w,h,sz:pw,ls:S.logoSize}; if(holoOv){ const tc=new THREE.Color(F[1]), mx=Math.max(tc.r,tc.g,tc.b)||1; mesh.add(holoOverlay(mesh.geometry,m.userData.mask,holoOv,[pw/U,ph/U],tc.multiplyScalar(1/mx))); } return mesh;
 }
 function stitchMesh(w,h,inset){
@@ -961,7 +1004,7 @@ function holeDots(g,w,h,dir,n,xmm,yTop,yBot){ // punched holes on both faces
 }
 
 function buildBook(){
-  if(book){ scene.remove(book); book.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material){ for(const m of [].concat(o.material)){ if(m===hiddenMat||edgeMats.includes(m)) continue; for(const t of [m.map,m.alphaMap,m.normalMap,m.uniforms&&m.uniforms.mask&&m.uniforms.mask.value]) if(t&&!isPageTex(t)&&!isCached(t)) t.dispose(); m.dispose(); } } }); }
+  if(book){ scene.remove(book); book.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material){ for(const m of [].concat(o.material)){ if(m===hiddenMat||edgeMats.includes(m)||m===CORNER_MET.silver||m===CORNER_MET.gold) continue; for(const t of [m.map,m.alphaMap,m.normalMap,m.uniforms&&m.uniforms.mask&&m.uniforms.mask.value]) if(t&&!isPageTex(t)&&!isCached(t)) t.dispose(); m.dispose(); } } }); }
   decal=null; book=new THREE.Group(); scene.add(book); leaves=[]; steps=[]; hw=[];
   const P=prod(), W=geo.W*U, H=geo.H*U, n=pages.length;
   const gsm=+S.gsm, tp=Math.max(.012,gsm/1000*1.15*U*10)*(P.id==='sleeve'?3:1); // ~0.115 mm per 100 gsm; sleeves add PVC
@@ -983,12 +1026,12 @@ function buildBook(){
   // back cover (static, right)
   if(P.cover){
     const bc=new THREE.Mesh(boardGeo(W+m,ct,H+2*m,2.5*U),[cm.inner,cm.outer,cm.edge]); // its top faces the pages
-    bc.position.set((W+m)/2,ct/2,0); bc.castShadow=bc.receiveShadow=true; book.add(bc);
+    bc.position.set((W+m)/2,ct/2,0); bc.castShadow=bc.receiveShadow=true; book.add(bc); cornerCaps(book,W+m,(H+2*m)/2,ct/2,ct);
     const st=stitchMesh(W+m,H+2*m,4*U); if(st){ st.rotation.x=Math.PI; st.position.set(0,-ct/2-.006,0); bc.add(st); }
     if(P.id==='corners') cornerInsert(book,W,H,PM(list[1]),ct+.012,1,cm);
     // front cover leaf
     const g=leafGroup(), fc=new THREE.Mesh(boardGeo(W+m,ct,H+2*m,2.5*U),[cm.outer,cm.inner,cm.edge]); // outside up when closed
-    fc.position.x=(W+m)/2; fc.castShadow=fc.receiveShadow=true; g.add(fc);
+    fc.position.x=(W+m)/2; fc.castShadow=fc.receiveShadow=true; g.add(fc); cornerCaps(g,W+m,(H+2*m)/2,0,ct);
     const st2=stitchMesh(W+m,H+2*m,4*U); if(st2){ st2.position.y=ct/2+.006; g.add(st2); }
     const dm=decalMesh(W+m,H+2*m); if(dm){ dm.position.y=ct/2+.012; g.add(dm); decal=dm; }
     if(P.id==='corners') cornerInsert(g,W,H,PM(list[0]),-ct/2-.012,-1,cm);
@@ -1006,7 +1049,7 @@ function buildBook(){
       if(P.id==='sleeve'){ const sl=new THREE.Mesh(new THREE.BoxGeometry(W+.6,tp*.9,H+.6),pvc()); sl.position.x=(W+.6)/2; g.add(sl);
         const seam=new THREE.Mesh(new THREE.PlaneGeometry(.9,H+.6).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.55,roughness:.4})); seam.position.set(.45,tp*.46,0); g.add(seam);
         const seamB=seam.clone(); seamB.rotation.x=Math.PI; seamB.position.y=-tp*.46; g.add(seamB); }
-      if(P.hw==='screw'||P.hw==='ring') holeDots(g,W,H,1,+S.hw,P.hw==='ring'?14:10,.004,-.004);
+      if(P.hw==='screw'||P.hw==='ring') holeDots(g,W,H,1,+S.hw,P.hw==='ring'?(S.ringSize==='large'?24:14):10,.004,-.004);
       if(P.id==='saddle'&&i===N/2-1){ for(const z of [-H/4,H/4]){ const s=new THREE.Mesh(new THREE.BoxGeometry(.08,.04,1.2),metal); s.position.set(.04,-.02,z); g.add(s);} }
       if(P.hw==='cord'&&i===Math.floor((N-1)/2)){ const c=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,H+2*m+.4,10).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:new THREE.Color(S.color).multiplyScalar(.6),roughness:.7})); c.position.set(.05,-.14,0); g.add(c);}
       addLeaf(g,base+(N-1-i)*tp+tp/2+(P.cover?0:0),base+i*tp+tp/2,Math.PI);
@@ -1016,7 +1059,11 @@ function buildBook(){
     if(P.hw==='coil'){ const C=COILS[S.coil], mat=new THREE.MeshPhysicalMaterial({color:C[1],metalness:C[2],roughness:C[3],clearcoat:S.coil==='clear'?1:.3,transparent:S.coil==='clear',opacity:S.coil==='clear'?.45:1});
       const pitch=S.pitch==='2:1'?1.27:.847, stack=N*tp, R=Math.max(stack/2+(S.pitch==='2:1'?.5:.35),S.pitch==='2:1'?.65:.45), loops=Math.floor((H-1.2)/pitch), geoT=new THREE.TorusGeometry(R,S.pitch==='2:1'?.075:.055,8,28);
       for(let i=0;i<loops;i++){ const t=new THREE.Mesh(geoT,mat); t.position.set(0,stack/2,-((loops-1)/2-i)*pitch); t.rotation.y=.16; t.castShadow=true; book.add(t); } }
-    if(P.hw==='ring'){ const n2=+S.hw; for(let i=0;i<n2;i++){ const z=(n2===1?0:lerp(-.36,.36,i/(n2-1)))*H, r=new THREE.Mesh(new THREE.TorusGeometry(1.4,.12,10,40,Math.PI),metal); r.position.set(0,ct,z); r.castShadow=true; book.add(r); hw.push({ring:r}); } }
+    if(P.hw==='ring'){ const n2=+S.hw, big=S.ringSize==='large', R=big?2.4:1.4, rm=big?new THREE.MeshPhysicalMaterial({color:0xdfe2e5,metalness:1,roughness:.2,clearcoat:.6,envMapIntensity:2.6}):metal; // polished steel catches the room's lights
+      for(let i=0;i<n2;i++){ const z=(n2===1?0:lerp(-.36,.36,i/(n2-1)))*H, r=new THREE.Mesh(new THREE.TorusGeometry(R,big?.17:.12,12,48,Math.PI),rm); r.position.set(0,ct,z); r.castShadow=true; book.add(r); hw.push({ring:r}); }
+      if(big){ // the mechanism: a domed steel plate along the spine the rings rise from, riveted to the back cover
+        const pl=new THREE.Mesh(new THREE.CylinderGeometry(.95,.95,.86*H,24,1,false,Math.PI/2,Math.PI).rotateX(Math.PI/2),rm); pl.scale.set(1,.3,1); pl.position.set(-1.05,ct,0); /* in the gutter, beside the pages */ pl.castShadow=true; book.add(pl); hw.push({ring:pl});
+        for(const z of [-.45,.45]){ const rv=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.05,16),rm); rv.position.set(-1.05,ct+.3,z*H); book.add(rv); hw.push({ring:rv}); } } }
     if(P.hw==='screw'&&P.cover){ const n2=+S.hw; for(let i=0;i<n2;i++){ const z=(n2===1?0:lerp(-.36,.36,i/(n2-1)))*H, p=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,top,16),metal); p.position.set(1,top/2+ct/2,z); book.add(p); hw.push({post:p}); } }
   } else steps.push({pages:[list[0],list[1]]});
   if(!P.cover) steps.push({lbl:'Back cover',end:true}); else { if(P.id!=='corners') steps.push({end:true}); steps.push({lbl:'Back',back:true}); }
@@ -1352,8 +1399,9 @@ function syncUI(){
   for(const [box,v] of [['prodCards',S.product],['paperCards',S.paper],['lightCards',S.light],['matChips',S.mat]]) [...$(box).querySelectorAll('[data-id]')].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===v)));
   $('colChips').innerHTML=(MATERIALS[S.mat].cols).map(([n,c])=>`<button class="sw" data-c="${c}" style="background:${c}" aria-pressed="${c===S.color}" aria-label="${esc(n)}" title="${esc(n)}"></button>`).join('')||'<span class="hint">The first and last page of the file are the cover.</span>';
   $('coverColor').value=S.color; $('stitch').checked=S.stitch; $('stitchColor').value=S.stitchColor; $('coverText').value=S.text; renderFonts(); [...$('foilChips').querySelectorAll('[data-f]')].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===S.finish))); $('foilName').textContent=FINISHES[S.finish][0]+(FINISHES[S.finish][5]?' · '+FINISHES[S.finish][5]:'');
-  $('logoSize').value=S.logoSize; $('logoX').value=S.logoX; $('logoY').value=S.logoY; $('logoSizeOut').textContent=S.logoSize+'% of the cover width'; $('textSize').value=S.textSize; $('textSizeOut').textContent=S.textSize+'%'; $('gsm').value=S.gsm; $('bright').value=S.bright; $('lightAng').value=S.lightAng; $('table').value=S.table; $('cmpA').value=S.cmpA; $('cmpB').value=S.cmpB;
-  $('ringRow').hidden=!prod().hw||prod().hw==='cord'||prod().hw==='coil'; $('hwCount').value=S.hw;
+  $('press').value=S.press; $('logoSize').value=S.logoSize; $('logoX').value=S.logoX; $('logoY').value=S.logoY; $('logoSizeOut').textContent=S.logoSize+'% of the cover width'; $('textSize').value=S.textSize; $('textSizeOut').textContent=S.textSize+'%'; $('gsm').value=S.gsm; $('bright').value=S.bright; $('lightAng').value=S.lightAng; $('table').value=S.table; $('cmpA').value=S.cmpA; $('cmpB').value=S.cmpB;
+  $('ringRow').hidden=!prod().hw||prod().hw==='cord'||prod().hw==='coil'; $('hwCount').value=S.hw; $('ringSizeRow').hidden=prod().hw!=='ring'; $('ringSize').value=S.ringSize;
+  $('cornerRow').hidden=!prod().cover||!!prod().wood; $('cornerSel').value=S.corners;
   $('foldRow').hidden=!prod().fold; $('foldSel').value=S.fold; $('foldNote').textContent=`${FOLDS[S.fold].pages} pages: 2 PDF pages (outside, inside) of the flat sheet.`;
   $('coilRow').hidden=prod().hw!=='coil'; $('coilSel').value=S.coil; $('pitchSel').value=S.pitch;
   { const mm=Math.ceil(pages.length/2)*(+S.gsm)/1000*1.15; $('pitchNote').textContent=pages.length?`Your book is about ${mm.toFixed(1)} mm thick${S.pitch==='3:1'&&mm>14?': too thick for 3:1, use 2:1.':S.pitch==='2:1'&&mm<6?': 3:1 looks finer for a book this thin.':'.'}`:''; }
@@ -1393,7 +1441,7 @@ function liveDecal(k){ if(!decal) return false; const u=decal.userData;
 let lsT; for(const k of ['logoSize','logoX','logoY','textSize']) $(k).oninput=e=>{ S[k]=+e.target.value; $('logoSizeOut').textContent=S.logoSize+'% of the cover width'; $('textSizeOut').textContent=S.textSize+'%'; save();
   const live=liveDecal(k); if(live) need(); clearTimeout(lsT); if(!live||k==='logoSize') lsT=setTimeout(buildBook,live?450:120); };
 $('foldSel').onchange=e=>{ view=0; set('fold',e.target.value,'book'); if(pages.length) setTimeout(()=>goTo(1),300); }; $('coilSel').onchange=e=>set('coil',e.target.value,'cover'); $('pitchSel').onchange=e=>set('pitch',e.target.value,'book');
-$('gsm').onchange=e=>set('gsm',e.target.value); $('hwCount').onchange=e=>set('hw',e.target.value);
+$('gsm').onchange=e=>set('gsm',e.target.value); $('press').onchange=e=>set('press',e.target.value); $('hwCount').onchange=e=>set('hw',e.target.value); $('ringSize').onchange=e=>set('ringSize',e.target.value); $('cornerSel').onchange=e=>set('corners',e.target.value,'cover');
 $('bright').oninput=e=>{ S.bright=+e.target.value; save(); need(); }; $('lightAng').oninput=e=>{ S.lightAng=+e.target.value; save(); need(); };
 $('table').onchange=e=>set('table',e.target.value,'table');
 $('cmpA').onchange=e=>{ S.cmpA=e.target.value; save(); if(compare){ $('cmpL').textContent=LIGHTS[S.cmpA][0]; need(); } };

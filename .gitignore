@@ -1,0 +1,3 @@
+# graphify knowledge graph (local, rebuilt by /graphify) and its library-stripped source copy
+graphify-out/
+.graphify_src/

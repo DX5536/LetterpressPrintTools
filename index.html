@@ -44,6 +44,10 @@ header{display:flex;align-items:center;gap:12px}
 .hero h1 em{font-style:italic;color:var(--accent)}
 .hero p{margin-top:14px;color:var(--ink-2);max-width:52ch;font-size:16px}
 
+.clients{margin:0 0 24px}.clients h2{font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin:0 0 10px}
+.cl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.cl a{display:flex;flex-direction:column;gap:4px;padding:16px 18px;border:1px solid var(--line-2);border-left:4px solid var(--c);border-radius:12px;background:var(--card);color:inherit;text-decoration:none;transition:border-color .15s}
+.cl a:hover,.cl a:focus-visible{border-color:var(--c)}.cl b{font:600 20px/1.2 var(--serif)}.cl span{color:var(--ink-2);font-size:14px}
 .flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 22px;font-size:12.5px;color:var(--ink-3);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .flow i{width:22px;height:1px;background:var(--line-2)}
 
@@ -87,7 +91,7 @@ footer{margin-top:40px;color:var(--ink-3);font-size:12.5px;text-align:center;lin
 #toast button{background:none;border:0;color:var(--accent);font-weight:700}
 
 /* entrance: staggered */
-.in{animation:rise .6s var(--ease) both;animation-delay:calc(var(--i,0) * 70ms)}
+.in{animation:rise .35s var(--ease) both;animation-delay:calc(var(--i,0) * 25ms)}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 .studio-gh{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:99px;color:inherit;opacity:.65;font:600 12px system-ui,-apple-system,'Segoe UI',sans-serif;text-decoration:none;flex-shrink:0;transition:opacity .15s,background .15s}.studio-gh:hover,.studio-gh:focus-visible{opacity:1;background:rgba(127,127,127,.16)}@media (max-width:700px){.studio-gh span{display:none}}@media print{.studio-gh{display:none}}
@@ -107,6 +111,10 @@ footer{margin-top:40px;color:var(--ink-3);font-size:12.5px;text-align:center;lin
     <h1 class="in" style="--i:1">Everything for the <em>press</em>, on one bench.</h1>
     <p class="in" style="--i:2">Offline tools for the shop floor and the client meeting. Nothing is uploaded; your settings and logs stay in this browser.</p>
   </div>
+
+  <section class="clients in" style="--i:2" aria-labelledby="clientsT"><h2 id="clientsT">For clients</h2><div class="cl">
+    <a href="CardPress_v1.html?client" style="--c:#c79a12"><b>Design your business card</b><span>Type your details, pick cotton paper, ink, foil or a pressed-in finish, and turn the card in 3D.</span></a>
+    <a href="Folio_v1.html" style="--c:#a98bf0"><b>See your menu in 3D</b><span>Drop your menu as a PDF and see it bound in a real cover, under restaurant light.</span></a></div></section>
 
   <div class="flow in" style="--i:3" aria-hidden="true"><span>Artwork</span><i></i><span>Paper</span><i></i><span>Proof</span><i></i><span>Cards</span><i></i><span>Ink</span><i></i><span>Plate</span><i></i><span>Quote</span><i></i><span>Dielines</span><i></i><span>Jobs</span><i></i><span>Stock</span><i></i><span>Press</span></div>
 
@@ -238,7 +246,7 @@ function toast(msg, label, fn){
 // theme: auto -> dark -> light
 function applyTheme(t){ t === 'auto' ? document.documentElement.removeAttribute('data-theme') : document.documentElement.setAttribute('data-theme', t); $('themeBtn').textContent = { auto: 'Theme: auto', dark: 'Theme: dark', light: 'Theme: light' }[t]; }
 let theme = ls.get('studio_theme') || 'auto'; applyTheme(theme);
-$('themeBtn').onclick = () => { theme = { auto: 'dark', dark: 'light', light: 'auto' }[theme]; ls.set('studio_theme', theme); applyTheme(theme); };
+$('themeBtn').onclick = () => { theme = { auto: 'dark', dark: 'light', light: 'auto' }[theme]; theme === 'auto' ? localStorage.removeItem('studio_theme') : ls.set('studio_theme', theme); applyTheme(theme); };
 
 // last used + press feedback before leaving
 const tools = [...document.querySelectorAll('.tool')];
@@ -264,7 +272,7 @@ function summary(){
   let sessions = 0; try{ sessions = (JSON.parse(ls.get('stoufferCalc_entries_v1')) || []).length; }catch(e){}
   if(sessions) $('mStouffer').textContent = sessions + (sessions === 1 ? ' saved session' : ' saved sessions');
   $('rows').innerHTML = Object.entries(by).map(([n, b]) =>
-    `<div class="row"><b>${b ? (b / 1024).toFixed(1) + ' KB' : 'Nothing yet'}</b><span>${n}</span></div>`).join('');
+    `<div class="row"><b>${b >= 10 ? Math.max(.1, b / 1024).toFixed(1) + ' KB' : 'Nothing yet'}</b><span>${n}</span></div>`).join('');
 }
 summary();
 

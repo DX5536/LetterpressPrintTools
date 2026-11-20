@@ -13,7 +13,7 @@
     --border:#dfe4ec; --accent:#1045ab; --accent-hover:#0c3688; --accent-soft:#e8eefb; --on-accent:#fff;
     --danger:#b93a2c; --danger-soft:#fbeae7; --success:#1c7f47; --success-soft:#e5f5ec; --warn:#b45f06; --warn-soft:#fdf1e0;
     --shadow:0 1px 2px rgba(18,24,38,.06),0 4px 14px rgba(18,24,38,.05);
-    --input-bg:#fff; --radius:12px;
+    --input-bg:#fff; --radius:14px;
     --ease:cubic-bezier(.22,1,.36,1);
   }
   [data-theme="dark"]{
@@ -26,7 +26,7 @@
   *{box-sizing:border-box;}
   html{scroll-behavior:smooth;}
   body{margin:0;background:var(--bg);color:var(--text);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
     font-size:14.5px;line-height:1.5;transition:background .25s var(--ease),color .25s var(--ease);}
   a{color:var(--accent);}
   .num{font-variant-numeric:tabular-nums;}
@@ -244,7 +244,7 @@
     #printReport{display:none !important;}
     #printWedge{display:none !important;}
     body[data-print-mode="report"] #printReport{display:block !important;color:#000;
-      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+      font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;}
     #printReport *{color:#000 !important;box-sizing:border-box;}
     body[data-print-mode="wedge"] #printWedge{display:flex !important;align-items:center;justify-content:center;width:100%;height:100%;}
     #printWedge svg{display:block;}
@@ -528,7 +528,7 @@
   var totalExposureSeconds = null;
   var lastCorrection = null;
   var STORAGE_KEY = 'stoufferCalc_entries_v1';
-  var THEME_KEY = 'stoufferCalc_theme_v1';
+  var THEME_KEY = 'studio_theme';
   var DRAFT_KEY = 'stoufferCalc_draft_v2';
   var BASE_TITLE = document.title;
   var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1192,9 +1192,9 @@
   }
 
   // ---------- theme ----------
-  function applyTheme(theme){
+  function applyTheme(theme, keep){
     document.documentElement.setAttribute('data-theme', theme);
-    try{ localStorage.setItem(THEME_KEY, theme); }catch(err){}
+    if(keep !== false) try{ localStorage.setItem(THEME_KEY, theme); }catch(err){}
     $('themeToggleBtn').innerHTML = theme === 'dark' ? (sunIcon + ' Light') : (moonIcon + ' Dark');
   }
   function toggleTheme(){
@@ -1429,20 +1429,7 @@
 
   // ---------- motion & navigation ----------
   function initMotion(){
-    var cards = document.querySelectorAll('.reveal');
-    if(REDUCED || !('IntersectionObserver' in window)) return;
-    document.documentElement.classList.add('anim');
-    var batch = 0;
-    var io = new IntersectionObserver(function(items){
-      items.forEach(function(it){
-        if(!it.isIntersecting) return;
-        it.target.style.transitionDelay = (batch++ * 60) + 'ms';
-        it.target.classList.add('in');
-        io.unobserve(it.target);
-        setTimeout(function(){ it.target.style.transitionDelay = ''; batch = Math.max(0, batch - 1); }, 700);
-      });
-    }, { rootMargin: '0px 0px -5% 0px' });
-    cards.forEach(function(c){ io.observe(c); });
+    if(REDUCED || !('IntersectionObserver' in window)) return; // sections are always visible: no scroll reveal
 
     var links = document.querySelectorAll('nav.top a');
     var spy = new IntersectionObserver(function(items){
@@ -1472,7 +1459,7 @@
     var storedTheme = null;
     try{ storedTheme = localStorage.getItem(THEME_KEY); }catch(err){}
     var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    applyTheme(storedTheme || (prefersDark ? 'dark' : 'light'));
+    applyTheme(storedTheme || (prefersDark ? 'dark' : 'light'), !!storedTheme);
 
     try{
       var stored = localStorage.getItem(STORAGE_KEY);

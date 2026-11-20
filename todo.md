@@ -10,6 +10,9 @@ Ideas for new tools and bigger improvements, roughly in order of value for the b
 - [x] **Dielines** (tool 8): stationery templates (envelopes, liners, folded cards, tags, coasters, belly bands, business cards, wrap-around and tapered labels, tickets with stub and perforation) as design and die-maker PDFs plus SVG.
 - [x] **CardPress** (tool 4): letterpress business cards in 3D on cotton papers, ink/foil/blind/emboss, transparent ink on dark paper, plate PDF.
 - [x] **Folio:** blind emboss/deboss and stamped-foil relief, letterpress impression on pages, 2/3/4/6 holes, large metal rings + mechanism, silver/gold corner protectors.
+- [x] **Dielines:** boxes (tuck, drawer, lid & base, pillow) by inside/outside size and board, 12 die-cut business card shapes with windows, supplier spec, offset spikes fixed.
+- [x] **Studio:** UX review (docs/ux-review.md), one design language and shared theme, light theme for PrintNest and Folio, "Try a sample" in Job board, Paper & stock, Impression, PrintNest Plates and Check artwork.
+- [x] **CardPress:** back side editing, deboss/emboss naming and raised ink/foil, emboss recess and thin-paper ghost on the other side, relief clash check, Folio foil range, holo foil follows the impression, foil-edge reflections, custom paper colour (L*a*b*), scanned cotton texture, die notes in the plate PDF.
 - [x] **CardPress:** orbit view, R3–R13 corners, custom size, PDF import (colours → plates), edge paint/foil, light-foil warning, phone layout; Folio book-like covers and speed fixes.
 - [x] **Folio:** physically based holographic foils (grating equation per light, after holospot).
 - [x] **Merged:** PlateGang into PrintNest (Plates mode), Preflight into PaintMixer (Check artwork), plus ink usage & cost per colour with Mix to the mixer.

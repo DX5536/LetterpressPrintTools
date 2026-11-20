@@ -16,12 +16,12 @@
   --on-ink:#FFFFFF;--chip-b:rgba(0,0,0,.16);
   --good:#177A43;--ok:#735B00;--bad:#B3401C;--good-bg:#E4F5EA;--ok-bg:#FBF1CF;--bad-bg:#FBE6DD;
   --hatch-a:#F7F8FA;--hatch-b:#ECEFF2;
-  --r:16px;--r-sm:10px;
+  --r:14px;--r-sm:10px;
   --shadow:0 1px 2px rgba(16,18,29,.05),0 10px 30px rgba(16,18,29,.07);
   --shadow-lg:0 24px 70px rgba(10,12,20,.28);
   --ease:cubic-bezier(.22,1,.36,1);--ease-q:cubic-bezier(.25,1,.5,1);
   --mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Mono",Menlo,Consolas,monospace;
-  --sans:"Avenir Next","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --sans:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
   color-scheme:light;
 }
 html[data-theme=dark]{
@@ -428,6 +428,7 @@ table.ps tr.fin td{font-weight:700;font-size:15px;border-bottom:none;border-top:
 .viewsw button{border:0;background:none;padding:6px 14px;border-radius:9px;font-weight:600;font-size:13px;color:var(--muted);cursor:pointer}
 .viewsw button:hover{color:var(--ink)}.viewsw button[aria-selected=true]{background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
 #checkView{height:calc(100dvh - var(--hh,72px))}
+body[data-view=check] .app-in{max-width:none}
 body[data-view=check] #inksBtn,body[data-view=check] #pdfBtn,body[data-view=check] #importBtn,body[data-view=check] #exportBtn{display:none}
 @media print{#checkView{display:none!important}}
 </style>
@@ -438,7 +439,7 @@ body[data-view=check] #inksBtn,body[data-view=check] #pdfBtn,body[data-view=chec
   <div class="brand">
     <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div>
-      <h1>CMYK PaintMixer <span class="ver">v2</span></h1>
+      <h1>CMYK PaintMixer</h1>
       <div class="tagline">Pick a colour, weigh the mix, keep the recipe.</div>
     </div>
   </div>
@@ -759,7 +760,7 @@ input[type=number],select{width:100%;height:32px;padding:0 8px;border:1px solid 
    <div class="thumbs" id="thumbs" hidden></div>
    <div class="empty" id="empty"><svg viewBox="0 0 84 84" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="14" y="8" width="44" height="60" rx="4"/><path d="M24 24h24M24 34h24M24 44h14" stroke-linecap="round" opacity=".6"/><circle cx="56" cy="56" r="13" fill="var(--stage)"/><path d="M50 56l4.5 4.5L63 52" stroke-linecap="round"/></svg>
     <b style="font-size:18px;color:var(--tx)">Check artwork before you make plates</b><span class="hint" style="max-width:380px">Counts the ink colours (one plate and one press run each), and finds lines, gaps and text too fine for photopolymer, large solids, ink too close to the edge, missing fonts and photos.</span>
-    <button class="btn pri" data-on="$('fileIn').click()">Choose a PDF</button></div>
+    <span style="display:flex;gap:8px"><button class="btn pri" data-on="$('fileIn').click()">Choose a PDF</button><button class="btn" data-on="sample()">Try a sample</button></span></div>
    <div class="busy" id="busy" hidden><span id="busyTxt">Checking</span><span class="p"><i id="busyBar"></i></span></div>
   </main>
  </div>
@@ -887,7 +888,7 @@ if(typeof module!=='undefined')module.exports={inkOptics,solveRecipe,mixHex,kmMi
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const REDUCE=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-const STORE='cmyk_paintmixer_app2',OLD_STORE='cmyk_paintmixer_v3',THEME_KEY='cmyk_paintmixer_theme';
+const STORE='cmyk_paintmixer_app2',OLD_STORE='cmyk_paintmixer_v3',THEME_KEY='studio_theme';
 const PROC=[{id:'pc',name:'Cyan',hex:'#00A7E1'},{id:'pm',name:'Magenta',hex:'#E5007E'},{id:'py',name:'Yellow',hex:'#FFD400'},{id:'pk',name:'Key (black)',hex:'#16181D'}];
 const GROUPS={rgb:'Red · green · blue',cmy:'Cyan · magenta · yellow',neutral:'White, black & extender',custom:'Your own inks',metal:'Metallic — listed for reference, not mixed'};
 function defaultInks(){return[
@@ -1312,7 +1313,7 @@ $('pfPrint').onclick=()=>{buildSheet();closeOv('printOverlay');setTimeout(()=>wi
 
 /* ---------- theme, keys, init ---------- */
 const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/></svg>',MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.800A9 9 0 1 1 11.200 3a7 7 0 0 0 9.800 9.800z"/></svg>';
-function applyTheme(t){document.documentElement.setAttribute('data-theme',t);$('themeBtn').innerHTML=t==='dark'?SUN:MOON;try{localStorage.setItem(THEME_KEY,t);}catch(e){}}
+function applyTheme(t,keep){document.documentElement.setAttribute('data-theme',t);$('themeBtn').innerHTML=t==='dark'?SUN:MOON;if(keep!==false)try{localStorage.setItem(THEME_KEY,t);}catch(e){}}
 $('themeBtn').onclick=e=>{const next=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
   if(document.startViewTransition&&!REDUCE){const r=$('themeBtn').getBoundingClientRect();document.documentElement.style.setProperty('--vx',(r.left+r.width/2)+'px');document.documentElement.style.setProperty('--vy',(r.top+r.height/2)+'px');document.startViewTransition(()=>applyTheme(next));}else applyTheme(next);};
 document.addEventListener('keydown',e=>{
@@ -1323,7 +1324,7 @@ window.addEventListener('scroll',()=>$('appHeader').classList.toggle('stuck',win
 addEventListener('storage',e=>{ if(e.key==='studio_restore') location.reload(); });
 (function init(){
   let t='light';try{t=localStorage.getItem(THEME_KEY)||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}catch(e){}
-  applyTheme(t);load();drawWheel();
+  applyTheme(t,false);load();drawWheel();
   $('unitSel').value=S.unit;$('resSel').value=String(S.res);setTotalField();setMode(S.mode);
   const [h,s]=rgbToHsl(...tRgb());hsMem={h,s};
   renderTarget();renderRecents();renderAddEditor();renderRecipe();renderPresets();
@@ -1425,6 +1426,16 @@ const hex=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
 // ═══ PDF reading ═══
 let pdf=null, fileName='', pages=[], cur=0, sel=-1, zoomK=1, layers={art:1,tone:1,thin:1,rev:1,text:1,solid:0,edge:1};
 const LABS=new Map(); // page index -> analysis with label map (kept for the last two pages viewed)
+// Sample: an A6 menu page with a red and a black ink, a 0.1 pt hairline, 4 pt text and art 1 mm from the edge.
+// Written as plain PDF text (ASCII, so string length = byte offsets) because only pdf.js is bundled here.
+function samplePdf(){ const cs=['0.8 0.1 0.1 rg 20 340 257.6 50 re f','0 0 0 rg BT /F1 22 Tf 30 290 Td (Trattoria Lucia) Tj ET','BT /F1 11 Tf 30 260 Td (Risotto ai funghi    14) Tj ET',
+    'BT /F1 4 Tf 30 240 Td (Allergens: ask the staff. This line is 4 pt.) Tj ET','0 0 0 RG 0.1 w 30 230 m 267 230 l S','0.8 0.1 0.1 rg 3 3 70 24 re f'].join('\n');
+  const objs=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 297.64 419.53] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>',
+    `<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+  let out='%PDF-1.4\n'; const off=objs.map((o,i)=>{ const at=out.length; out+=`${i+1} 0 obj\n${o}\nendobj\n`; return at; }), x=out.length;
+  out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;
+  return new File([out],'Sample menu.pdf',{type:'application/pdf'}); }
+function sample(){ openFile(samplePdf()); }
 async function openFile(f){
   if(!f) return; if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name)){ toast('The artwork check reads PDF files. Export the artwork as PDF first.'); return; }
   try{ if(pdf){ pdf.destroy(); pdf=null; } LABS.clear();
@@ -1566,7 +1577,7 @@ $('use').onclick=e=>{ const b=e.target.closest('[data-mix]'); if(b&&window.pmMix
 for(const id of ['qty','kgPrice','film','mrInk']){ const el=$(id); el.value=S[id];
   el.addEventListener('change',()=>{ S[id]=Math.max(+el.min,Math.min(+el.max,+el.value||DEF[id])); el.value=S[id]; save(); renderUse(); }); }
 
-const ON={"copyReport()":()=>{copyReport()},"zoom(-1)":()=>{zoom(-1)},"zoom(1)":()=>{zoom(1)},"downloadPlate()":()=>{downloadPlate()},"$('fileIn').click()":()=>{$('fileIn').click()}};
+const ON={"sample()":()=>{sample()},"copyReport()":()=>{copyReport()},"zoom(-1)":()=>{zoom(-1)},"zoom(1)":()=>{zoom(1)},"downloadPlate()":()=>{downloadPlate()},"$('fileIn').click()":()=>{$('fileIn').click()}};
 root.addEventListener('click',e=>{ const b=e.target.closest('[data-on]'); if(b&&ON[b.dataset.on]) ON[b.dataset.on](); });
 return {};
 })(root); })();

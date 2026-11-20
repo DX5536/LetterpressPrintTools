@@ -8,17 +8,19 @@
 <title>Guillotine Assistant · Letterpress Studio</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d99a2b'/%3E%3Cpath d='M8 8h16v16H8z' fill='%23fff' opacity='.9'/%3E%3Cpath d='M6 15h20' stroke='%231a1206' stroke-width='2.4'/%3E%3C/svg%3E">
 <style>
+.tool-name{margin:0;font:inherit;color:inherit;letter-spacing:inherit} /* the tool name is the page's h1 */
+
 :root{
   --bg:#0f0f0f; --bg2:#161716; --bg3:#1f201f; --bg4:#2a2b2a;
   --line:#272927; --line2:#383b38;
   --text:#f0ede8; --text2:#a3aa9f; --text3:#6c7369;
   --accent:#E0A030; --accent2:#B37A12; --accent-dim:rgba(224,160,48,.12);
   --red:#e0453a; --blue:#3a7fe0; --magenta:#d928a8; --amber:#e3a33b;
-  --r:7px; --r-lg:12px;
+  --r:10px; --r-lg:14px;
   --runbg:#0a0a0a; --stage:#f3f4f1; --mstage:#e7eae3; --blue-t:#7fa9ea;
   color-scheme:dark;
   --mono:"DM Mono",ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;
-  --sans:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --sans:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
 }
 :root[data-theme=light]{--bg:#eceee9; --bg2:#ffffff; --bg3:#f4f6f2; --bg4:#e6e9e3; --line:#dde1d9; --line2:#c5cbc1;
   --text:#141714; --text2:#475045; --text3:#5d6459; --accent:#8F5C00; --accent2:#744A00; --accent-dim:rgba(143,92,0,.11);
@@ -31,7 +33,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{background:var(--bg);color:var(--text);font-family:var(--mono);font-size:14px;display:flex;flex-direction:column;min-height:100vh}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-variant-numeric:tabular-nums;font-size:14px;display:flex;flex-direction:column;min-height:100vh}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
@@ -455,8 +457,7 @@ table.fd td.big{font-size:16px;font-weight:700}
 <body>
 <header class="topbar">
   <a href="index.html" class="studio-home" aria-label="All studio tools" title="All studio tools"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></a>
-  <div class="logo">Paper<span>Guillotine</span>Assistant</div>
-  <span class="badge">v3.2 · offline</span>
+  <h1 class="tool-name logo">Guillotine <span>Assistant</span></h1>
   <div class="spacer"></div>
   <div class="tb-machine"><label for="machineSelect">Machine</label><select id="machineSelect"></select></div>
   <button class="btn" id="btnTheme" title="Theme: auto" aria-label="Switch light / dark theme">◐</button>
@@ -825,6 +826,7 @@ const ui = Object.assign({ theme:'auto', layoutRot:false, progCollapsed:false },
 const saveUi = () => store.set('pga3_ui', ui);
 function applyTheme(){
   const r = document.documentElement;
+  try{ ui.theme = localStorage.getItem('studio_theme') || 'auto'; }catch(e){} // one theme for the whole studio
   if(ui.theme === 'auto') delete r.dataset.theme; else r.dataset.theme = ui.theme;
   const b = $('btnTheme'); if(b){ b.textContent = ui.theme === 'light' ? '☀' : ui.theme === 'dark' ? '☾' : '◐'; b.title = 'Theme: ' + ui.theme + ' (click to change)'; }
 }
@@ -2174,7 +2176,7 @@ function bind(){
   $('pvPrev').addEventListener('click', () => { pvStop(); selectStep(pv.i - 1, false); });
   $('pvNext').addEventListener('click', () => { pvStop(); selectStep(pv.i + 1, true); });
   $('pvPlay').addEventListener('click', pvPlay);
-  $('btnTheme').addEventListener('click', () => { ui.theme = { auto:'light', light:'dark', dark:'auto' }[ui.theme] || 'auto'; saveUi(); applyTheme(); toast('Theme: ' + ui.theme); });
+  $('btnTheme').addEventListener('click', () => { ui.theme = { auto:'light', light:'dark', dark:'auto' }[ui.theme] || 'auto'; try{ ui.theme === 'auto' ? localStorage.removeItem('studio_theme') : localStorage.setItem('studio_theme', ui.theme); }catch(e){} saveUi(); applyTheme(); toast('Theme: ' + ui.theme); });
   $('btnProgToggle').addEventListener('click', e => { e.stopPropagation(); ui.progCollapsed = !ui.progCollapsed; saveUi(); applyProgCollapse(); });
   $('progHead').addEventListener('click', e => { if(ui.progCollapsed && !e.target.closest('#btnCopy')){ ui.progCollapsed = false; saveUi(); applyProgCollapse(); } });
   $('layoutRot').addEventListener('change', () => { ui.layoutRot = $('layoutRot').checked; saveUi(); renderDiagram.key = null; renderDiagram(current); });

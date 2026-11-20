@@ -8,6 +8,8 @@
 <title>Impression · Letterpress Studio</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e4572e'/%3E%3Cpath d='M6 12h20M6 16h20M6 20h20' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M12 7v4M16 7v6M20 7v4' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
+.tool-name{margin:0;font:inherit;color:inherit;letter-spacing:inherit} /* the tool name is the page's h1 */
+
 :root{--bg:#f3f4ee;--panel:#fff;--panel2:#f8f8f4;--line:#dfe1d6;--line2:#c6c9b9;--tx:#1a1c14;--tx2:#464a3a;--tx3:#5b604c;
   --ac:#e4572e;--actx:#b33a17;--acsoft:rgba(228,87,46,.12);--bad:#b3261e;--badsoft:rgba(179,38,30,.1);--warn:#8a5a00;--warnsoft:rgba(214,150,20,.16);
   --r:10px;--ease:cubic-bezier(.22,1,.36,1);--font:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color-scheme:light}
@@ -63,7 +65,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}dialog h2{font-size:16px;margin-bott
 <body>
 <header class="top">
  <a href="index.html" class="studio-home" aria-label="All studio tools" title="All studio tools"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></a>
- <div class="brand"><b>Impre<span>ssion</span></b><small>Packing, plate height and a press log</small></div>
+ <div class="brand"><h1 class="tool-name"><b>Impre<span>ssion</span></b></h1><small>Packing, plate height and a press log</small></div>
  <div class="sp"></div>
  <button class="ib" onclick="toggleTheme()" aria-label="Switch light or dark" title="Light / dark"><svg class="icon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
  <a href="https://github.com/DX5536/LetterpressPrintTools" class="studio-gh" target="_blank" rel="noopener" title="Letterpress Studio by DX5536: source and updates on GitHub" aria-label="Letterpress Studio by DX5536 on GitHub"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>DX5536</span></a>
@@ -72,7 +74,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}dialog h2{font-size:16px;margin-bott
  <section class="box" aria-labelledby="packT">
   <h2 id="packT">Packing <span class="sp"></span><button class="btn sm" onclick="openPress()">+ Press</button></h2>
   <p class="hint">Works from one setting you know: the packing that gave a kiss impression on your press. Every change in stock, plate or depth is added to or taken from that.</p>
-  <div id="noPress" class="empty" hidden>Add your press first: base height, packing sheet thickness and one known kiss setting.<br><br><button class="btn pri" onclick="openPress()">+ Add press</button></div>
+  <div id="noPress" class="empty" hidden>Add your press first: base height, packing sheet thickness and one known kiss setting.<br><br><button class="btn pri" onclick="openPress()">+ Add press</button> <button class="btn" onclick="loadSample()">Try a sample</button></div>
   <div id="calc">
    <div class="g">
     <label class="f"><span>Press</span><select id="press"></select></label>
@@ -150,7 +152,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}dialog h2{font-size:16px;margin-bott
 'use strict';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KEY='impression_data_v1', THEME='impression_theme', PQ='pressquote_settings_v1', JOBS='jobboard_jobs_v1';
+const KEY='impression_data_v1', THEME='studio_theme', PQ='pressquote_settings_v1', JOBS='jobboard_jobs_v1';
 const TYPE_HIGH=23.32; // 0.918 inch
 const f2=v=>(Math.round(v*100)/100).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 
@@ -261,6 +263,13 @@ $('toastBtn').onclick=()=>{ if(undoFn){ undoFn(); undoFn=null; } $('toast').clas
 // A backup restored on the Studio home sets 'studio_restore'; reload so this tab doesn't save its old data over it.
 addEventListener('storage',e=>{ if(e.key==='studio_restore') location.reload(); else if(e.key===JOBS) renderLog(); });
 LF.d.value=iso(new Date());
+// A sample press and press log for a first look.
+function loadSample(){ const d=n=>iso(new Date(Date.now()+n*864e5)), P='Sample platen';
+  D.presses=[cleanPress({name:P,base:22.37,sheet:.1,refPack:.8,refStock:.3,refPlate:.95,bulk:1.5,notes:'Sample press: measure your own base height and kiss setting.'})];
+  D.log=[[-20,'Business cards, 2 colours',2,35,30,50,1000,480,20,18,'Cotton 600 g',.6],[-14,'Wedding invitations',2,40,25,70,1240,600,20,22,'Cotton 600 g',.6],
+    [-8,'Coasters, blind deboss',1,25,15,45,520,500,20,0,'Board 1.4 mm',.2],[-3,'Notecards',1,20,12,40,612,300,6,9,'Cotton 300 g',.9]]
+    .map(([n,job,runs,mr,waste,runMin,imps,good,spoiled,ink,stock,packing])=>cleanRun({d:d(n),job,press:P,runs,mr,waste,runMin,imps,good,spoiled,ink,stock,packing,notes:'Sample run'}));
+  save(); renderPresses(); syncInputs(); calc(); renderLog(); toast('Sample press and runs added. Delete them when you add your own.',()=>{ D.presses=[]; D.log=[]; save(); renderPresses(); syncInputs(); calc(); renderLog(); }); }
 renderPresses(); syncInputs(); calc(); renderLog();
 </script>
 </body>

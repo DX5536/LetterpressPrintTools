@@ -26,6 +26,8 @@
 //# sourceMappingURL=pdf-lib.min.js.map
 </script>
 <style>
+.tool-name{margin:0;font:inherit;color:inherit;letter-spacing:inherit} /* the tool name is the page's h1 */
+
 :root{--bg:#f1f3f5;--panel:#fff;--panel2:#f6f7f9;--line:#dde1e6;--line2:#c3c9d1;--tx:#161a1f;--tx2:#434b55;--tx3:#59626d;
   --ac:#5f7186;--actx:#4a5a6e;--acsoft:rgba(95,113,134,.14);--stage:#e1e5ea;--r:10px;--ease:cubic-bezier(.22,1,.36,1);
   --font:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color-scheme:light}
@@ -49,6 +51,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visi
 h3{font-size:12.5px;font-weight:650;color:var(--tx2);text-transform:uppercase;letter-spacing:.05em}
 .hint{font-size:12.5px;color:var(--tx3)}
 .types{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.tgrp{grid-column:1/-1;width:100%;margin:6px 0 0;font-size:11.5px;font-weight:650;color:var(--tx3);text-transform:uppercase;letter-spacing:.05em}
 .ty{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);text-align:left;font-size:13px;font-weight:600;transition:border-color .15s,transform .15s var(--ease)}
 .ty:hover{border-color:var(--line2);transform:translateY(-1px)}.ty[aria-pressed=true]{border-color:var(--ac);background:var(--acsoft)}
 .ty svg{width:30px;height:24px;color:var(--actx)}
@@ -62,7 +65,13 @@ input[type=number],select{width:100%;height:32px;padding:0 8px;border:1px solid 
 .chip{height:28px;padding:0 10px;border-radius:99px;border:1px solid var(--line2);background:var(--panel);font-size:12.5px;color:var(--tx2);display:inline-flex;align-items:center;gap:6px}
 .chip[aria-pressed=true]{border-color:var(--ac);color:var(--tx);background:var(--acsoft)}
 .chip s{width:14px;height:0;border-top:2px solid;text-decoration:none}
-.view{overflow:auto;display:grid;place-items:center;padding:28px}
+.view{overflow:auto;display:grid;place-items:center;padding:28px;position:relative}
+#fold{position:absolute;inset:0;display:none;overflow:hidden;background:var(--stage);perspective:1700px;touch-action:none;cursor:grab}#fold.on{display:block}#fold:active{cursor:grabbing}
+#fold .sc{position:absolute;left:50%;top:44%;width:0;height:0;transform-style:preserve-3d}
+#fold .pn{position:absolute;left:0;top:0;transform-style:preserve-3d;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
+#fold .hole{position:absolute;background:rgba(0,0,0,.55)}
+#fold .ctl{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:12.5px;color:var(--tx2);box-shadow:0 8px 24px rgba(0,0,0,.15);flex-wrap:wrap;justify-content:center;max-width:calc(100% - 24px)}
+#fold .ctl input{width:160px;accent-color:var(--ac)}
 #sheet{background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2),0 18px 50px rgba(0,0,0,.2);max-width:100%;max-height:100%}
 #sheet [stroke]{vector-effect:non-scaling-stroke;stroke-width:1.4px}/* preview only; exports keep 0.3 mm */
 #sheet .cut path,#sheet .cut circle{animation:draw 1.1s var(--ease) both}
@@ -81,7 +90,7 @@ input[type=number],select{width:100%;height:32px;padding:0 8px;border:1px solid 
 <div class="app">
  <header class="top">
   <a href="index.html" class="studio-home" aria-label="All studio tools" title="All studio tools"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></a>
-  <div class="brand"><b>Die<span>lines</span></b><small>Cut and fold templates for stationery</small></div>
+  <div class="brand"><h1 class="tool-name"><b>Die<span>lines</span></b></h1><small>Cut and fold templates for stationery</small></div>
   <div class="sp"></div>
   <button class="ib" onclick="toggleTheme()" aria-label="Switch light or dark" title="Light / dark"><svg class="icon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
   <a href="https://github.com/DX5536/LetterpressPrintTools" class="studio-gh" target="_blank" rel="noopener" title="Letterpress Studio by DX5536: source and updates on GitHub" aria-label="Letterpress Studio by DX5536 on GitHub"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>DX5536</span></a>
@@ -97,6 +106,7 @@ input[type=number],select{width:100%;height:32px;padding:0 8px;border:1px solid 
     <button class="btn pri" onclick="exportPdf(true)" title="Ctrl + E">Design template PDF</button>
     <button class="btn" onclick="exportPdf(false)">Die-maker PDF (cut, score, perforation)</button>
     <button class="btn q" onclick="exportSvg()">SVG with layers</button>
+    <button class="btn q" onclick="copySpec()" title="For ordering from a box maker or another printer">Copy supplier spec</button>
     <p class="hint">Cut lines are magenta, scores cyan dashed, perforations violet dotted, bleed green, safe area orange, glue grey. Tell your die-maker which colour is which; the PDF has a legend.</p></section>
   </aside>
   <main class="stage">
@@ -105,9 +115,12 @@ input[type=number],select{width:100%;height:32px;padding:0 8px;border:1px solid 
     <button class="chip" data-l="safe" aria-pressed="true"><s style="color:#f08a24;border-top-style:dotted"></s>Safe area</button>
     <button class="chip" data-l="glue" aria-pressed="true"><s style="color:#9a9a9a;border-top-width:6px"></s>Glue</button>
     <button class="chip" data-l="labels" aria-pressed="true">Labels</button>
+    <button class="chip" id="foldBtn" hidden aria-pressed="false" title="Fold the box in 3D">3D fold</button>
     <span class="sp"></span><span class="size" id="size"></span>
    </div>
-   <div class="view"><svg id="sheet" xmlns="http://www.w3.org/2000/svg"></svg></div>
+   <div class="view"><svg id="sheet" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="fold" aria-label="3D fold preview: drag to turn"><div class="sc" id="foldSc"></div>
+     <div class="ctl"><span>Open</span><input type="range" id="foldT" min="0" max="100" value="100" aria-label="Fold from open to closed"><span>Closed</span><button class="btn sm" id="foldPlay">Replay</button><span class="hint">Drag to turn</span></div></div></div>
   </main>
  </div>
 </div>
@@ -116,7 +129,7 @@ input[type=number],select{width:100%;height:32px;padding:0 8px;border:1px solid 
 'use strict';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KEY='dielines_settings_v1', THEME='dielines_theme';
+const KEY='dielines_settings_v1', THEME='studio_theme';
 const COL={cut:'#ec008c',score:'#00aeef',perf:'#7b3fe4',bleed:'#2fa84f',safe:'#f08a24',glue:'#9a9a9a',label:'#555555'};
 
 // ═══ Geometry (mm, y down). Shapes: poly {pts}, rrect {x,y,w,h,r}, circle {cx,cy,r}. ═══
@@ -128,7 +141,8 @@ function offset(sh,d){
   for(let i=0;i<n;i++){ const a=p[i], b=p[(i+1)%n], dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy)||1, nx=s*dy/L*d, ny=-s*dx/L*d; lines.push([[a[0]+nx,a[1]+ny],[b[0]+nx,b[1]+ny]]); }
   const meet=(l1,l2)=>{ const [p1,p2]=l1,[p3,p4]=l2, d1=[p2[0]-p1[0],p2[1]-p1[1]], d2=[p4[0]-p3[0],p4[1]-p3[1]], den=d1[0]*d2[1]-d1[1]*d2[0];
     if(Math.abs(den)<1e-9) return p2; const t=((p3[0]-p1[0])*d2[1]-(p3[1]-p1[1])*d2[0])/den; return [p1[0]+t*d1[0],p1[1]+t*d1[1]]; };
-  return {t:'poly',pts:lines.map((l,i)=>meet(lines[(i-1+n)%n],l))};
+  // a sharp corner or a tiny edge would send the mitre far out (a spike): past 3 × the offset, cut the corner square (bevel)
+  return {t:'poly',pts:lines.flatMap((l,i)=>{ const pv=lines[(i-1+n)%n], m=meet(pv,l); return Math.hypot(m[0]-p[i][0],m[1]-p[i][1])>3*Math.abs(d)?[pv[1],l[0]]:[m]; })};
 }
 const f2=v=>Math.round(v*100)/100;
 function path(sh){
@@ -141,6 +155,25 @@ function path(sh){
 function cone(dTop,dBot,h){ const rb=Math.max(dTop,dBot)/2, rs=Math.min(dTop,dBot)/2; if(rb-rs<1e-6) return {Ro:Infinity,Ri:Infinity,th:0};
   const s=Math.max(h,rb-rs+.1), Ro=s*rb/(rb-rs); return {Ro,Ri:Ro-s,th:2*Math.PI*rb/Ro}; }
 const box=(x,y,w,h)=>({t:'poly',pts:[[x,y],[x+w,y],[x+w,y+h],[x,y+h]]});
+const arcPts=(cx,cy,r,a0,a1,n=12)=>Array.from({length:n+1},(_,i)=>{ const a=a0+(a1-a0)*i/n; return [cx+r*Math.cos(a),cy+r*Math.sin(a)]; });
+const boardMm=v=>{ const m=String(v).match(/([\d.]+) mm/); return m?+m[1]:.5; };
+const BOARDS=['300 g cotton (0.42 mm)','350 g white board (0.45 mm)','400 g kraft (0.55 mm)','600 g cotton (0.86 mm)','1 mm greyboard (1 mm)'];
+// Box sizes: like a box maker's model, the size is either the inside (what goes in) or the outside; the board adds to one of them.
+const boxDims=p=>{ const t=boardMm(p.board), inside=!String(p.dims).startsWith('out'), L=+p.w, W=+p.h, D=+p.d;
+  return inside?{t,L,W,D,oL:L+2*t,oW:W+2*t,oD:D+2*t}:{t,L:L-2*t,W:W-2*t,D:D-2*t,oL:L,oW:W,oD:D}; };
+const dimTxt=b=>`inside ${f2(b.L)} × ${f2(b.W)} × ${f2(b.D)} mm · outside ${f2(b.oL)} × ${f2(b.oW)} × ${f2(b.oD)} mm · board ${b.t} mm`;
+// An open tray: base L × W, four walls H, glue tabs on the long walls that fold in behind the short walls.
+function tray(L,W,H,ox=0,oy=0,name='Tray'){ const tw=Math.min(H*.8,18), q=(x,y)=>[x+ox,y+oy];
+  const pts=[q(H,0),q(H+L,0),q(H+L+tw,2),q(H+L+tw,H-1),q(H+L,H),q(2*H+L,H),q(2*H+L,H+W),q(H+L,H+W),q(H+L+tw,H+W+1),q(H+L+tw,2*H+W-2),q(H+L,2*H+W),
+    q(H,2*H+W),q(H-tw,2*H+W-2),q(H-tw,H+W+1),q(H,H+W),q(0,H+W),q(0,H),q(H,H),q(H-tw,H-1),q(H-tw,2)];
+  const sc=[[H,H,H+L,H],[H+L,H,H+L,H+W],[H+L,H+W,H,H+W],[H,H+W,H,H],[H,0,H,H],[H+L,0,H+L,H],[H,H+W,H,2*H+W],[H+L,H+W,H+L,2*H+W]].map(([a,b,c,d])=>[a+ox,b+oy,c+ox,d+oy]);
+  const glue=[box(ox+H-tw,oy+2,tw,H-3),box(ox+H+L,oy+2,tw,H-3),box(ox+H-tw,oy+H+W+1,tw,H-3),box(ox+H+L,oy+H+W+1,tw,H-3)];
+  return {cut:{t:'poly',pts},score:sc,glue,w:2*H+L,h:2*H+W,labels:[[ox+H+L/2,oy+H+W/2,name+' base'],[ox+H+L/2,oy+H/2,'Wall'],[ox+H/2,oy+H+W/2,'Wall']]}; }
+// A business card edge: teeth along every side, each tooth shaped by prof(f) in 0..1 (0 = card edge, 1 = full depth)
+function edged(W,H,size,depth,prof){ const pts=[], run=(a,b)=>{ const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,n=Math.max(1,Math.round(L/size)),sg=L/n;
+    for(let i=0;i<n;i++) for(let k=0;k<10;k++){ const f=k/10, d=depth*prof(f); pts.push([a[0]+ux*(i+f)*sg-uy*d,a[1]+uy*(i+f)*sg+ux*d]); } };
+  run([0,0],[W,0]); run([W,0],[W,H]); run([W,H],[0,H]); run([0,H],[0,0]); return {t:'poly',pts}; }
+const heart=(cx,cy,s)=>({t:'poly',pts:Array.from({length:40},(_,i)=>{ const a=i/40*2*Math.PI, x=16*Math.sin(a)**3, y=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a)); return [cx+x*s/34,cy+y*s/34]; })});
 // a strip of width w along edge a→b, on the inner side (toward c)
 function strip(a,b,w,c){ const dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy); let nx=-dy/L, ny=dx/L; if((c[0]-a[0])*nx+(c[1]-a[1])*ny<0){ nx=-nx; ny=-ny; }
   return {t:'poly',pts:[a,b,[b[0]+nx*w,b[1]+ny*w],[a[0]+nx*w,a[1]+ny*w]]}; }
@@ -225,15 +258,85 @@ const T={
     run([0,H],[0,0],true);
     return {w:W,h:H,cut:[{t:'poly',pts}],base:box(0,0,W,H),safeIn:dp,score:[],perf:xs?[[xs,r,xs,H-r]]:[],glue:[],
       labels:xs?[[xs/2,H/2,'Ticket'],[xs+(W-xs)/2,H/2,'Stub']]:[[W/2,H/2,'Ticket']]}; }},
- bizcard:{name:'Business card',ico:'M3 7h18v10H3z',presets:[['85 × 55',85,55],['US 89 × 51',89,51],['Square 65',65,65],['90 × 50',90,50]],
-  fields:[['r','Round corners',null,'mm',0,10]],def:{w:85,h:55,r:0},
-  build(p){ const W=+p.w,H=+p.h; return {w:W,h:H,cut:[{t:'rrect',x:0,y:0,w:W,h:H,r:+p.r}],score:[],glue:[],labels:[[W/2,H/2,'Card']]}; }}};
+ bizcard:{name:'Business card',ico:'M3 7h18v10H3z',presets:[['85 × 55',85,55],['Upright 55 × 85',55,85],['US 89 × 51',89,51],['Square 65',65,65],['90 × 50',90,50]],
+  fields:[['shape','Shape',['rectangle','inverted corners','bracket label','scalloped edge','postage stamp','wavy edge','index tab','arch top','fishtail end','thumb notch','hexagon','circle','folded (tent)']],
+    ['r','Round corners (rectangle)',null,'mm',0,10],['f','Shape size (notch, tooth, tab)',null,'mm',1.5,20],['win','Die-cut window',['none','circle','heart','slot']],['winS','Window size',null,'mm',4,40]],
+  def:{w:85,h:55,shape:'rectangle',r:0,f:5,win:'none',winS:14},
+  note:'Shapes only a die can cut: corners and edges a corner punch cannot make. A window is cut through the card, so keep type and impressions 3 mm away from it; on 600 g cotton the window edge shows the soft core. Folded (tent) doubles the height and adds a score.',
+  build(p){ let W=+p.w,H=+p.h; const f=+p.f, sh=p.shape, c=Math.min(f,W/3,H/3);
+    let out=null, base=null, safeIn=0, score=[];
+    if(sh==='inverted corners') out={t:'poly',pts:[...arcPts(W,0,c,Math.PI,Math.PI/2),...arcPts(W,H,c,-Math.PI/2,-Math.PI),...arcPts(0,H,c,0,-Math.PI/2),...arcPts(0,0,c,Math.PI/2,0)]};
+    else if(sh==='bracket label'){ const q=c*.6; out={t:'poly',pts:[...arcPts(W-q,0,c,Math.PI,Math.PI/2),[W,H/2],...arcPts(W-q,H,c,-Math.PI/2,-Math.PI),...arcPts(q,H,c,0,-Math.PI/2),[0,H/2],...arcPts(q,0,c,Math.PI/2,0)]}; }
+    else if(sh==='scalloped edge'){ out=edged(W,H,f,f*.5,x=>1-Math.sin(Math.PI*x)); base=box(0,0,W,H); safeIn=f*.5; }
+    else if(sh==='postage stamp'){ out=edged(W,H,f,f*.35,x=>x>.3&&x<.7?Math.sin(Math.PI*(x-.3)/.4):0); base=box(0,0,W,H); safeIn=f*.35; }
+    else if(sh==='wavy edge'){ out=edged(W,H,f*2,f*.4,x=>(1-Math.cos(2*Math.PI*x))/2); base=box(0,0,W,H); safeIn=f*.4; }
+    else if(sh==='index tab'){ const tw=W*.34, x1=W*.08; out={t:'poly',pts:[[0,f],[x1,f],[x1+f,0],[x1+tw-f,0],[x1+tw,f],[W,f],[W,H],[0,H]]}; }
+    else if(sh==='arch top'){ const r=W/2; out={t:'poly',pts:[[0,H],[0,Math.min(r,H)],...arcPts(r,Math.min(r,H),r,Math.PI,2*Math.PI,32),[W,H]]}; }
+    else if(sh==='fishtail end') out={t:'poly',pts:[[0,0],[W,0],[W-f,H/2],[W,H],[0,H]]};
+    else if(sh==='thumb notch') out={t:'poly',pts:[[0,0],[W/2-c,0],...arcPts(W/2,0,c,Math.PI,0,16),[W/2+c,0],[W,0],[W,H],[0,H]]};
+    else if(sh==='hexagon') out={t:'poly',pts:[[W*.25,0],[W*.75,0],[W,H/2],[W*.75,H],[W*.25,H],[0,H/2]]};
+    else if(sh==='circle'){ const d=Math.min(W,H); W=H=d; out={t:'circle',cx:d/2,cy:d/2,r:d/2}; }
+    else if(sh==='folded (tent)'){ out={t:'rrect',x:0,y:0,w:W,h:2*H,r:+p.r}; score=[[0,H,W,H]]; }
+    else out={t:'rrect',x:0,y:0,w:W,h:H,r:+p.r};
+    const tall=sh==='folded (tent)'?2*H:H, cx=W/2, cy=sh==='folded (tent)'?H*1.5:H/2, ws=+p.winS, holes=[];
+    if(p.win==='circle') holes.push({t:'circle',cx,cy,r:ws/2}); else if(p.win==='heart') holes.push(heart(cx,cy,ws)); else if(p.win==='slot') holes.push({t:'rrect',x:cx-ws,y:cy-ws*.18,w:ws*2,h:ws*.36,r:ws*.18});
+    return {w:W,h:tall,cut:[out,...holes],base:base||undefined,safeIn,score,glue:[],labels:sh==='folded (tent)'?[[W/2,H/2,'Back (upside down)'],[W/2,H*1.5,'Front']]:[[W/2,H*.3,'Card']]}; }},
+ tuck:{name:'Tuck box',grp:'Boxes',ico:'M6 7l6-3 6 3v12l-6 3-6-3zM6 7l6 3 6-3M12 10v12',presets:[['Business cards · 100 × 600 g',87,57,{d:88}],['Business cards · 100 × 300 g',87,57,{d:44}],['A6 cards + C6 envelopes · 10',165,118,{d:22}],['A6 cards · 25',107,150,{d:24}]],
+  fields:[['d','Depth (stack height)',null,'mm',5,200],['board','Board',BOARDS],['dims','Size is',['inside (contents)','outside']],['style','Closure',['reverse tuck','straight tuck']]],
+  def:{w:87,h:57,d:88,board:'350 g white board (0.45 mm)',dims:'inside (contents)',style:'reverse tuck'}, // 100 cards of 600 g cotton
+  note:'A one-piece carton for a stack of cards: length × width is the card face, depth is the stack (cards × caliper + 2 mm). The default holds 100 cards of 600 g cotton (88 mm); 100 cards of 300 g need 44 mm. Reverse tuck saves board; straight tuck opens both ends on the same face. Letterpress the panels flat before cutting; 600 g cotton cracks on the folds, so use a lighter board or score deeply.',
+  build(p){ const b=boxDims(p), t=b.t, Lp=b.L+t, Wp=b.W+t, Hp=b.D+t, g=Math.min(15,Wp*.8), tg=Math.min(15,Wp*.5+5), r=Math.min(4,tg/2), dh=Math.min(Wp*.75,Lp*.45);
+    // panels left to right: glue | depth-side | front | depth-side | back. Here 'depth-side' is the box's width face (W) and the flaps close the depth (D) ends.
+    const xs=[g,g+Wp,g+Wp+Lp,g+2*Wp+Lp,g+2*Wp+2*Lp], X=xs[4], pane=[[xs[0],xs[1],'dust'],[xs[1],xs[2],'front'],[xs[2],xs[3],'dust'],[xs[3],xs[4],'back']];
+    const topTuck='back', botTuck=p.style==='straight tuck'?'back':'front';
+    const feat=(x0,x1,kind)=>kind==='dust'?[[x0+.5,0],[x0+1.5,-dh],[x1-dh*.4,-dh],[x1,-1]]
+      :[[x0,-Wp],[x0+1,-Wp],[x0+1,-Wp-tg+r],...arcPts(x0+1+r,-Wp-tg+r,r,Math.PI,1.5*Math.PI,6),...arcPts(x1-1-r,-Wp-tg+r,r,1.5*Math.PI,2*Math.PI,6),[x1-1,-Wp],[x1,-Wp]];
+    const top=[], bot=[], flapped=(k,tk)=>k==='dust'||k===tk;
+    for(const [x0,x1,k] of pane) if(flapped(k,topTuck)) top.push(...feat(x0,x1,k==='dust'?'dust':'tuck'));
+    for(const [x0,x1,k] of [...pane].reverse()) if(flapped(k,botTuck)) bot.push(...feat(x0,x1,k==='dust'?'dust':'tuck').map(q=>[q[0],Hp-q[1]]).reverse());
+    const pts=[[0,4],[g,0],...top,[X,0],[X,Hp],...bot,[g,Hp],[0,Hp-4]];
+    const score=[...xs.slice(0,4).map(x=>[x,0,x,Hp]),...pane.filter(q=>flapped(q[2],topTuck)).map(([x0,x1])=>[x0,0,x1,0]),...pane.filter(q=>flapped(q[2],botTuck)).map(([x0,x1])=>[x0,Hp,x1,Hp])]; // hinges only where a flap is
+    const tx=p=>pane.find(q=>q[2]===p); const [a0,a1]=tx(topTuck), [c0,c1]=tx(botTuck); score.push([a0,-Wp,a1,-Wp],[c0,Hp+Wp,c1,Hp+Wp]);
+    const lab=[[xs[1]+Lp/2,Hp/2,'Long side'],[xs[3]+Lp/2,Hp/2,'Long side'],[xs[0]+Wp/2,Hp/2,'End'],[xs[2]+Wp/2,Hp/2,'End'],[g/2,Hp/2,'Glue'],[(a0+a1)/2,-Wp/2,'Lid (card face)'],[(c0+c1)/2,Hp+Wp/2,'Bottom']];
+    const ys=pts.map(q=>q[1]), my=Math.min(...ys), mv=q=>[q[0],q[1]-my];
+    return {w:X,h:Math.max(...ys)-my,spec:dimTxt(b),cut:[{t:'poly',pts:pts.map(mv)}],score:score.map(([x1,y1,x2,y2])=>[x1,y1-my,x2,y2-my]),glue:[box(0,4-my,g,Hp-8)],labels:lab.map(([x,y,l])=>[x,y-my,l])}; }},
+ drawer:{name:'Drawer box',grp:'Boxes',ico:'M4 8h16v10H4zM4 8l2-3h12l2 3M9 13h6',presets:[['Business cards · 100 × 600 g',89,59,{d:88}],['Business cards · 100 × 300 g',89,59,{d:44}],['A6 cards · 10',108,151,{d:12}],['A6 cards + C6 envelopes · 10',166,120,{d:20}]],
+  fields:[['d','Depth',null,'mm',5,120],['board','Board',BOARDS],['dims','Size is',['inside (contents)','outside']],['thumb','Thumb cut on the sleeve',['yes','no']],['win','Window in the sleeve',['none','circle','oval slot']]],
+  def:{w:89,h:59,d:88,board:'350 g white board (0.45 mm)',dims:'inside (contents)',thumb:'yes',win:'none'}, // 100 cards of 600 g cotton
+  note:'Two pieces: a tray and the sleeve it slides into. The sleeve is the letterpress showpiece: print or foil it flat, or cut a window so the top card shows through. The sleeve is 1 mm roomier than the tray so it slides.',
+  build(p){ const b=boxDims(p), t=b.t, T=tray(b.L+t,b.W+t,b.D,0,0,'Tray');
+    const SL=b.L+3*t+1, SH=b.D+2*t+1, LEN=b.W+2*t, g=12, ox=T.w+12, xs=[ox+g,ox+g+SL,ox+g+SL+SH,ox+g+2*SL+SH,ox+g+2*SL+2*SH], r=Math.min(10,SL/6), tc=p.thumb==='yes';
+    const notch=(y,dir)=>tc?arcPts(xs[0]+SL/2,y,r,dir>0?Math.PI:0,dir>0?0:Math.PI,12).map(q=>[q[0],y+dir*Math.abs(q[1]-y)]):[];
+    const pts=[[ox,4],[ox+g,0],...notch(0,1),[xs[4],0],[xs[4],LEN],...notch(LEN,-1),[ox+g,LEN],[ox,LEN-4]];
+    const holes=p.win==='circle'?[{t:'circle',cx:xs[0]+SL/2,cy:LEN/2,r:Math.min(SL,LEN)*.22}]:p.win==='oval slot'?[{t:'rrect',x:xs[0]+SL*.2,y:LEN/2-Math.min(LEN*.12,10),w:SL*.6,h:Math.min(LEN*.24,20),r:Math.min(LEN*.12,10)}]:[];
+    const sleeve={t:'poly',pts};
+    return {w:xs[4],h:Math.max(T.h,LEN),spec:dimTxt(b)+` · sleeve ${f2(SL)} × ${f2(SH)} × ${f2(LEN)} mm`,pieces:[T.cut,sleeve],cut:[T.cut,sleeve,...holes],score:[...T.score,...xs.slice(0,4).map(x=>[x,0,x,LEN])],
+      glue:[...T.glue,box(ox,4,g,LEN-8)],labels:[...T.labels,[xs[0]+SL/2,LEN*.8,'Sleeve top'],[xs[2]+SL/2,LEN/2,'Sleeve bottom'],[xs[1]+SH/2,LEN/2,'Side'],[ox+g/2,LEN/2,'Glue']]}; }},
+ lidbox:{name:'Lid & base box',grp:'Boxes',ico:'M4 9h16v10H4zM3 6h18v3H3z',presets:[['Business cards · 100 × 600 g',89,59,{d:88,lid:30}],['Business cards · 100 × 300 g',89,59,{d:44,lid:20}],['A6 cards · 10',108,151,{d:14,lid:14}],['A6 cards + C6 envelopes · 10',166,120,{d:22,lid:22}],['Square 148 cards',151,151,{d:16,lid:16}]],
+  fields:[['d','Base depth',null,'mm',5,120],['lid','Lid depth',null,'mm',5,120],['board','Board',BOARDS],['dims','Size is',['inside (contents)','outside']]],
+  def:{w:89,h:59,d:88,lid:30,board:'400 g kraft (0.55 mm)',dims:'inside (contents)'}, // 100 cards of 600 g cotton
+  note:'A telescope box: the lid is two board thicknesses plus 1 mm wider than the base, so it slides over. A lid as deep as the base gives a full-telescope box. Letterpress the lid top flat before folding.',
+  build(p){ const b=boxDims(p), t=b.t, B=tray(b.L+t,b.W+t,b.D,0,0,'Base'), lidL=b.L+3*t+1, lidW=b.W+3*t+1, Lh=Math.min(+p.lid,b.D+2*t), Ld=tray(lidL,lidW,Lh,B.w+12,0,'Lid');
+    return {w:B.w+12+Ld.w,h:Math.max(B.h,Ld.h),spec:dimTxt(b)+` · lid inside ${f2(lidL)} × ${f2(lidW)} × ${f2(Lh)} mm`,pieces:[B.cut,Ld.cut],cut:[B.cut,Ld.cut],score:[...B.score,...Ld.score],glue:[...B.glue,...Ld.glue],labels:[...B.labels,...Ld.labels]}; }},
+ pillow:{name:'Pillow box',grp:'Boxes',ico:'M5 6c4 2 10 2 14 0v12c-4-2-10-2-14 0z',presets:[['Business cards · 100 × 300 g',95,62,{d:40}],['Business cards · 25',95,62,{d:14}],['A6 card',120,160,{d:16}],['Gift card',100,70,{d:12}]],
+  fields:[['d','End depth (puff)',null,'mm',6,40],['board','Board',BOARDS]],
+  def:{w:95,h:62,d:40,board:'350 g white board (0.45 mm)'}, // 100 cards of 300 g; 600 g cards need a tuck, drawer or lid box
+  note:'Width is the flat face, height the length between the curved ends. The curved scores must be pressed by the die; on thick cotton ask the die-maker for a matrix. Fits a few cards in a belly band or tissue.',
+  build(p){ const W=+p.w, L=+p.h, e=+p.d, g=12, xs=[g,g+W,g+2*W];
+    const arc=(x0,x1,y,dir)=>Array.from({length:17},(_,i)=>{ const u=i/16; return [x0+(x1-x0)*u,y+dir*e*Math.sin(Math.PI*u)]; });
+    const top=[...arc(xs[0],xs[1],e,-1),...arc(xs[1],xs[2],e,-1).slice(1)], bot=[...arc(xs[1],xs[2],e+L,1).reverse(),...arc(xs[0],xs[1],e+L,1).reverse().slice(1)];
+    const pts=[[0,e+4],[g,e],...top,[xs[2],e+L],...bot,[g,e+L],[0,e+L-4]], score=[[g,e,g,e+L],[xs[1],e,xs[1],e+L]];
+    for(const [x0,x1] of [[xs[0],xs[1]],[xs[1],xs[2]]]) for(const [y,dir] of [[e,1],[e+L,-1]]){ const a=arc(x0,x1,y,dir); for(let i=0;i<a.length-1;i++) score.push([...a[i],...a[i+1]]); }
+    return {w:xs[2],h:L+2*e,spec:`flat face ${W} × ${L} mm · end depth ${e} mm · board ${boardMm(p.board)} mm`,cut:[{t:'poly',pts}],score,glue:[box(0,e+4,g,L-8)],labels:[[xs[0]+W/2,e+L/2,'Front'],[xs[1]+W/2,e+L/2,'Back'],[g/2,e+L/2,'Glue']]}; }}};
 
 // Self-checks: a 3 mm offset grows a box by 6 mm; a C6 envelope with 28 mm sides is 218 mm wide flat.
 console.assert((o=>Math.abs(o.pts[1][0]-o.pts[0][0]-106)<1e-6)(offset(box(0,0,100,50),3)),'dieline offset changed');
 console.assert(T.envelope.build(T.envelope.def).w===218,'envelope layout changed');
 console.assert(Math.abs(T.wrap.build(T.wrap.def).w-217.35)<.01,'wrap label width changed'); // π × 66 + 10
 console.assert((c=>Math.abs(c.Ro-200)<1e-9&&Math.abs(c.Ri-140)<1e-9&&Math.abs(c.Ro*c.th-Math.PI*80)<1e-9)(cone(80,56,60)),'cone label maths changed'); // 8 oz cup: outer arc = top circumference
+console.assert(['inverted corners','bracket label','scalloped edge','postage stamp','wavy edge','index tab','arch top','fishtail end','thumb notch','hexagon'].every(sh=>{ const d=T.bizcard.build({...T.bizcard.def,shape:sh}); return d.cut[0].pts.every(q=>q[0]>=-1e-6&&q[0]<=85+1e-6&&q[1]>=-1e-6&&q[1]<=55+1e-6); }),'card shapes leave the card size');
+console.assert(T.tuck.build({...T.tuck.def,board:'1 mm greyboard (1 mm)'}).w===15+2*58+2*88,'tuck box layout changed'); // glue + 2 × (inside + board) per panel pair
+console.assert((b=>b.oL===88&&b.L===86)(boxDims({w:88,h:58,d:40,board:'(1 mm)',dims:'outside'})),'box inside/outside changed');
 console.assert((d=>d.cut[0].pts.every(q=>q[0]>=-1e-9&&q[0]<=180+1e-9&&q[1]>=-1e-9&&q[1]<=65+1e-9)&&d.perf[0][0]===135)(T.ticket.build(T.ticket.def)),'ticket edge changed');
 
 // ═══ State & UI ═══
@@ -242,10 +345,10 @@ if(!T[S.type]) S.type='envelope'; S.p=S.p&&typeof S.p==='object'?S.p:{}; if(!(S.
 const presetIs=(x,p)=>x[1]==p.w&&x[2]==p.h&&Object.entries(x[3]||{}).every(([k,v])=>p[k]==v); // x[3]: extra preset values
 const params=()=>Object.assign({},T[S.type].def,S.p[S.type]||{});
 const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} };
-$('types').innerHTML=Object.entries(T).map(([k,t])=>`<button class="ty" data-t="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="${t.ico}"/></svg>${esc(t.name)}</button>`).join('');
+$('types').innerHTML=Object.entries(T).map(([k,t],i,a)=>(t.grp&&(!a[i-1]||a[i-1][1].grp!==t.grp)?`<p class="tgrp">${esc(t.grp)}</p>`:'')+`<button class="ty" data-t="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="${t.ico}"/></svg>${esc(t.name)}</button>`).join('');
 function renderFields(){
   const t=T[S.type], p=params(), pre=t.presets.find(x=>presetIs(x,p));
-  const sizeLbl=S.type==='coaster'?['Diameter','']:S.type==='band'?['Item width','Band height']:S.type==='wrap'?['Container Ø','Label height']:S.type==='taper'?['Top Ø','Label height (along the side)']:['Width','Height'];
+  const sizeLbl=S.type==='coaster'?['Diameter','']:S.type==='band'?['Item width','Band height']:S.type==='wrap'?['Container Ø','Label height']:S.type==='taper'?['Top Ø','Label height (along the side)']:T[S.type].grp==='Boxes'&&S.type!=='pillow'?['Length','Width']:S.type==='pillow'?['Face width','Length']:['Width','Height'];
   $('fields').innerHTML=`<label class="f wide"><span>Preset</span><select id="preset">${t.presets.map(x=>`<option value="${esc(x[0])}"${pre&&pre[0]===x[0]?' selected':''}>${esc(x[0])} · ${x[3]&&x[3].bot?'Ø '+x[1]+' / '+x[3].bot+' × '+x[2]:x[1]+(S.type==='coaster'?'':' × '+x[2])} mm</option>`).join('')}<option value=""${pre?'':' selected'}>Custom</option></select></label>
     <label class="f"><span>${sizeLbl[0]}</span><span class="u"><input type="number" data-k="w" min="10" max="1000" step="0.5" value="${p.w}"><em>mm</em></span></label>`+
     (S.type==='coaster'?'':`<label class="f"><span>${sizeLbl[1]}</span><span class="u"><input type="number" data-k="h" min="10" max="1000" step="0.5" value="${p.h}"><em>mm</em></span></label>`)+
@@ -266,8 +369,8 @@ $('bar').onclick=e=>{ const b=e.target.closest('[data-l]'); if(!b) return; S.lay
 const MARGIN=12;
 function layout(){ const d=T[S.type].build(params()), b=+S.bleed, sf=+S.safe, ox=MARGIN+b, oy=MARGIN+b+8;
   const mv=sh=>sh.t==='poly'?{t:'poly',pts:sh.pts.map(q=>[q[0]+ox,q[1]+oy])}:sh.t==='circle'?{...sh,cx:sh.cx+ox,cy:sh.cy+oy}:{...sh,x:sh.x+ox,y:sh.y+oy};
-  const outer=d.base||d.cut[0], holes=d.cut.slice(1);
-  return {W:d.w+2*(MARGIN+b),H:d.h+2*(MARGIN+b)+8,flat:[d.w,d.h],cut:d.cut.map(mv),bleed:b?[mv(offset(outer,b))]:[],safe:sf?[mv(offset(outer,-sf-(d.safeIn||0))),...holes.map(h=>mv(offset(h,sf)))]:[],
+  const outers=d.pieces||[d.base||d.cut[0]], holes=d.pieces?d.cut.filter(c=>!d.pieces.includes(c)):d.cut.slice(1);
+  return {W:d.w+2*(MARGIN+b),H:d.h+2*(MARGIN+b)+8,flat:[d.w,d.h],spec:d.spec||'',cut:d.cut.map(mv),bleed:b?outers.map(o=>mv(offset(o,b))):[],safe:sf?[...outers.map(o=>mv(offset(o,-sf-(d.safeIn||0)))),...holes.map(h=>mv(offset(h,sf)))]:[],
     score:d.score.map(([a,b2,c,e])=>[a+ox,b2+oy,c+ox,e+oy]),perf:(d.perf||[]).map(([a,b2,c,e])=>[a+ox,b2+oy,c+ox,e+oy]),glue:d.glue.map(mv),labels:d.labels.map(([x,y,t])=>[x+ox,y+oy,t])};
 }
 function svgOf(L,design,anim){
@@ -287,13 +390,81 @@ function draw(anim){ const L=layout(), el=$('sheet');
   el.outerHTML=svgOf(L,true,anim&&!matchMedia('(prefers-reduced-motion: reduce)').matches).replace('<svg ','<svg id="sheet" ');
   const sv=$('sheet'), view=document.querySelector('.view'), k=Math.min((view.clientWidth-56)/L.W,(view.clientHeight-56)/L.H);
   sv.removeAttribute('width'); sv.removeAttribute('height'); sv.style.width=L.W*k+'px'; sv.style.height=L.H*k+'px';
-  $('size').textContent=`Flat ${f2(L.flat[0])} × ${f2(L.flat[1])} mm`;
-  document.querySelectorAll('#bar [data-l]').forEach(b=>b.setAttribute('aria-pressed',String(!!S.layers[b.dataset.l]))); }
+  $('size').textContent=`Flat ${f2(L.flat[0])} × ${f2(L.flat[1])} mm`+(L.spec?` · ${L.spec}`:'');
+  document.querySelectorAll('#bar [data-l]').forEach(b=>b.setAttribute('aria-pressed',String(!!S.layers[b.dataset.l])));
+  $('foldBtn').hidden=!FOLDABLE[S.type]; if(FOLD.on&&!FOLDABLE[S.type]) foldShow(false); else if(FOLD.on) foldBuild(); }
 new ResizeObserver(()=>draw(false)).observe(document.querySelector('.view'));
+
+// ═══ 3D fold preview ═══
+// Each box is a tree of panels (mm). A child hangs on its parent's edge (r, l, t, b) at 'at' mm along it and turns by
+// a degrees toward the parent's back (dir 1) or front (dir -1) while the slider runs from t[0] to t[1]. Plain CSS 3D:
+// no clip-path or filter on a panel with children (both would flatten its 3D), so shading is a colour mix.
+const FOLD={on:false,t:1,yaw:-32,pitch:62,raf:0,els:[],roots:[]};
+const FOLDABLE={tuck:1,drawer:1,lidbox:1,pillow:1};
+const boardCol=b=>/kraft/.test(b)?'#b8905f':/grey/.test(b)?'#8c8780':/cotton/.test(b)?'#f6f3ec':'#efede6';
+const N=(w,h,kids=[],o={})=>({w,h,kids,...o}), H_=(e,n,a,t,o={})=>({e,n,a,t,dir:1,at:0,...o});
+function foldModel(type,p){
+  if(type==='tuck'){ const b=boxDims(p), t=b.t, Lp=b.L+t, Wp=b.W+t, Hp=b.D+t, g=Math.min(15,Wp*.8), tg=Math.min(15,Wp*.5+5), r=Math.min(4,tg/2), dh=Math.min(Wp*.75,Lp*.45), st=p.style==='straight tuck';
+    const dust=e=>H_(e,N(Wp,dh,[],{shade:.82,clip:e==='t'?[[.5,dh],[1.5,0],[Wp-dh*.4,0],[Wp,dh-1]]:[[.5,0],[1.5,dh],[Wp-dh*.4,dh],[Wp,1]]}),90,[.38,.62]);
+    const tongue=e=>H_(e,N(Lp,tg,[],{shade:.9,clip:e==='t'?[[1,tg],[1,r],[1+r,0],[Lp-1-r,0],[Lp-1,r],[Lp-1,tg]]:[[1,0],[1,tg-r],[1+r,tg],[Lp-1-r,tg],[Lp-1,tg-r],[Lp-1,0]]}),90,[.86,1]);
+    const lid=e=>H_(e,N(Lp,Wp,[tongue(e)],{shade:1.04}),90,[.62,.88]);
+    const back=N(Lp,Hp,[lid('t'),...(st?[lid('b')]:[])]);
+    const F=N(Lp,Hp,[H_('l',N(Wp,Hp,[H_('l',N(g,Hp,[],{shade:.75}),90,[.2,.36]),dust('t'),dust('b')],{shade:.9}),90,[0,.36]),
+      H_('r',N(Wp,Hp,[H_('r',back,90,[0,.36]),dust('t'),dust('b')],{shade:.9}),90,[0,.36]),...(st?[]:[lid('b')])]);
+    return {size:Math.max(Lp,Hp,Wp)*1.6,roots:[{n:F,tf:()=>`translate3d(${-Lp/2}mm,${-Hp/2}mm,${Wp/2}mm)`}],col:boardCol(p.board)}; }
+  const tray=(L,W,H,dir,name)=>{ const tw=Math.min(H*.8,18), tab=e=>H_(e,N(tw,H-3,[],{shade:.7}),90,[.35,.55],{at:1.5,dir});
+    return N(L,W,[H_('t',N(L,H,[tab('l'),tab('r')],{shade:.92}),90,[0,.4],{dir}),H_('b',N(L,H,[tab('l'),tab('r')],{shade:.92}),90,[0,.4],{dir}),
+      H_('l',N(H,W,[],{shade:.86}),90,[.1,.5],{dir}),H_('r',N(H,W,[],{shade:.86}),90,[.1,.5],{dir})],{label:name}); };
+  if(type==='drawer'){ const b=boxDims(p), t=b.t, L=b.L+t, W=b.W+t, D=b.D, SL=b.L+3*t+1, SH=b.D+2*t+1, LEN=b.W+2*t, g=12;
+    const holes=[...(p.thumb==='yes'?[{x:SL/2-8,y:-8,w:16,h:16,round:1},{x:SL/2-8,y:LEN-8,w:16,h:16,round:1}]:[]),...(p.win==='circle'?[{x:SL/2-Math.min(SL,LEN)*.22,y:LEN/2-Math.min(SL,LEN)*.22,w:Math.min(SL,LEN)*.44,h:Math.min(SL,LEN)*.44,round:1}]:p.win==='oval slot'?[{x:SL*.2,y:LEN/2-Math.min(LEN*.12,10),w:SL*.6,h:Math.min(LEN*.24,20),round:1}]:[])];
+    const sleeve=N(SL,LEN,[H_('r',N(SH,LEN,[H_('r',N(SL,LEN,[H_('r',N(SH,LEN,[H_('r',N(g,LEN,[],{shade:.75}),90,[.1,.35])],{shade:.86}),90,[0,.35])],{shade:.8}),90,[0,.35])],{shade:.86}),90,[0,.35])],{holes,shade:1.05});
+    return {size:Math.max(SL,LEN*2.2)*1.3,roots:[{n:tray(L,W,D,-1,'Tray'),tf:k=>`translate3d(${-L/2}mm,${-W/2}mm,0mm)`},
+      {n:sleeve,tf:k=>{ const sl=Math.min(1,Math.max(0,(k-.55)/.45)); return `translate3d(${-SL/2}mm,${-W/2-(1-sl)*(LEN+25)}mm,${SH}mm)`; }}],col:boardCol(p.board)}; }
+  if(type==='lidbox'){ const b=boxDims(p), t=b.t, L=b.L+t, W=b.W+t, D=b.D, lidL=b.L+3*t+1, lidW=b.W+3*t+1, Lh=Math.min(+p.lid,b.D+2*t);
+    return {size:Math.max(lidL,lidW)*1.5,roots:[{n:tray(L,W,D,-1,'Base'),tf:()=>`translate3d(${-L/2}mm,${-W/2}mm,0mm)`},
+      {n:tray(lidL,lidW,Lh,1,'Lid'),tf:k=>{ const dn=Math.min(1,Math.max(0,(k-.55)/.45)); return `translate3d(${-lidL/2}mm,${-lidW/2}mm,${D+t+(1-dn)*(Lh+45)}mm)`; }}],col:boardCol(p.board)}; }
+  if(type==='pillow'){ const W=+p.w, L=+p.h; // approximate: the curved ends are drawn flat; the two faces close to a slim pillow
+    return {size:Math.max(W,L)*1.5,roots:[{n:N(W,L,[H_('r',N(W,L,[H_('r',N(12,L,[],{shade:.75}),150,[.4,.7])],{shade:.9}),168,[0,.6])]),tf:()=>`translate3d(${-W/2}mm,${-L/2}mm,0mm)`}],col:'#f2f0ea'}; }
+  return null; }
+function foldEl(n,k,col){ const d=document.createElement('div'); d.className='pn';
+  Object.assign(d.style,{width:n.w*k+'px',height:n.h*k+'px',background:`color-mix(in srgb,${col} ${Math.min(100,(n.shade||1)*100)}%,${(n.shade||1)>1?'#fff':'#000'})`});
+  if(n.clip) d.style.clipPath=`polygon(${n.clip.map(([x,y])=>`${f2(x*k)}px ${f2(y*k)}px`).join(',')})`;
+  for(const h of n.holes||[]){ const e=document.createElement('i'); e.className='hole'; Object.assign(e.style,{left:h.x*k+'px',top:h.y*k+'px',width:h.w*k+'px',height:h.h*k+'px',borderRadius:h.round?'999px':'0'}); d.append(e); }
+  for(const h of n.kids||[]){ const e=foldEl(h.n,k,col), W=h.n.w*k, H=h.n.h*k, at=(h.at||0)*k, P=n.w*k, Q=n.h*k;
+    const [x,y,o]={r:[P,at,'0 50%'],l:[-W,at,'100% 50%'],t:[at,-H,'50% 100%'],b:[at,Q,'50% 0']}[h.e]; Object.assign(e.style,{left:x+'px',top:y+'px',transformOrigin:o}); e._h=h; FOLD.els.push(e); d.append(e); }
+  return d; }
+function foldBuild(){ const sc=$('foldSc'); sc.innerHTML=''; FOLD.els=[]; FOLD.roots=[]; const m=foldModel(S.type,params()); if(!m) return;
+  const box=$('fold').getBoundingClientRect(), k=Math.min(box.width,box.height)*.62/m.size; FOLD.k=k;
+  for(const r of m.roots){ const e=foldEl(r.n,k,m.col); e._tf=r.tf; FOLD.roots.push(e); sc.append(e); } foldSet(FOLD.t); }
+const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+function foldSet(t){ FOLD.t=t; const k=FOLD.k||1, mm=v=>v.replace(/(-?[\d.]+)mm/g,(_,n)=>(+n*k)+'px');
+  for(const e of FOLD.els){ const h=e._h, a=h.a*ease((t-h.t[0])/(h.t[1]-h.t[0]))*h.dir;
+    e.style.transform=h.e==='r'?`rotateY(${a}deg)`:h.e==='l'?`rotateY(${-a}deg)`:h.e==='t'?`rotateX(${a}deg)`:`rotateX(${-a}deg)`; }
+  for(const e of FOLD.roots) e.style.transform=mm(e._tf(t));
+  $('foldSc').style.transform=`rotateX(${FOLD.pitch}deg) rotateZ(${FOLD.yaw}deg)`; $('foldT').value=Math.round(t*100); }
+// self-check: a right-hand child turned 90° toward the back ends up behind its parent (CSS rotateY: +x goes to -z)
+console.assert((m=>Math.abs(m.m13+1)<1e-9)(new DOMMatrix('rotateY(90deg)')),'fold direction changed');
+function foldPlay(){ cancelAnimationFrame(FOLD.raf); const t0=performance.now(), dur=matchMedia('(prefers-reduced-motion: reduce)').matches?1:2600;
+  const step=now=>{ const u=Math.min(1,(now-t0)/dur); foldSet(u); if(u<1) FOLD.raf=requestAnimationFrame(step); }; FOLD.raf=requestAnimationFrame(step); }
+function foldShow(on){ FOLD.on=on; $('fold').classList.toggle('on',on); $('foldBtn').setAttribute('aria-pressed',String(on)); if(on){ foldBuild(); foldPlay(); } }
+$('foldBtn').onclick=()=>foldShow(!FOLD.on);
+$('foldT').oninput=e=>{ cancelAnimationFrame(FOLD.raf); foldSet(+e.target.value/100); };
+$('foldPlay').onclick=()=>foldPlay();
+{ let drag=null; const f=$('fold');
+  f.addEventListener('pointerdown',e=>{ if(e.target.closest('.ctl')) return; drag={x:e.clientX,y:e.clientY,yaw:FOLD.yaw,pitch:FOLD.pitch}; f.setPointerCapture(e.pointerId); });
+  f.addEventListener('pointermove',e=>{ if(!drag) return; FOLD.yaw=drag.yaw+(e.clientX-drag.x)*.4; FOLD.pitch=Math.max(0,Math.min(88,drag.pitch-(e.clientY-drag.y)*.3)); foldSet(FOLD.t); });
+  for(const ev of ['pointerup','pointercancel']) f.addEventListener(ev,()=>drag=null); }
 
 // ═══ Export ═══
 const fileBase=()=>{ const p=params(), pr=T[S.type].presets.find(x=>presetIs(x,p)); return `${T[S.type].name} ${pr?pr[0]:p.w+'x'+p.h}`.replace(/[\\/:*?"<>|×]+/g,'x'); };
 function download(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000); }
+// Everything a box maker or another printer needs to quote, as plain text to paste in an e-mail.
+function copySpec(){ const t=T[S.type], p=params(), L=layout(), pr=t.presets.find(x=>presetIs(x,p));
+  const lines=[`${t.name}${pr?' ('+pr[0]+')':''}`,`Flat (die) size: ${f2(L.flat[0])} × ${f2(L.flat[1])} mm`,L.spec?`Size: ${L.spec}`:`Finished size: ${p.w}${S.type==='coaster'?'':' × '+p.h} mm`,
+    ...(p.board?[`Board: ${p.board}`]:[]),...(p.shape&&p.shape!=='rectangle'?[`Die-cut shape: ${p.shape}${p.win&&p.win!=='none'?', '+p.win+' window':''}`]:[]),
+    `Lines: ${L.cut.length} cut path${L.cut.length>1?'s':''}, ${L.score.length?L.score.length+' score':'no score'} lines${L.perf.length?', '+L.perf.length+' perforation':''}`,
+    `Print: letterpress (spot colours, blind or foil), bleed ${S.bleed} mm`,'Quantity: ','Files: design template PDF and die-maker PDF from Dielines (Letterpress Studio)'];
+  const txt=lines.join('\n'); (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Supplier spec copied. Add the quantity and paste it in your e-mail.'),()=>{ prompt('Copy this spec:',txt); }); }
 function exportSvg(){ download(new Blob([svgOf(layout(),true,false)],{type:'image/svg+xml'}),fileBase()+' dieline.svg'); toast('SVG saved: layers cut, score, bleed, safe, glue, labels.'); }
 async function exportPdf(design){
   try{
@@ -308,7 +479,7 @@ async function exportPdf(design){
     for(const [a,b,c,d] of L.perf) page.drawLine({start:{x:a*mm,y:(L.H-b)*mm},end:{x:c*mm,y:(L.H-d)*mm},thickness:.85,color:hex(COL.perf),dashArray:[2.8,2.8]});
     for(const s of L.cut) P(path(s),{borderColor:hex(COL.cut),borderWidth:.85});
     if(design){ if(lay.labels) for(const [x,y,t] of L.labels){ const w=font.widthOfTextAtSize(t,8.5); page.drawText(t,{x:x*mm-w/2,y:(L.H-y)*mm,size:8.5,font,color:hex(COL.label)}); }
-      const ht=`${T[S.type].name} - flat ${f2(L.flat[0])} x ${f2(L.flat[1])} mm - bleed ${S.bleed} mm - safe ${S.safe} mm`;
+      const ht=`${T[S.type].name} - flat ${f2(L.flat[0])} x ${f2(L.flat[1])} mm - bleed ${S.bleed} mm - safe ${S.safe} mm`+(L.spec?' - '+L.spec.replace(/×/g,'x').replace(/·/g,'-'):'');
       page.drawText(ht,{x:MARGIN*mm,y:(L.H-MARGIN+1)*mm,size:Math.min(9.5,(L.W-2*MARGIN)*mm/font.widthOfTextAtSize(ht,1)),font,color:hex(COL.label)}); }
     // legend along the bottom margin (both files: the die-maker needs to know which colour cuts)
     let lx=MARGIN*mm, ly=8*mm;

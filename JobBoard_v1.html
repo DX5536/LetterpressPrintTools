@@ -78,6 +78,7 @@ input:not([type=checkbox]),select,textarea{width:100%;height:34px;padding:0 9px;
  <div class="bar">
   <button class="btn pri" onclick="openJob()" title="N">+ New job</button>
   <button class="btn" id="impBtn" onclick="importQuotes()">From PressQuote</button>
+  <button class="btn" onclick="exportDelivered()" title="Delivered jobs as a spreadsheet (semicolons, for Excel in German)">Delivered CSV</button>
   <label class="search"><svg class="icon" viewBox="0 0 24 24" width="16" height="16"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="q" type="search" placeholder="Search jobs, clients, quote no." aria-label="Search jobs" title="/"></label>
   <span class="sp"></span><div class="sum" id="sum" aria-live="polite"></div>
  </div>
@@ -98,7 +99,7 @@ input:not([type=checkbox]),select,textarea{width:100%;height:34px;padding:0 9px;
   </div>
   <p class="hist" id="hist"></p>
   <p class="hist" id="openIn" hidden>Open this job in <a data-to="PressQuote_v1.html">PressQuote</a> · <a data-to="Folio_v1.html">Folio</a> · <a data-to="CardPress_v1.html">CardPress</a></p>
-  <div class="dlg-act"><button class="btn pri" value="save">Save</button><button class="btn" value="cancel" formnovalidate>Cancel</button><span class="sp"></span><button class="btn danger" value="del" id="delBtn" formnovalidate>Delete</button></div>
+  <div class="dlg-act"><button class="btn pri" value="save">Save</button><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn" type="button" id="tixBtn" onclick="printTicket(editing)">Print ticket</button><span class="sp"></span><button class="btn danger" value="del" id="delBtn" formnovalidate>Delete</button></div>
  </form>
 </dialog>
 <div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
@@ -135,7 +136,7 @@ console.assert(flags({stage:'done',due:'2026-01-01',moved:{}},'2026-02-01').leng
 const DATE=/^\d{4}-\d{2}-\d{2}$/;
 function clean(x){ if(!x||typeof x!=='object') return null; const s=(v,n)=>String(v==null?'':v).slice(0,n);
   const j={id:s(x.id,40).replace(/[^\w-]/g,'')||uid(),title:s(x.title,120)||'Untitled job',client:s(x.client,80),contact:s(x.contact,120),qty:Math.max(0,Math.min(1e6,Math.round(+x.qty||0))),
-    due:DATE.test(x.due)?x.due:'',quote:s(x.quote,40),quoteId:s(x.quoteId,40),notes:s(x.notes,2000),stage:SIDX[x.stage]!=null?x.stage:'new',created:DATE.test(x.created)?x.created:today(),moved:{}};
+    due:DATE.test(x.due)?x.due:'',quote:s(x.quote,40),quoteId:s(x.quoteId,40),notes:s(x.notes,2000),stage:SIDX[x.stage]!=null?x.stage:'new',created:DATE.test(x.created)?x.created:today(),moved:{},pulled:x.pulled===true};
   if(x.moved&&typeof x.moved==='object') for(const k in x.moved) if(SIDX[k]!=null&&DATE.test(x.moved[k])) j.moved[k]=x.moved[k];
   return j; }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
@@ -174,7 +175,31 @@ const fmt=d=>new Date(d+'T12:00').toLocaleDateString(undefined,{day:'numeric',mo
 
 // ═══ Moving jobs ═══
 function move(id,stage){ const j=jobs.find(x=>x.id===id); if(!j||j.stage===stage) return; j.stage=stage; j.moved[stage]=today(); save(); render();
-  const c=document.querySelector(`.card[data-id="${id}"] [data-act=fwd]:not([hidden])`)||document.querySelector(`.card[data-id="${id}"] [data-act=edit]`); if(c) c.focus({preventScroll:true}); }
+  const c=document.querySelector(`.card[data-id="${id}"] [data-act=fwd]:not([hidden])`)||document.querySelector(`.card[data-id="${id}"] [data-act=edit]`); if(c) c.focus({preventScroll:true});
+  if(stage==='print') takeStock(j); }
+// Printing starts: the paper picked from Paper & stock in the quote (q.stockId, q.pullSheets) comes off the shelf, once per job.
+// Writes another tool's storage, so only after a confirm, with Undo, and logged there like a manual "use".
+const STOCK_KEY='stock_items_v1';
+function takeStock(j){ if(j.pulled||!j.quoteId) return; const q=quotes().find(x=>x&&String(x.id)===j.quoteId), n=q?Math.round(+q.pullSheets||0):0; if(!q||!q.stockId||!(n>0)) return;
+  let items; try{ items=JSON.parse(localStorage.getItem(STOCK_KEY)||'[]'); }catch(e){ return; } if(!Array.isArray(items)) return;
+  const it=items.find(x=>x&&x.id===q.stockId); if(!it) return; const before=Math.max(0,+it.onHand||0);
+  if(!confirm(`Take ${n} sheets of ${it.name} off Paper & stock for "${j.title}"? (${before} on hand)`)) return;
+  const snap=JSON.stringify(items); it.onHand=Math.max(0,before-n); it.log=(Array.isArray(it.log)?it.log:[]).concat({d:today(),delta:it.onHand-before,after:it.onHand,note:('Job: '+j.title).slice(0,120)}).slice(-60);
+  try{ localStorage.setItem(STOCK_KEY,JSON.stringify(items)); }catch(e){ toast('Could not update Paper & stock.'); return; }
+  j.pulled=true; save(); toast(`${n} sheets of ${it.name} taken off stock (${it.onHand} left).`,()=>{ try{ localStorage.setItem(STOCK_KEY,snap); }catch(e){} j.pulled=false; save(); }); }
+function exportDelivered(){ const list=jobs.filter(j=>j.stage==='done').sort((a,b)=>(b.moved.done||'').localeCompare(a.moved.done||'')); if(!list.length){ toast('No delivered jobs yet.'); return; }
+  const cell=v=>{ const s=String(v==null?'':v); return /[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
+  const rows=[['Delivered','Job','Client','Contact','Quantity','Quote','Due','Added','Notes'],...list.map(j=>[j.moved.done||'',j.title,j.client,j.contact,j.qty||'',j.quote,j.due,j.created,j.notes])];
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(cell).join(';')).join('\r\n')],{type:'text/csv'})); a.download=`Delivered jobs ${today()}.csv`;
+  document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000); toast(`${list.length} delivered job${list.length>1?'s':''} saved as CSV.`); }
+// A one-page ticket for the job bag, printed from the browser (no PDF library in this tool).
+function printTicket(j){ if(!j) return; const w=open('','_blank'); if(!w){ toast('Allow pop-ups for this page to print the ticket.'); return; }
+  const row=(k,v)=>v?`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`:'';
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>Job ticket · ${esc(j.title)}</title><style>body{font:14px/1.45 "Segoe UI",system-ui,sans-serif;margin:18mm;color:#111;background:#fff}h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:18px 0 6px}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #bbb;vertical-align:top}th{width:30%;color:#444;font-weight:600}.st{padding:5px 0}.box{display:inline-block;width:12px;height:12px;border:1.5px solid #111;margin-right:10px;vertical-align:-1px}.notes{white-space:pre-wrap}footer{margin-top:28px;color:#666;font-size:11px}</style>`+
+    `<h1>${esc(j.title)}</h1><div>${esc(j.client)}</div><table>${row('Quantity',j.qty?j.qty.toLocaleString()+' pieces':'')}${row('Due',j.due?fmt(j.due):'')}${row('Contact',j.contact)}${row('Quote',j.quote)}${row('Added',fmt(j.created))}</table>`+
+    `<h2>Stages</h2>${STAGES.map(s=>`<div class="st"><span class="box"></span>${esc(s.name)}${j.moved[s.id]?' · '+esc(fmt(j.moved[s.id])):''}</div>`).join('')}`+
+    `${j.notes?`<h2>Notes</h2><div class="notes">${esc(j.notes)}</div>`:''}<footer>Job ticket · Job board · Letterpress Studio</footer>`);
+  w.document.close(); w.focus(); w.print(); }
 $('board').addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(!b) return; const id=b.closest('.card').dataset.id, j=jobs.find(x=>x.id===id); if(!j) return;
   if(b.dataset.act==='edit') openJob(j); else move(id,STAGES[SIDX[j.stage]+(b.dataset.act==='fwd'?1:-1)].id); });
 let dragId=null;
@@ -189,14 +214,15 @@ $('stageSel').innerHTML=STAGES.map(s=>`<option value="${s.id}">${esc(s.name)}</o
 function openJob(j){ editing=j||null; const f=$('form'); f.reset();
   const v=j||{title:'',client:'',contact:'',qty:'',due:'',quote:'',notes:'',stage:'new'};
   for(const k of ['title','client','contact','qty','due','quote','notes','stage']) f.elements[k].value=v[k]||(k==='stage'?'new':'');
-  $('dlgT').textContent=j?'Edit job':'New job'; $('delBtn').hidden=!j;
+  $('dlgT').textContent=j?'Edit job':'New job'; $('delBtn').hidden=$('tixBtn').hidden=!j;
   $('hist').textContent=j?'Added '+fmt(j.created)+STAGES.filter(s=>j.moved[s.id]&&s.id!=='new').map(s=>` · ${s.name} ${fmt(j.moved[s.id])}`).join(''):'';
   $('openIn').hidden=!j; if(j) $('openIn').querySelectorAll('a').forEach(a=>a.href=a.dataset.to+'?job='+encodeURIComponent(j.id));
   $('dlg').showModal(); f.elements.title.focus(); }
 $('dlg').addEventListener('close',()=>{ const act=$('dlg').returnValue, f=$('form').elements; $('dlg').returnValue='';
   if(act==='save'){ const raw={...(editing||{id:uid(),created:today(),moved:{}})}; for(const k of ['title','client','contact','qty','due','quote','notes']) raw[k]=f[k].value.trim();
     const st=f.stage.value; if(!editing||editing.stage!==st){ raw.moved={...raw.moved,[st]:today()}; } raw.stage=st;
-    const j=clean(raw); if(editing) jobs[jobs.indexOf(editing)]=j; else jobs.push(j); save(); render(); toast(editing?'Job saved.':'Job added to '+STAGES[SIDX[j.stage]].name+'.'); }
+    const j=clean(raw), was=editing&&editing.stage; if(editing) jobs[jobs.indexOf(editing)]=j; else jobs.push(j); save(); render(); toast(editing?'Job saved.':'Job added to '+STAGES[SIDX[j.stage]].name+'.');
+    if(j.stage==='print'&&was!=='print') takeStock(j); }
   else if(act==='del'&&editing){ const i=jobs.indexOf(editing), gone=editing; jobs.splice(i,1); save(); render(); toast(`Deleted "${gone.title}".`,()=>{ jobs.splice(Math.min(i,jobs.length),0,gone); save(); render(); }); }
   editing=null; });
 
@@ -205,7 +231,7 @@ function pending(){ const have=new Set(jobs.map(j=>j.quoteId).filter(Boolean)); 
 function importQuotes(){ const list=pending(); if(!list.length){ toast('No accepted quotes waiting. Mark a quote "Accepted" in PressQuote first.'); return; }
   const t=today(), added=list.map(q=>{ const c=q.client||{}, jb=q.job||{};
     return clean({id:uid(),title:jb.title||[q.size,q.stock].filter(Boolean).join(' · ')||'Job '+(q.no||''),client:c.company||c.name,contact:c.email,qty:q.acc,due:jb.due,quote:q.no,quoteId:String(q.id),
-      notes:[q.size&&`${q.size}${q.w&&q.h?` (${q.w} × ${q.h} mm)`:''}`,q.stock,q.front?`${q.front} colour${q.front>1?'s':''} front`:'',q.back?`${q.back} back`:''].filter(Boolean).join(' · '),stage:'new',created:t,moved:{new:t}}); });
+      notes:[q.size&&(q.size==='custom'?(q.w&&q.h?`${q.w} × ${q.h} mm`:''):q.size),q.stock,q.front?`${q.front} colour${q.front>1?'s':''} front`:'',q.back?`${q.back} back`:''].filter(Boolean).join(' · '),stage:'new',created:t,moved:{new:t}}); });
   jobs.push(...added); save(); render();
   toast(`${added.length} job${added.length>1?'s':''} added from PressQuote.`,()=>{ const ids=new Set(added.map(j=>j.id)); jobs=jobs.filter(j=>!ids.has(j.id)); save(); render(); }); }
 

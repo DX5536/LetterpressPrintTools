@@ -4,6 +4,8 @@ Ideas for new tools and bigger improvements, roughly in order of value for the b
 
 ## Done
 
+- [x] **21 Nov 2026 batch:** envelope side flaps (Folio); CardPress Google Fonts, Quote button, warnings per side; PaintMixer spot colour names and Quote button; PressQuote CSV, German quotes, paper options, Q01-dd-mm-yyyy numbering, papers from Paper & stock, ?from= hand-off; Studio home "New" notes; Dielines repeat on a sheet; Job board ticket print, Delivered CSV, paper off stock at Printing; Guillotine sheet from Paper & stock.
+
 - [x] **PressQuote** (tool 7): job pricing, one-page quote and job ticket PDFs, bought-in supplier items on the job ticket only, letterhead upload.
 - [x] **Preflight**: checks artwork PDFs before plates (now PaintMixer's Check artwork).
 - [x] **PlateGang**: plate ganging with film PDF export (now PrintNest's Plates mode).
@@ -21,20 +23,14 @@ Ideas for new tools and bigger improvements, roughly in order of value for the b
 - [x] **Paper & stock** (tool 10): sheets on hand, cost per sheet, stock value, use/receive/count log, reorder list.
 - [x] **Job board** (tool 9): orders from proof to delivery, overdue and proof alerts, accepted quotes from PressQuote.
 - [x] **Folio:** folded leaflets in 8 fold types (Falzarten) and spiral/wire binding (3:1, 2:1).
+- [x] **Folio:** envelope with liner, straight or pointed flap (fold types: flap, address front, pocket back; outside and liner as 2 PDF pages).
 - [x] **CardPress:** duplex (second colour on the back) and triplex (coloured core) boards, shown as stripes on an unpainted edge, plus an Edge view button.
 - [x] **Folio:** pages of saddle-stitched and perfect-bound booklets curve up out of the gutter when the book is open (more for glued spines), flat when shut.
 
 ## Next tools
 
-- [ ] **Envelope liner preview.** Show an envelope with its liner in 3D (Dielines already draws liner templates; could live in Folio as a new product type).
 
 ## Improvements to existing tools
 
-- [ ] **CardPress:** Google Fonts like Folio; send the card (stock, plates, quantity) straight into a PressQuote quote; ink and foil warnings against a duplex back's own colour.
 
-- [ ] **PaintMixer Check artwork:** read real spot colour names (Pantone) from the PDF's separation colour spaces; export proper vector separations for film; send the plate count and ink cost straight into a new PressQuote quote.
-- [ ] **PressQuote:** CSV export of saved quotes; quote in German and English; a client-facing "options" table (paper upgrades) on the quote.
-- [ ] **Studio home:** a short "what's new" note per tool version.
-- [ ] **Dielines:** a sheet layout that repeats one template for the die.
-- [ ] **Job board:** print a job ticket from a card (PressQuote already makes one from the quote); CSV export of delivered jobs.
-- [ ] **Paper & stock → PressQuote / Guillotine:** pick a paper from the inventory to fill stock name, sheet size and sheet price; take the sheets used off the stock when a job moves to Printing on the Job board.
+- [ ] **PaintMixer Check artwork:** export proper vector separations for film; match the spot colour names to the inks found.

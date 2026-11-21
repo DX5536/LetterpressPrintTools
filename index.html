@@ -68,6 +68,7 @@ header{display:flex;align-items:center;gap:12px}
 .tool h2{font:600 21px/1.15 var(--serif)}
 .tool p{color:var(--ink-2);font-size:14px}
 .meta{margin-top:auto;padding-top:10px;display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--ink-3)}
+.tool p.new{font-size:12.5px;margin-top:8px}.tool p.new b{color:var(--ink);font-weight:600}.tool p.new b::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px}
 .meta span{border:1px solid var(--line);border-radius:99px;padding:2px 9px}
 .last{position:absolute;top:14px;right:14px;font-size:11px;font-weight:700;color:var(--accent);border:1px solid currentColor;border-radius:99px;padding:1px 8px;display:none}
 .tool.is-last .last{display:block}
@@ -227,6 +228,18 @@ footer{margin-top:40px;color:var(--ink-3);font-size:12.5px;text-align:center;lin
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
+// What's new, one short line per tool for its current version. Edit it when a tool changes.
+const NEWS = {
+  folio: 'Pages curve at the spine; envelope with liner, straight or pointed flap.',
+  cardpress: 'Duplex and triplex boards with stripes on the edge, Edge view, Google Fonts, Quote button.',
+  mixer: 'Check artwork lists the spot colours named in the PDF; Quote button.',
+  quote: 'Numbers like Q01-21-11-2026, quotes in German, paper options, CSV export, papers from Paper & stock.',
+  jobboard: 'Print a job ticket, Delivered CSV, paper comes off stock when printing starts.',
+  stock: 'Sheets come off automatically when a job starts printing on the Job board.',
+  guillotine: 'Pick the sheet from Paper & stock.',
+  dielines: 'Repeat a template on a sheet for the die.'
+};
+document.querySelectorAll('.tool[data-tool]').forEach(a => { const n = NEWS[a.dataset.tool], p = a.querySelector('p'); if(n && p){ const e = document.createElement('p'); e.className = 'new'; e.innerHTML = '<b>New</b> '; e.append(n); p.after(e); } });
 const PREFIX = { cmyk_: 'PaintMixer', pga3_: 'Guillotine Assistant', paperGuillotine: 'Guillotine Assistant', stoufferCalc_: 'Stouffer Calculator', folio_: 'Folio', pressquote_: 'PressQuote', preflight_: 'PaintMixer · artwork check', plategang_: 'PrintNest · plates', dielines_: 'Dielines', jobboard_: 'Job board', stock_: 'Paper & stock', impression_: 'Impression', cardpress_: 'CardPress' };
 const KNOWN = k => Object.keys(PREFIX).some(p => k.startsWith(p));
 const ls = {

@@ -244,7 +244,8 @@ $('toastBtn').onclick=()=>{ if(undoFn){ undoFn(); undoFn=null; } $('toast').clas
 document.addEventListener('keydown',e=>{ if(e.target.closest('input,textarea,select,dialog')||e.ctrlKey||e.metaKey||e.altKey) return;
   if(e.key==='n'||e.key==='N'){ e.preventDefault(); openItem(); } else if(e.key==='/'){ e.preventDefault(); $('q').focus(); } });
 // A backup restored on the Studio home sets 'studio_restore'; reload so this tab doesn't save its old stock over it.
-addEventListener('storage',e=>{ if(e.key==='studio_restore') location.reload(); });
+// The Job board takes sheets off when a job starts printing: take that in, so saving here never writes the old count back.
+addEventListener('storage',e=>{ if(e.key==='studio_restore') location.reload(); else if(e.key===KEY){ items=load(); render(); } });
 render();
 </script>
 </body>

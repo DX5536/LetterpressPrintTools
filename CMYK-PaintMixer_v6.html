@@ -716,7 +716,7 @@ input[type=number],select{width:100%;height:32px;padding:0 8px;border:1px solid 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 :host{--bg:var(--canvas);--panel2:var(--field);--line:var(--hair);--line2:var(--hair-2);--tx:var(--ink);--tx2:var(--muted);--tx3:var(--muted);--ac:var(--cyan);--actx:var(--cyan-ink);--acsoft:rgba(0,150,214,.12);--ok:#1f7a4d;--warn:#8a5a00;--bad:#b3261e;--info:#2f5fb3;--stage:#d6dade;--r:10px;--ease:cubic-bezier(.22,1,.36,1);--font:var(--sans);display:block}:host([data-theme=dark]){--acsoft:rgba(59,180,234,.16);--ok:#5fd29a;--warn:#e3b45a;--bad:#ff7b72;--info:#8fb3ff;--stage:#0b0d10}.gw{height:100%;display:flex;flex-direction:column}.work{flex:1;min-height:0}@media (max-width:900px){.work{flex:none}}.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}.btn.pri:hover{background:var(--ink);filter:brightness(1.15)}.use{width:100%;border-collapse:collapse;font-size:12.5px}.use th,.use td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}.use th{color:var(--tx2);font-weight:600}.use .n{text-align:right;white-space:nowrap}.use tfoot td{font-weight:600;border-bottom:0}:host([data-theme=dark]) .is i{color:#141312}.use i.sq{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}</style><div class="gw"> <div class="work">
   <aside class="side">
-   <div class="acts"><button class="btn q" id="copyBtn" data-on="copyReport()" disabled>Copy report</button></div>
+   <div class="acts"><button class="btn q" id="copyBtn" data-on="copyReport()" disabled>Copy report</button><button class="btn q" id="quoteBtn" data-on="toQuote()" disabled title="Open a new PressQuote quote with these plates and the ink cost">Quote</button></div>
    <div class="drop" id="drop"><input type="file" id="fileIn" accept=".pdf" aria-label="Choose a PDF to check"><svg class="icon" viewBox="0 0 24 24" style="width:28px;height:28px;color:var(--ac)"><path d="M12 16V4M7 9l5-5 5 5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><b>Drop the artwork PDF</b><span class="hint">Each page is one side to print. Nothing is uploaded.</span></div>
    <div id="verdict" hidden></div>
    <section id="platesSec" hidden><h3>Inks on this page = plates</h3><div class="plates" id="plates" style="margin-top:8px"></div><p class="hint" style="margin-top:6px">Click an ink to see its plate. Plate size includes 10 mm around the artwork.</p></section>
@@ -1424,7 +1424,7 @@ const inkName=([r,g,b])=>{ const mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+m
 const hex=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
 
 // ═══ PDF reading ═══
-let pdf=null, fileName='', pages=[], cur=0, sel=-1, zoomK=1, layers={art:1,tone:1,thin:1,rev:1,text:1,solid:0,edge:1};
+let spots=[], pdf=null, fileName='', pages=[], cur=0, sel=-1, zoomK=1, layers={art:1,tone:1,thin:1,rev:1,text:1,solid:0,edge:1};
 const LABS=new Map(); // page index -> analysis with label map (kept for the last two pages viewed)
 // Sample: an A6 menu page with a red and a black ink, a 0.1 pt hairline, 4 pt text and art 1 mm from the edge.
 // Written as plain PDF text (ASCII, so string length = byte offsets) because only pdf.js is bundled here.
@@ -1436,17 +1436,31 @@ function samplePdf(){ const cs=['0.8 0.1 0.1 rg 20 340 257.6 50 re f','0 0 0 rg 
   out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;
   return new File([out],'Sample menu.pdf',{type:'application/pdf'}); }
 function sample(){ openFile(samplePdf()); }
+// Spot colour names (Pantone etc.) from the PDF's Separation and DeviceN colour spaces. pdf.js hands over RGB only, so the
+// names are read from the file itself: plain objects, and object streams unpacked with the browser's own deflate.
+// shortcut: names are listed for the file, not matched to the inks found on the page; match them by eye.
+const PROCESS=new Set(['Cyan','Magenta','Yellow','Black','All','None']);
+async function spotNames(u8){ const L=new TextDecoder('latin1'), texts=[L.decode(u8)], src=texts[0], out=new Set();
+  for(const m of src.matchAll(/\/Type\s*\/ObjStm[^]*?stream\r?\n/g)){ const s=m.index+m[0].length, e=src.indexOf('endstream',s); if(e<0) continue;
+    try{ const r=new Blob([u8.subarray(s,e)]).stream().pipeThrough(new DecompressionStream('deflate')).getReader(), parts=[];
+      try{ for(;;){ const {done,value}=await r.read(); if(done) break; parts.push(value); } }catch(err){} // trailing bytes after the zlib end are fine
+      texts.push(L.decode(await new Blob(parts).arrayBuffer())); }catch(err){} }
+  const name=s=>s.replace(/#([0-9a-f]{2})/gi,(_,h)=>String.fromCharCode(parseInt(h,16)));
+  for(const tx of texts){ for(const m of tx.matchAll(/\/Separation\s*\/([^\s\/\[\]<>()]+)/g)) out.add(name(m[1]));
+    for(const m of tx.matchAll(/\/DeviceN\s*\[([^\]]*)\]/g)) for(const n of m[1].matchAll(/\/([^\s\/\[\]<>()]+)/g)) out.add(name(n[1])); }
+  return [...out].filter(n=>!PROCESS.has(n)).slice(0,24); }
 async function openFile(f){
   if(!f) return; if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name)){ toast('The artwork check reads PDF files. Export the artwork as PDF first.'); return; }
   try{ if(pdf){ pdf.destroy(); pdf=null; } LABS.clear();
-    pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise; fileName=f.name; pages=[]; cur=0; sel=-1;
+    const buf=await f.arrayBuffer(); spots=await spotNames(new Uint8Array(buf)).catch(()=>[]); // before pdf.js takes the buffer
+    pdf=await pdfjsLib.getDocument({data:buf}).promise; fileName=f.name; pages=[]; cur=0; sel=-1;
     $('empty').hidden=true; await checkAll(); }
   catch(e){ console.error(e); busy(); toast('Could not open '+f.name+'. It may be damaged or password protected.'); }
 }
 function busy(t,p){ $('busy').hidden=!t; if(t){ $('busyTxt').textContent=t; $('busyBar').style.width=Math.round((p||0)*100)+'%'; } }
 async function checkAll(){
   for(let i=0;i<pdf.numPages;i++){ pages[i]=await checkPage(i,(p,t)=>busy(`Page ${i+1} of ${pdf.numPages}: ${t}`,(i+p)/pdf.numPages)); if(i===0){ cur=0; renderThumbs(); show(); } }
-  busy(); renderThumbs(); show(); $('copyBtn').disabled=false;
+  busy(); renderThumbs(); show(); $('copyBtn').disabled=$('quoteBtn').disabled=false;
 }
 async function checkPage(i,prog){
   const page=await pdf.getPage(i+1), v1=page.getViewport({scale:1}), wMm=v1.width*25.4/72, hMm=v1.height*25.4/72;
@@ -1495,7 +1509,7 @@ function show(){
   const p=pages[cur]; if(!p) return;
   const bad=pages.flatMap(q=>q.findings).filter(f=>f[0]==='bad').length, warn=pages.flatMap(q=>q.findings).filter(f=>f[0]==='warn').length, totalInks=pages.reduce((a,q)=>a+q.inks.length,0);
   $('verdict').hidden=false; $('verdict').className='verdict '+(bad?'bad':warn?'warn':'ok');
-  $('verdict').innerHTML=`<b>${bad?'Fix before making plates':warn?'Check before making plates':'Ready for plates'}</b><span class="hint">${esc(fileName)} · ${pages.length} page${pages.length>1?'s':''} · ${totalInks} plate${totalInks!==1?'s':''} in total${pages.length>1?' ('+pages.map(q=>q.inks.length).join(' + ')+')':''}${pages.length===2?' · front and back':''}</span>`;
+  $('verdict').innerHTML=`<b>${bad?'Fix before making plates':warn?'Check before making plates':'Ready for plates'}</b><span class="hint">${esc(fileName)} · ${pages.length} page${pages.length>1?'s':''} · ${totalInks} plate${totalInks!==1?'s':''} in total${pages.length>1?' ('+pages.map(q=>q.inks.length).join(' + ')+')':''}${pages.length===2?' · front and back':''}${spots.length?' · spot colours in the file: '+esc(spots.join(', ')):''}</span>`;
   $('platesSec').hidden=false;
   $('plates').innerHTML=inksOf(p).map(c=>`<button class="ink" data-i="${c.i}" aria-pressed="${c.i===sel}"><i style="background:${hex(c.rgb)}"></i><span><b>${esc(c.name)}</b> <span class="hint">${hex(c.rgb)}</span><small>${(c.cover*100).toFixed(1)}% coverage${c.plate?` · plate about ${Math.round(c.plate[0])} × ${Math.round(c.plate[1])} mm (${(c.plate[0]*c.plate[1]/1e4).toFixed(1)} dm²)`:''}</small></span><span class="hint">${c.i===sel?'showing':'view'}</span></button>`).join('')||'<p class="hint">No ink on this page.</p>';
   $('issuesSec').hidden=false; const ic={bad:'!',warn:'!',info:'i',ok:'✓'};
@@ -1542,7 +1556,7 @@ async function downloadPlate(){
 }
 async function copyReport(){
   if(!pages.length) return;
-  const t=[`Letterpress preflight: ${fileName}`,`${pages.length} page(s), ${pages.reduce((a,q)=>a+q.inks.length,0)} plate(s) in total`,''].concat(pages.flatMap(p=>[`Page ${p.i+1}${p.det?` (${p.det.name}, ${p.det.W} × ${p.det.H} mm${p.b?', '+p.b+' mm bleed':''})`:''}:`,
+  const t=[`Letterpress preflight: ${fileName}`,`${pages.length} page(s), ${pages.reduce((a,q)=>a+q.inks.length,0)} plate(s) in total`,...(spots.length?['Spot colours named in the file: '+spots.join(', ')]:[]),''].concat(pages.flatMap(p=>[`Page ${p.i+1}${p.det?` (${p.det.name}, ${p.det.W} × ${p.det.H} mm${p.b?', '+p.b+' mm bleed':''})`:''}:`,
     ...inksOf(p).map(c=>`  - ${c.name} ${hex(c.rgb)}: ${(c.cover*100).toFixed(1)}% coverage${c.plate?`, plate about ${Math.round(c.plate[0])} × ${Math.round(c.plate[1])} mm`:''}`),
     ...p.findings.filter(f=>f[0]!=='ok'&&f[2]!=='plates').map(f=>`  ${f[0]==='bad'?'FIX':f[0]==='warn'?'CHECK':'NOTE'}: ${f[1]}`),''])).join('\n');
   try{ await navigator.clipboard.writeText(t); }catch(e){ const a=document.createElement('textarea'); a.value=t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); }
@@ -1573,11 +1587,19 @@ function renderUse(){ $('useSec').hidden=!pages.length; if(!pages.length) return
   const rows=pages.filter(Boolean).flatMap(p=>{ const area=(p.wMm-2*p.b)*(p.hMm-2*p.b); return inksOf(p).map(c=>{ const g=inkGrams(c.cover,area,pcs,S.film,S.mrInk); tot+=g; return {p:p.i,c,g}; }); });
   $('use').innerHTML=rows.length?`<table class="use"><thead><tr><th>Ink</th><th class="n">Amount</th><th class="n">Cost</th><th></th></tr></thead><tbody>`+rows.map(r=>`<tr><td><i class="sq" style="background:${hex(r.c.rgb)}"></i>${pages.length>1?'p'+(r.p+1)+' · ':''}${esc(r.c.name)}</td><td class="n">${Math.ceil(r.g)} g</td><td class="n">${money(r.g/1000*S.kgPrice)}</td><td class="n"><button class="btn sm" data-mix="${hex(r.c.rgb)}" data-g="${Math.ceil(r.g)}" aria-label="Mix ${esc(r.c.name)}, ${Math.ceil(r.g)} g">Mix</button></td></tr>`).join('')+
     `</tbody><tfoot><tr><td>${pcs.toLocaleString()} pieces incl. ${SPOIL}% spoilage</td><td class="n">${Math.ceil(tot)} g</td><td class="n">${money(tot/1000*S.kgPrice)}</td><td></td></tr></tfoot></table>`:'<p class="hint">No ink to estimate.</p>'; }
+// Hand the checked artwork to PressQuote: plates per side (page 1 front, page 2 back), trim size, inks and ink cost.
+function toQuote(){ if(!pages.length) return; const p=pages[0], q=pages[1], pcs=Math.ceil(S.qty*(1+SPOIL/100));
+  const g=pages.filter(Boolean).reduce((a,x)=>a+inksOf(x).reduce((s,c)=>s+inkGrams(c.cover,(x.wMm-2*x.b)*(x.hMm-2*x.b),pcs,S.film,S.mrInk),0),0);
+  const v={title:fileName.replace(/\.pdf$/i,'').slice(0,120),qty:S.qty,w:Math.round(p.wMm-2*p.b),h:Math.round(p.hMm-2*p.b),front:p.inks.length,back:q?q.inks.length:0,
+    inks:(spots.length?spots:pages.filter(Boolean).flatMap(x=>inksOf(x).map(c=>c.name+' '+hex(c.rgb)))).join(', '),
+    notes:`From PaintMixer Check artwork: about ${Math.ceil(g)} g ink, ${CUR} ${(g/1000*S.kgPrice).toFixed(2)} at ${CUR} ${S.kgPrice}/kg.`};
+  try{ localStorage.setItem('pressquote_incoming_v1',JSON.stringify(v)); }catch(e){ toast('Could not hand the job over: browser storage is full.'); return; }
+  open('PressQuote_v1.html?from=PaintMixer','_blank'); }
 $('use').onclick=e=>{ const b=e.target.closest('[data-mix]'); if(b&&window.pmMix) window.pmMix(b.dataset.mix,+b.dataset.g); };
 for(const id of ['qty','kgPrice','film','mrInk']){ const el=$(id); el.value=S[id];
   el.addEventListener('change',()=>{ S[id]=Math.max(+el.min,Math.min(+el.max,+el.value||DEF[id])); el.value=S[id]; save(); renderUse(); }); }
 
-const ON={"sample()":()=>{sample()},"copyReport()":()=>{copyReport()},"zoom(-1)":()=>{zoom(-1)},"zoom(1)":()=>{zoom(1)},"downloadPlate()":()=>{downloadPlate()},"$('fileIn').click()":()=>{$('fileIn').click()}};
+const ON={"sample()":()=>{sample()},"copyReport()":()=>{copyReport()},"toQuote()":()=>{toQuote()},"zoom(-1)":()=>{zoom(-1)},"zoom(1)":()=>{zoom(1)},"downloadPlate()":()=>{downloadPlate()},"$('fileIn').click()":()=>{$('fileIn').click()}};
 root.addEventListener('click',e=>{ const b=e.target.closest('[data-on]'); if(b&&ON[b.dataset.on]) ON[b.dataset.on](); });
 return {};
 })(root); })();

@@ -477,6 +477,7 @@ table.fd td.big{font-size:16px;font-weight:700}
   <details class="sec" open>
     <summary><span class="num">01</span> Sheet <span class="hint" id="hintSheet"></span></summary>
     <div class="sec-body">
+      <div class="field" id="fromStockField" hidden><label for="fromStock">From Paper &amp; stock</label><select id="fromStock"></select></div>
       <div class="row2">
         <div class="field"><label for="paperCategory">Format family</label><select id="paperCategory"></select></div>
         <div class="field" id="paperSizeField"><label for="paperSize">Size</label><select id="paperSize"></select></div>
@@ -2157,6 +2158,14 @@ function bind(){
   $('viewtabs').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if(b) setView(b.dataset.view); });
   ['fdW','fdH','fdGap','fdEdge','fdMaxS','fdMaxL','fdStep','fdMin','fdFit'].forEach(id => { $(id).addEventListener('input', renderFinder); $(id).addEventListener('change', renderFinder); });
   $('finder').addEventListener('click', e => { const b = e.target.closest('[data-use]'); if(b && fdRows[+b.dataset.use]) useSheet(fdRows[+b.dataset.use]); });
+  // Paper & stock's papers (read only): picking one sets the sheet size, g/m² and the estimated thickness
+  { let items = []; try { const v = JSON.parse(localStorage.getItem('stock_items_v1') || '[]'); if(Array.isArray(v)) items = v.filter(x => x && x.name && +x.w > 0 && +x.h > 0); } catch(e) {}
+    if(items.length){ $('fromStockField').hidden = false;
+      $('fromStock').innerHTML = '<option value="">Pick a paper…</option>' + items.map((x, i) => `<option value="${i}">${String(x.name).slice(0, 80).replace(/[<&"]/g, c => ({'<':'&lt;','&':'&amp;','"':'&quot;'})[c])} · ${+x.w} × ${+x.h} mm</option>`).join('');
+      $('fromStock').addEventListener('change', e => { const x = items[+e.target.value]; if(!x) return;
+        $('paperCategory').value = 'Custom'; populateSizes('Custom'); $('customW').value = Math.min(+x.w, +x.h); $('customH').value = Math.max(+x.w, +x.h);
+        if(+x.gsm > 0){ $('gsm').value = +x.gsm; $('caliper').value = Math.round(+x.gsm * parseFloat($('stock').value)); }
+        schedule(); toast(`${x.name}: sheet size${+x.gsm > 0 ? ' and estimated thickness' : ''} set`); e.target.value = ''; }); } }
   $('btnEstimate').addEventListener('click', () => { const g = num('gsm'); if(g > 0){ $('caliper').value = Math.round(g * parseFloat($('stock').value)); schedule(); toast(`≈ ${$('caliper').value} µm — measure with calipers for exact lift heights`); } });
 
   // machine

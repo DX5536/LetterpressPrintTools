@@ -200,10 +200,12 @@ dialog[open]{animation:rise .25s var(--ease)}dialog::backdrop{background:rgba(0,
     <label class="f"><span>Markup on production</span><span class="u"><input type="number" data-k="markup" min="0" max="400" step="1"><em>%</em></span></label>
     <label class="f"><span>Discount</span><span class="u"><input type="number" data-k="discount" min="0" max="90" step="1"><em>%</em></span></label>
     <label class="f"><span>Notes on the quote</span><textarea data-k="notes" placeholder="Shown to the client"></textarea></label>
+    <label class="f"><span>Quote language</span><select data-k="lang"><option value="en">English</option><option value="de">Deutsch</option></select></label>
+    <label class="f"><span>Paper options on the quote (one per line: paper; price per sheet)</span><textarea data-k="opts" placeholder="Gmund Cotton 600 g/m²; 3.10"></textarea></label>
    </div>
   </section>
 
-  <section class="card" style="animation-delay:360ms"><h2><i>8</i>Saved quotes<small id="listCount"></small></h2>
+  <section class="card" style="animation-delay:360ms"><h2><i>8</i>Saved quotes<small id="listCount"></small><button class="btn sm q" type="button" onclick="exportCsv()" title="All saved quotes as a spreadsheet (semicolons, for Excel in German)" style="margin-left:auto">CSV</button></h2>
    <input type="text" id="search" placeholder="Search client, job or number" aria-label="Search saved quotes" style="margin-bottom:8px">
    <div style="overflow-x:auto"><table class="list"><thead><tr><th>No.</th><th>Date</th><th>Client / job</th><th>Status</th><th class="r">From</th><th></th></tr></thead><tbody id="listBody"></tbody></table></div>
   </section>
@@ -268,7 +270,7 @@ dialog[open]{animation:rise .25s var(--ease)}dialog::backdrop{background:rgba(0,
    <label class="f"><span>Minimum order</span><span class="u"><input type="number" data-s="minOrder" min="0"><em class="cur"></em></span></label>
    <label class="f"><span>Round unit price to</span><select data-s="round"><option value="0.01">0.01</option><option value="0.05">0.05</option><option value="0.1">0.10</option><option value="0.5">0.50</option><option value="1">1.00</option></select></label>
    <label class="f"><span>Quote valid for</span><span class="u"><input type="number" data-s="validDays" min="1"><em>days</em></span></label>
-   <label class="f"><span>Number prefix</span><input type="text" data-s="prefix" maxlength="8"></label>
+   <label class="f"><span>Number prefix (Q → Q01-21-11-2026, 01 restarts each day)</span><input type="text" data-s="prefix" maxlength="8"></label>
   </div>
   <p class="hint">Saved in this browser and included in the Studio backup. Changes apply to the open quote straight away.</p>
  </div>
@@ -297,7 +299,7 @@ const SET=Object.assign({},DEF_SET,S0&&typeof S0==='object'?S0:{}); SET.biz=Obje
 function blankQuote(){ const fin={}; for(const [k,,s,p] of FIN){ const d=SET.fin&&SET.fin[k]; fin[k]={on:false,setup:d?d.setup:s,per:d?d.per:p}; }
   return {id:'',no:'',status:'draft',created:'',client:{name:'',company:'',email:''},job:{title:'',due:''},qtys:'100, 250, 500',acc:0,
     size:'A6',w:105,h:148,stock:'Cotton 600 g/m²',layers:'1',sheet:'SRA3',sw:320,sh:450,sheetPrice:2.4,trim:3,
-    front:2,back:0,blind:0,ups:1,inks:'',fin,buy:[],designH:0,proof:0,delivery:0,other:0,otherLbl:'',markup:35,discount:0,notes:''}; }
+    front:2,back:0,blind:0,ups:1,inks:'',fin,buy:[],designH:0,proof:0,delivery:0,other:0,otherLbl:'',markup:35,discount:0,notes:'',lang:'en',opts:'',stockId:'',pullSheets:0}; }
 let Q=Object.assign(blankQuote(),store.get(KEYS.draft,{})||{}); if(!Array.isArray(Q.buy)) Q.buy=[];
 let LIST=store.get(KEYS.list,[]); if(!Array.isArray(LIST)) LIST=[];
 // ids end up in data attributes only, but keep them plain anyway (a restored backup may come from someone else)
@@ -378,7 +380,7 @@ function renderFin(){
 let saveT; function saveDraft(){ clearTimeout(saveT); saveT=setTimeout(()=>store.set(KEYS.draft,Q),300); }
 $('form').addEventListener('input',e=>{
   const el=e.target;
-  if(el.dataset.k){ put(Q,el.dataset.k,el.type==='number'?el.value:el.value); if(el.tagName==='SELECT') showDeps(); }
+  if(el.dataset.k){ put(Q,el.dataset.k,el.type==='number'?el.value:el.value); if(el.tagName==='SELECT') showDeps(); if(el.dataset.k==='stock') pickStock(); }
   else if(el.dataset.b){ const [i,p]=el.dataset.b.split('.'); Q.buy[+i][p]=el.value; }
   else if(el.dataset.f){ const [k,p]=el.dataset.f.split('.'); Q.fin[k][p]=p==='on'?el.checked:el.value; if(p==='on') el.closest('tr').classList.toggle('off',!el.checked); }
   else return;
@@ -419,9 +421,16 @@ function tweenTo(v){ cancelAnimationFrame(tweenRaf); const from=tweenFrom, t0=pe
   const f=now=>{ const k=Math.min(1,(now-t0)/380), e=1-Math.pow(1-k,4); el.textContent=money(from+(v-from)*e); if(k<1) tweenRaf=requestAnimationFrame(f); }; tweenRaf=requestAnimationFrame(f); }
 
 // ═══ Saved quotes ═══
+// Quote number: prefix + day counter + date, e.g. Q03-21-11-2026. The counter restarts at 01 each day and is one more
+// than the highest number already saved for that day, so a deleted quote never makes two quotes share a number.
+function quoteNo(d,list){ const day=[d.getDate(),d.getMonth()+1].map(n=>String(n).padStart(2,'0')).join('-')+'-'+d.getFullYear(), pre=String(SET.prefix||'Q').replace(/-+$/,'');
+  const n=list.reduce((m,q)=>{ const x=String(q.no||'').match(/(\d+)-(\d{2}-\d{2}-\d{4})$/); return x&&x[2]===day?Math.max(m,+x[1]):m; },0)+1;
+  return pre+String(n).padStart(2,'0')+'-'+day; }
+console.assert(quoteNo(new Date(2026,10,21),[{no:'Q01-21-11-2026'},{no:'Q04-21-11-2026'},{no:'Q09-20-11-2026'}])===(String(SET.prefix||'Q').replace(/-+$/,''))+'05-21-11-2026'&&quoteNo(new Date(2026,10,22),[{no:'Q04-21-11-2026'}]).endsWith('01-22-11-2026'),'quote numbering changed');
 function saveQuote(quiet){
   if(!qtyList().length){ toast('Enter at least one quantity first.'); return; }
-  if(!Q.id){ Q.id=newId(); Q.no=SET.prefix+new Date().getFullYear()+'-'+String(SET.nextNo).padStart(3,'0'); SET.nextNo++; Q.created=new Date().toISOString(); Q.rates=Object.fromEntries(RATE_KEYS.map(k=>[k,SET[k]])); store.set(KEYS.set,SET); }
+  { const qa=qtyList(); Q.pullSheets=Q.stockId&&qa.length?cost(Q,qa.includes(Q.acc)?Q.acc:qa[0],SET).sheets:0; } // the Job board takes these off Paper & stock at Printing
+  if(!Q.id){ Q.id=newId(); Q.no=quoteNo(new Date(),LIST); Q.created=new Date().toISOString(); Q.rates=Object.fromEntries(RATE_KEYS.map(k=>[k,SET[k]])); store.set(KEYS.set,SET); }
   Q.updated=new Date().toISOString();
   const i=LIST.findIndex(x=>x.id===Q.id), copy=JSON.parse(JSON.stringify(Q));
   if(i<0) LIST.unshift(copy); else LIST[i]=copy;
@@ -448,9 +457,18 @@ $('listBody').onclick=e=>{ const b=e.target.closest('[data-act]'); if(!b) return
 
 // ═══ PDF export (pdf-lib, bundled above): A4, text shrinks to fit one page before a second page is used ═══
 const dueDate=()=>new Date(Q.job.due+'T00:00').toLocaleDateString(); // date inputs are local days
-function jobLine(q){ const {pw,ph}=dims(q), sides=[num(q.front)?`${q.front} colour${q.front>1?'s':''} front`:'',num(q.back)?`${q.back} back`:'',num(q.blind)?`${q.blind} blind`:''].filter(Boolean).join(', ');
-  const fin=FIN.filter(([k])=>q.fin[k].on).map(f=>f[1].toLowerCase());
-  return `Letterpress ${q.job.title||'print'}, ${q.size==='custom'?pw+' × '+ph+' mm':q.size+' ('+pw+' × '+ph+' mm)'}, ${sides||'blind'} on ${q.stock}${num(q.layers)>1?(q.layers==2?', duplexed':', triplexed'):''}${fin.length?', '+fin.join(', '):''}.`; }
+// Client-facing text in English or German (per quote). The job ticket stays English: it is for the workshop.
+const FIN_DE={edge:'Farbschnitt',emboss:'Blindprägung',foil:'Heißfolienprägung',die:'Stanzung',corner:'abgerundete Ecken',score:'Rillen / Falzen',env:'Umschläge',liner:'Umschlag-Futter',pack:'Verpackung'};
+const TX={en:{biz:'Your business',quote:'Quote',date:'Date',valid:'valid until',for:'For',need:'Needed by',job:'Letterpress print',qty:'Quantity',per:'Per piece',net:'Net',vat:'VAT',total:'Total',design:h=>`Includes ${h} h of design and artwork.`,accept:'Accepted: quantity, name, date, signature',vatId:'VAT ID',opts:'Options',optsHint:s=>`The same job on another paper instead of ${s}:`,paper:'Paper'},
+  de:{biz:'Ihr Unternehmen',quote:'Angebot',date:'Datum',valid:'gültig bis',for:'Für',need:'Benötigt bis',job:'Buchdruck',qty:'Menge',per:'Stückpreis',net:'Netto',vat:'MwSt.',total:'Gesamt',design:h=>`Enthält ${h} Std. Gestaltung und Druckvorlage.`,accept:'Angenommen: Menge, Name, Datum, Unterschrift',vatId:'USt-IdNr.',opts:'Optionen',optsHint:s=>`Derselbe Auftrag auf einem anderen Papier statt ${s}:`,paper:'Papier'}};
+const tx=q=>TX[q.lang==='de'?'de':'en'], loc=q=>q.lang==='de'?'de-DE':undefined;
+// paper upgrades shown on the quote: "name; price per sheet" per line
+const optList=q=>String(q.opts||'').split('\n').map(l=>l.split(';')).filter(p=>p[0].trim()&&isFinite(parseFloat(p[1]))).map(p=>({stock:p[0].trim().slice(0,80),sheetPrice:parseFloat(p[1])}));
+function jobLine(q,lang){ const de=lang==='de', {pw,ph}=dims(q), f=num(q.front), bk=num(q.back), bl=num(q.blind);
+  const sides=[f?(de?`${f} Farbe${f>1?'n':''} vorne`:`${f} colour${f>1?'s':''} front`):'',bk?(de?`${bk} hinten`:`${bk} back`):'',bl?`${bl} blind`:''].filter(Boolean).join(', ');
+  const fin=FIN.filter(([k])=>q.fin[k].on).map(x=>de?FIN_DE[x[0]]:x[1].toLowerCase()), size=q.size==='custom'?pw+' × '+ph+' mm':q.size+' ('+pw+' × '+ph+' mm)';
+  const lay=num(q.layers)>1?(de?(q.layers==2?', Duplex kaschiert':', Triplex kaschiert'):(q.layers==2?', duplexed':', triplexed')):'', tail=`${lay}${fin.length?', '+fin.join(', '):''}.`;
+  return de?`Buchdruck${q.job.title?' '+q.job.title:''}, ${size}, ${sides||'blind'} auf ${q.stock}${tail}`:`Letterpress ${q.job.title||'print'}, ${size}, ${sides||'blind'} on ${q.stock}${tail}`; }
 // The standard PDF fonts only know Latin-1 (plus €): map typographic marks, replace anything else.
 const pdfText=s=>String(s==null?'':s).replace(/ /g,' ').replace(/[–—]/g,'-').replace(/[“”„]/g,'"').replace(/[‘’‚]/g,"'").replace(/…/g,'...').replace(/[^\x20-\x7E\xA0-\xFF€\n]/g,'?');
 async function logoPng(){
@@ -485,19 +503,21 @@ function writer(doc,F,B,s,draw,lh){
 }
 function layQuote(w,logo){
   const rows=qtyList().map(n=>cost(Q,n,SET)), d=new Date(Q.created||Date.now()), valid=new Date(d.getTime()+num(SET.validDays,30)*864e5), b=SET.biz;
-  const own=!(LH&&SET.lhOwn!=='0');
-  w.cols([(x,cw)=>{ if(!own) return; if(logo) w.img(logo,x,34); w.text(b.name||'Your business',{x,cw,size:12,b:true}); if(b.addr) w.text(b.addr,{x,cw,size:9,c:w.mute}); if(b.contact) w.text(b.contact,{x,cw,size:9,c:w.mute}); },
-          (x,cw)=>{ w.text('Quote',{x,cw,size:22,b:true,align:'right'}); w.text(Q.no,{x,cw,size:11,b:true,align:'right'}); w.text(`Date ${d.toLocaleDateString()} · valid until ${valid.toLocaleDateString()}`,{x,cw,size:9,c:w.mute,align:'right'}); }]);
+  const own=!(LH&&SET.lhOwn!=='0'), T=tx(Q), L=loc(Q), op=optList(Q);
+  w.cols([(x,cw)=>{ if(!own) return; if(logo) w.img(logo,x,34); w.text(b.name||T.biz,{x,cw,size:12,b:true}); if(b.addr) w.text(b.addr,{x,cw,size:9,c:w.mute}); if(b.contact) w.text(b.contact,{x,cw,size:9,c:w.mute}); },
+          (x,cw)=>{ w.text(T.quote,{x,cw,size:22,b:true,align:'right'}); w.text(Q.no,{x,cw,size:11,b:true,align:'right'}); w.text(`${T.date} ${d.toLocaleDateString(L)} · ${T.valid} ${valid.toLocaleDateString(L)}`,{x,cw,size:9,c:w.mute,align:'right'}); }]);
   w.gap(4).rule(1.2,w.ink).gap(2);
-  w.cols([(x,cw)=>{ w.text('For',{x,cw,size:8.5,c:w.mute}); w.text(Q.client.company||Q.client.name||'-',{x,cw,size:11,b:true}); if(Q.client.company&&Q.client.name) w.text(Q.client.name,{x,cw,size:9.5}); if(Q.client.email) w.text(Q.client.email,{x,cw,size:9.5,c:w.mute}); },
-          (x,cw)=>{ if(Q.job.due){ w.text('Needed by',{x,cw,size:8.5,c:w.mute,align:'right'}); w.text(dueDate(),{x,cw,size:11,b:true,align:'right'}); } }]);
-  w.gap(10).text(Q.job.title||'Letterpress print',{size:13,b:true}).text(jobLine(Q),{size:10}).gap(4);
-  w.table([['Quantity',.16],['Per piece',.2,'right'],['Net',.22,'right'],[`VAT ${SET.vat}%`,.2,'right'],['Total',.22,'right',true]],rows.map(r=>[String(r.qty),money(r.unit),money(r.net),money(r.vat),money(r.gross)]));
-  if(num(Q.designH)) w.text(`Includes ${num(Q.designH)} h of design and artwork.`,{size:9,c:w.mute});
+  w.cols([(x,cw)=>{ w.text(T.for,{x,cw,size:8.5,c:w.mute}); w.text(Q.client.company||Q.client.name||'-',{x,cw,size:11,b:true}); if(Q.client.company&&Q.client.name) w.text(Q.client.name,{x,cw,size:9.5}); if(Q.client.email) w.text(Q.client.email,{x,cw,size:9.5,c:w.mute}); },
+          (x,cw)=>{ if(Q.job.due){ w.text(T.need,{x,cw,size:8.5,c:w.mute,align:'right'}); w.text(new Date(Q.job.due+'T00:00').toLocaleDateString(L),{x,cw,size:11,b:true,align:'right'}); } }]);
+  w.gap(10).text(Q.job.title||T.job,{size:13,b:true}).text(jobLine(Q,Q.lang),{size:10}).gap(4);
+  w.table([[T.qty,.16],[T.per,.2,'right'],[T.net,.22,'right'],[`${T.vat} ${SET.vat}%`,.2,'right'],[T.total,.22,'right',true]],rows.map(r=>[String(r.qty),money(r.unit),money(r.net),money(r.vat),money(r.gross)]));
+  if(op.length){ w.gap(4).text(T.opts,{size:11,b:true}).text(T.optsHint(Q.stock),{size:9,c:w.mute});
+    w.table([[T.paper,.4],[T.qty,.14],[T.per,.2,'right'],[T.total,.26,'right',true]],op.flatMap(o=>qtyList().map(n=>{ const r=cost(Object.assign({},Q,o),n,SET); return [o.stock,String(n),money(r.unit),money(r.gross)]; }))); }
+  if(num(Q.designH)) w.text(T.design(num(Q.designH)),{size:9,c:w.mute});
   if(Q.notes) w.gap(4).text(Q.notes,{size:10});
   if(b.terms) w.gap(6).text(b.terms,{size:8.5,c:w.mute});
-  w.gap(30).cols([(x,cw)=>w.sign('Accepted: quantity, name, date, signature',x,cw),(x,cw)=>w.sign(b.name||'',x,cw)]);
-  if(own) w.footer([b.vatId?'VAT ID '+b.vatId:'',(b.bank||'').replace(/\n+/g,' · ')].filter(Boolean).join(' · '));
+  w.gap(30).cols([(x,cw)=>w.sign(T.accept,x,cw),(x,cw)=>w.sign(b.name||'',x,cw)]);
+  if(own) w.footer([b.vatId?T.vatId+' '+b.vatId:'',(b.bank||'').replace(/\n+/g,' · ')].filter(Boolean).join(' · '));
 }
 function layTicket(w){
   const rows=qtyList().map(n=>cost(Q,n,SET)), R=rows.find(r=>r.qty===Q.acc)||rows[0], {pw,ph,sw,sh}=dims(Q), fin=FIN.filter(([k])=>Q.fin[k].on), f=num(Q.front)|0, bk=num(Q.back)|0;
@@ -541,9 +561,20 @@ async function exportPdf(kind){
     toast(`${kind==='quote'?'Quote':'Job ticket'} PDF saved · ${pages} page${pages>1?'s':''}.`);
   }catch(e){ console.error(e); toast('Could not make the PDF: '+(e.message||e)); }
 }
+// All saved quotes as CSV: semicolons and decimal commas, so Excel set to German opens it straight into columns.
+function exportCsv(){
+  if(!LIST.length){ toast('No saved quotes yet.'); return; }
+  const cell=v=>{ const s=String(v==null?'':v); return /[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }, dec=v=>(Math.round(v*100)/100).toFixed(2).replace('.',',');
+  const head=['No','Created','Updated','Status','Company','Client','E-mail','Job','Due','Quantities','First quantity','Per piece','Net','Total incl. VAT','Stock','Size'];
+  const rows=LIST.map(x=>{ const qs=String(x.qtys).split(/[^\d]+/).map(Number).filter(n=>n>0).sort((a,b)=>a-b), r=qs.length?cost(x,qs[0],SET):null, {pw,ph}=dims(x);
+    return [x.no,(x.created||'').slice(0,10),(x.updated||'').slice(0,10),x.status,x.client.company,x.client.name,x.client.email,x.job.title,x.job.due,qs.join(' / '),qs[0]||'',r?dec(r.unit):'',r?dec(r.net):'',r?dec(r.gross):'',x.stock,pw+' x '+ph+' mm']; });
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+[head,...rows].map(r=>r.map(cell).join(';')).join('\r\n')],{type:'text/csv'})); a.download=`PressQuote quotes ${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000); toast(`${LIST.length} quotes saved as CSV.`); }
 async function copyMail(){
   const qs=qtyList(); if(!qs.length) return; const rows=qs.map(n=>cost(Q,n,SET)), b=SET.biz;
-  const t=`Hello ${Q.client.name||''},\n\nthank you for your enquiry. Here is our quote${Q.no?' '+Q.no:''} for ${Q.job.title||'your letterpress job'}:\n\n${jobLine(Q)}\n\n${rows.map(r=>`${r.qty} pieces: ${money(r.unit)} each, ${money(r.gross)} incl. ${SET.vat}% VAT`).join('\n')}\n\nThe quote is valid for ${SET.validDays} days.${Q.notes?'\n\n'+Q.notes:''}\n\nBest regards\n${b.name||''}`;
+  const t=Q.lang==='de'
+    ?`Guten Tag ${Q.client.name||''},\n\nvielen Dank für Ihre Anfrage. Hier ist unser Angebot${Q.no?' '+Q.no:''} für ${Q.job.title||'Ihren Buchdruck-Auftrag'}:\n\n${jobLine(Q,'de')}\n\n${rows.map(r=>`${r.qty} Stück: je ${money(r.unit)}, ${money(r.gross)} inkl. ${SET.vat}% MwSt.`).join('\n')}\n\nDas Angebot gilt ${SET.validDays} Tage.${Q.notes?'\n\n'+Q.notes:''}\n\nMit freundlichen Grüßen\n${b.name||''}`
+    :`Hello ${Q.client.name||''},\n\nthank you for your enquiry. Here is our quote${Q.no?' '+Q.no:''} for ${Q.job.title||'your letterpress job'}:\n\n${jobLine(Q)}\n\n${rows.map(r=>`${r.qty} pieces: ${money(r.unit)} each, ${money(r.gross)} incl. ${SET.vat}% VAT`).join('\n')}\n\nThe quote is valid for ${SET.validDays} days.${Q.notes?'\n\n'+Q.notes:''}\n\nBest regards\n${b.name||''}`;
   try{ await navigator.clipboard.writeText(t); toast('E-mail text copied.'); }catch(e){ const a=document.createElement('textarea'); a.value=t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); toast('E-mail text copied.'); }
 }
 
@@ -579,7 +610,13 @@ document.addEventListener('keydown',e=>{ const k=e.key.toLowerCase();
 addEventListener('storage',e=>{ if(e.key==='studio_restore') location.reload();
   else if(e.key===KEYS.set){ const s=store.get(KEYS.set,null); if(s&&typeof s==='object'){ Object.assign(SET,s); if($('settings').open) document.querySelectorAll('#setBody [data-s]').forEach(el=>{ if(el!==document.activeElement){ const v=get(SET,el.dataset.s); el.value=v==null?'':v; } }); update(); renderList(); } } });
 
+// Paper & stock: its papers head the stock list; picking one sets the parent sheet and price per sheet (pack price / pack size).
+const STOCK=(()=>{ try{ const v=JSON.parse(localStorage.getItem('stock_items_v1')||'[]'); return Array.isArray(v)?v.filter(x=>x&&typeof x==='object'&&x.name):[]; }catch(e){ return []; } })();
+function pickStock(){ const it=STOCK.find(x=>x.name===Q.stock); Q.stockId=it?String(it.id||'').slice(0,40):''; if(!it) return;
+  const w=+it.w, h=+it.h, ps=+it.packSize; if(w>0&&h>0){ const sh=SHEETS.find(s=>s[1]===w&&s[2]===h); if(sh) Q.sheet=sh[0]; else { Q.sheet='custom'; Q.sw=w; Q.sh=h; } }
+  if(ps>0&&+it.packPrice>=0) Q.sheetPrice=Math.round(+it.packPrice/ps*1000)/1000; toForm(); toast(`${it.name}: sheet size and price from Paper & stock.`); }
 // ═══ Boot ═══
+if(STOCK.length) $('stocks').insertAdjacentHTML('afterbegin',STOCK.map(x=>`<option value="${esc(String(x.name).slice(0,80))}">`).join(''));
 try{ applyTheme(localStorage.getItem(KEYS.theme)); }catch(e){}
 fillSelects(); toForm(); update(); renderList();
 // The Job board opens a job here with ?job=<id>: read it from the board's storage (untrusted: known keys, cut to length).
@@ -590,6 +627,18 @@ const boardJob=()=>{ const m=location.search.match(/[?&]job=([\w-]{1,40})/); if(
   if(x){ Q=Object.assign(blankQuote(),JSON.parse(JSON.stringify(x))); }
   else { Q=blankQuote(); Q.client.name=j.client; if(/@/.test(j.contact)) Q.client.email=j.contact; Q.job.title=j.title; Q.job.due=j.due; if(j.qty) Q.qtys=String(j.qty); }
   toForm(); update(); saveDraft(); renderList(); toast((x?'Opened '+x.no:'New quote')+' for '+j.title+' from the Job board.',['Undo',()=>{ Q=prev; toForm(); update(); saveDraft(); renderList(); }]); })();
+// CardPress and PaintMixer hand a job over in 'pressquote_incoming_v1' and open ?from=<tool>: a new quote, prefilled.
+// Untrusted like a restored backup: known keys only, cut to length; the hand-off key is removed once read.
+(()=>{ const m=location.search.match(/[?&]from=(\w{1,20})/); if(!m) return; let v=null;
+  try{ v=JSON.parse(localStorage.getItem('pressquote_incoming_v1')||'null'); localStorage.removeItem('pressquote_incoming_v1'); }catch(e){} if(!v||typeof v!=='object') return;
+  const prev=Q, s=(x,n)=>String(x==null?'':x).slice(0,n), n=(x,a,b)=>Math.max(a,Math.min(b,Math.round(+x||0)));
+  Q=blankQuote(); Q.job.title=s(v.title,120); if(+v.qty>0) Q.qtys=String(n(v.qty,1,1e6));
+  if(+v.w>0&&+v.h>0){ const z=SIZES.find(z=>z[1]===Math.round(+v.w)&&z[2]===Math.round(+v.h)); if(z) Q.size=z[0]; else { Q.size='custom'; Q.w=n(v.w,10,1000); Q.h=n(v.h,10,1000); } }
+  if(v.stock){ Q.stock=s(v.stock,80); pickStock(); } if([1,2,3].includes(+v.layers)) Q.layers=String(+v.layers);
+  for(const k of ['front','back','blind']) if(v[k]!=null) Q[k]=n(v[k],0,12);
+  if(v.inks) Q.inks=s(v.inks,200); if(v.notes) Q.notes=s(v.notes,500);
+  if(v.fin&&typeof v.fin==='object') for(const [k] of FIN) if(v.fin[k]===true) Q.fin[k].on=true;
+  toForm(); update(); saveDraft(); renderList(); toast(`New quote from ${s(m[1],20)}.`,['Undo',()=>{ Q=prev; toForm(); update(); saveDraft(); }]); })();
 </script>
 </body>
 </html>

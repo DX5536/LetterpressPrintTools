@@ -167,7 +167,10 @@ input[type=range]{width:100%;accent-color:var(--ac)}
    <section><h3>Paper</h3><div class="papers" id="papers"></div><p class="hint" id="paperNote" style="margin-top:6px"></p>
     <div class="g" id="custRow"><label class="f"><span>Weight</span><select id="paperBase"><option value="cw300">Cotton 300 g</option><option value="cw600">Cotton 600 g</option><option value="dup">Duplex 1200 g</option></select></label>
      <label class="f"><span>Paper colour</span><input type="color" id="paperCol"></label>
-     <label class="f wide"><span>Measured colour (hex, or L* a* b* from a spectrophotometer, D50)</span><input id="paperLab" placeholder="e.g. 94.2 0.8 4.1 or #f2ede1" spellcheck="false" autocomplete="off"></label></div></section>
+     <label class="f wide"><span>Measured colour (hex, or L* a* b* from a spectrophotometer, D50)</span><input id="paperLab" placeholder="e.g. 94.2 0.8 4.1 or #f2ede1" spellcheck="false" autocomplete="off"></label></div>
+    <div class="g"><label class="f"><span>Layers</span><select id="ply"><option value="single">One sheet</option><option value="duplex">Duplex (2 colours)</option><option value="triplex">Triplex (coloured core)</option></select></label>
+     <label class="f" id="coreRow"><span id="coreLbl">Core colour</span><input type="color" id="coreCol"></label></div>
+    <p class="hint" id="plyHint" style="margin-top:6px"></p></section>
    <section><h3>Front <span class="sp"></span><button class="btn sm" id="addLine">+ Line</button></h3>
     <div class="g"><label class="f wide"><span>Layout</span><select id="layout"><option value="">Keep my positions</option><option value="centre">Centred</option><option value="left">Left aligned</option><option value="name">Name on top, details below</option></select></label></div>
     <p class="hint" style="margin-top:6px"><b>Ink</b> prints a colour. <b>Foil</b> stamps a metallic film. <b>Deboss</b> presses the shape in, without ink. <b>Emboss</b> raises it from behind. <b>Raised</b> lifts an ink or foil line too.</p>
@@ -191,6 +194,7 @@ input[type=range]{width:100%;accent-color:var(--ac)}
    <div class="dock">
     <button class="btn sm q" id="flipBtn">Turn over</button>
     <button class="btn sm q" id="tiltBtn" aria-pressed="false">Tilt</button>
+    <button class="btn sm q" id="edgeBtn" title="Look along the card to see its edge">Edge</button>
     <label>Light <input type="range" id="lightAng" min="8" max="80" step="1" aria-label="Light height"></label>
     <label>Turn <input type="range" id="lightRot" min="-180" max="180" step="1" aria-label="Light direction"></label>
     <select id="table" aria-label="Background"><option value="stone">Stone</option><option value="linen">Linen</option><option value="dark">Dark</option><option value="white">White</option></select>
@@ -253,7 +257,7 @@ const lumOf=c=>(.2126*c[0]+.7152*c[1]+.0722*c[2])/255;
 const inkContrast=(paper,ink)=>{ const a=lumOf(paper), b=lumOf(inkOnPaper(paper,ink,0)); return Math.abs(a-b)/Math.max(.05,Math.abs(1-lumOf(ink))); };
 
 // ═══ State ═══
-const DEF={shape:'eu',cw:85,ch:55,corner:'0',edge:'',edgeCol:'#ff2d87',edgeFoil:'gold',depth:'light',paper:'cw600',paperBase:'cw600',paperCol:'#f2ede1',back:'blank',floodCol:'#2c3e55',light:32,lightRot:-35,table:'stone',
+const DEF={shape:'eu',cw:85,ch:55,corner:'0',edge:'',edgeCol:'#ff2d87',edgeFoil:'gold',depth:'light',paper:'cw600',paperBase:'cw600',paperCol:'#f2ede1',ply:'single',coreCol:'#1c1b1a',back:'blank',floodCol:'#2c3e55',light:32,lightRot:-35,table:'stone',
   lines:[{t:'molly hooper',font:'Georgia',size:22,italic:true,bold:false,x:.5,y:.36,align:'center',proc:'ink',ink:'#2b2622',foil:'gold',op:0,side:'front',rise:false},
          {t:'mortician // 020.7946.0287',font:'Georgia',size:8,italic:true,bold:false,x:.5,y:.74,align:'center',proc:'ink',ink:'#2b2622',foil:'gold',op:0,side:'front',rise:false},
          {t:'MOLLY@BARTHOLOMEWS.CO.UK',font:'Georgia',size:6.5,italic:false,bold:false,x:.5,y:.85,align:'center',proc:'ink',ink:'#2b2622',foil:'gold',op:0,track:2,side:'front',rise:false}],
@@ -264,6 +268,7 @@ function clean(v){ const o=JSON.parse(JSON.stringify(DEF)), str=(x,n)=>String(x=
   if(!v||typeof v!=='object') return o;
   for(const [k,T] of [['shape',SHAPES],['paper',PAPERS],['depth',DEPTH]]) if(T[v[k]]) o[k]=v[k];
   if(v.paper==='custom') o.paper='custom'; if(['cw300','cw600','dup'].includes(v.paperBase)) o.paperBase=v.paperBase; o.paperCol=col(v.paperCol)||o.paperCol;
+  if(['single','duplex','triplex'].includes(v.ply)) o.ply=v.ply; o.coreCol=col(v.coreCol)||o.coreCol;
   if(CORNERS.includes(v.corner)) o.corner=v.corner; o.cw=num(v.cw,20,200,85); o.ch=num(v.ch,20,200,55); if(['','paint','foil'].includes(v.edge)) o.edge=v.edge; if(FOILS[v.edgeFoil]&&!FOILS[v.edgeFoil][3]) o.edgeFoil=v.edgeFoil; if(v.back==='flood') o.back='flood';
   if(['stone','linen','dark','white'].includes(v.table)) o.table=v.table;
   o.edgeCol=col(v.edgeCol)||o.edgeCol; o.floodCol=col(v.floodCol)||o.floodCol; o.light=num(v.light,8,80,o.light); o.lightRot=num(v.lightRot,-180,180,o.lightRot);
@@ -327,8 +332,13 @@ function fibreProc(w,h){ // fallback if the scan cannot load: soft blotches plus
   for(let i=0;i<w*h/90;i++){ const v=rnd()*255|0, s=1+rnd()*5; x.fillStyle=`rgba(${v},${v},${v},.10)`; x.beginPath(); x.arc(rnd()*w,rnd()*h,s,0,7); x.fill(); }
   x.lineCap='round'; for(let i=0;i<w*h/260;i++){ const v=rnd()>.5?255:0, a=rnd()*6.3, l=4+rnd()*14, px=rnd()*w, py=rnd()*h; x.strokeStyle=`rgba(${v},${v},${v},.16)`; x.lineWidth=.6+rnd()*.8; x.beginPath(); x.moveTo(px,py); x.lineTo(px+Math.cos(a)*l,py+Math.sin(a)*l); x.stroke(); }
   const d=x.getImageData(0,0,w,h).data, f=new Float32Array(w*h); for(let i=0;i<f.length;i++) f[i]=d[i*4]/255; return f; }
+// Layered board: the colour of each sheet from the front face to the back. Duplex = two colours glued back to back;
+// triplex = a coloured core between two sheets of the paper, seen only on the edge. Each sheet is an equal share of the caliper.
+const plyCols=()=>{ const p=PAP()[1]; return S.ply==='duplex'?[p,S.coreCol]:S.ply==='triplex'?[p,S.coreCol,p]:[p]; };
+const sheetCol=side=>side==='back'?plyCols().at(-1):plyCols()[0];
+console.assert((()=>{ const s=S.ply; S.ply='triplex'; const t=plyCols().length===3&&sheetCol('back')===sheetCol('front'); S.ply='duplex'; const d=sheetCol('back')===S.coreCol&&sheetCol('front')===PAP()[1]; S.ply=s; return t&&d; })(),'card layers changed');
 function buildSide(side,k,L,LO){
-  const [W,H]=dims(), w=Math.ceil(W*k), h=Math.ceil(H*k), P=PAP(), pc=hex2rgb(P[1]), depth=DEPTH[S.depth];
+  const [W,H]=dims(), w=Math.ceil(W*k), h=Math.ceil(H*k), P=PAP(), pc=hex2rgb(sheetCol(side)), depth=DEPTH[S.depth];
   const fk=w+'x'+h+(side==='back'?'b':''); if(!fibres.has(fk)){ if(fibres.size>5) fibres.clear(); const f=fibreField(w,h,k); if(side==='back') f.reverse(); fibres.set(fk,f); } const fibre=fibres.get(fk); // the back is another patch of the sheet
   const col=document.createElement('canvas'); col.width=w; col.height=h;
   const cx=col.getContext('2d'), cd=cx.createImageData(w,h), C=cd.data, hgt=new Float32Array(w*h), rough=new Float32Array(w*h).fill(.92), metal=new Float32Array(w*h);
@@ -468,18 +478,21 @@ function rebuild(k=PXMM){
   for(const [side,t] of Object.entries(sides)){
     const rmT=texOf(t.rm), dmT=texOf(t.dm), nmT=texOf(t.nm);
     const m=new THREE.MeshPhysicalMaterial({map:texOf(t.col,true),normalMap:nmT,normalScale:new THREE.Vector2(1,1),roughnessMap:rmT,metalnessMap:rmT,roughness:1,metalness:1,
-      displacementMap:dmT,displacementScale:2,displacementBias:-1,alphaMap:texOf(t.am),alphaTest:.5,clearcoat:0,sheen:.35,sheenRoughness:.7,sheenColor:new THREE.Color(PAP()[1]).multiplyScalar(.35)});
+      displacementMap:dmT,displacementScale:2,displacementBias:-1,alphaMap:texOf(t.am),alphaTest:.5,clearcoat:0,sheen:.35,sheenRoughness:.7,sheenColor:new THREE.Color(sheetCol(side)).multiplyScalar(.35)});
     const face=new THREE.Mesh(faceGeo,m); face.castShadow=true; face.receiveShadow=true;
     if(side==='front'){ face.position.z=T/2; } else { face.rotation.y=Math.PI; face.position.z=-T/2; }
     cardG.add(face);
     for(const f of t.foils){ const o=new THREE.Mesh(face.geometry,holoMat(texOf(f.mask),dmT,nmT,f.kind,W,H,.004,side==='back')); o.position.copy(face.position); o.rotation.copy(face.rotation); cardG.add(o); } }
   // the sides of the sheet (caps hidden: the faces above carry the impression)
-  const ex=new THREE.ExtrudeGeometry(shapeGeom(W,H),{depth:T,bevelEnabled:false,curveSegments:48}); ex.translate(0,0,-T/2);
   // painted edges are a slightly glossy colour; foil edges are metal, like the gold or pink edges of a thick cotton card
   // foil on the edge is a mirror film: low roughness, a strong share of the studio, and a clear lacquer like the real edge
-  const EF=FOILS[S.edgeFoil], edgeMat=S.edge==='foil'?new THREE.MeshPhysicalMaterial({color:new THREE.Color(EF[1]),metalness:pigment(S.edgeFoil)?0:1,envMap:EDGE_ENV,roughness:Math.max(.08,EF[2]*.6),envMapIntensity:1.6,clearcoat:.6,clearcoatRoughness:.08})
-    :new THREE.MeshStandardMaterial({color:new THREE.Color(S.edge==='paint'?S.edgeCol:PAP()[1]),roughness:S.edge==='paint'?.55:.95});
-  const body=new THREE.Mesh(ex,[new THREE.MeshBasicMaterial({visible:false}),edgeMat]); body.castShadow=true; cardG.add(body);
+  // an unpainted edge shows each sheet of a layered board as its own stripe; paint or foil covers them all
+  const EF=FOILS[S.edgeFoil], bands=S.edge?[null]:plyCols(), bt=T/bands.length;
+  bands.forEach((c,i)=>{
+    const ex=new THREE.ExtrudeGeometry(shapeGeom(W,H),{depth:bt,bevelEnabled:false,curveSegments:48}); ex.translate(0,0,T/2-(i+1)*bt);
+    const edgeMat=S.edge==='foil'?new THREE.MeshPhysicalMaterial({color:new THREE.Color(EF[1]),metalness:pigment(S.edgeFoil)?0:1,envMap:EDGE_ENV,roughness:Math.max(.08,EF[2]*.6),envMapIntensity:1.6,clearcoat:.6,clearcoatRoughness:.08})
+      :new THREE.MeshStandardMaterial({color:new THREE.Color(S.edge==='paint'?S.edgeCol:c),roughness:S.edge==='paint'?.55:.95});
+    const body=new THREE.Mesh(ex,[new THREE.MeshBasicMaterial({visible:false}),edgeMat]); body.castShadow=true; cardG.add(body); });
   built=sides; cardG.position.set(0,0,0);
   const np=sides.front.L.size+sides.back.L.size; if(k===PXMM) showClashes(); $('tag').textContent=`${JOB?JOB.title+' · ':''}${shapeName()} · ${PAP()[0]} · ${np} plate${np===1?'':'s'}`+(CLASH.size?' · relief clash':'');
   draw(); }
@@ -507,6 +520,8 @@ for(const t of ['pointerup','pointercancel']) cv.addEventListener(t,e=>{ touches
 cv.addEventListener('wheel',e=>{ e.preventDefault(); view.dist=clamp(view.dist*(1+Math.sign(e.deltaY)*.1),110,600); kick(); },{passive:false});
 cv.addEventListener('dblclick',()=>{ Object.assign(view,HOME,{tyaw:HOME.yaw,tpitch:HOME.pitch,yawTo:null}); kick(); });
 $('flipBtn').onclick=()=>{ view.yawTo=(view.yawTo??view.yaw)+Math.PI; kick(); };
+// raking view of the long edge: close, low and nearly side-on, so a painted edge or the layers of a duplex read clearly
+$('edgeBtn').onclick=()=>{ const y=view.yawTo??view.yaw, t=1.2+Math.round((y-1.2)/(2*Math.PI))*2*Math.PI; view.yawTo=t; view.pitch=view.tpitch=.08; view.dist=170; kick(); };
 $('tiltBtn').onclick=e=>{ view.tilt=!view.tilt; e.currentTarget.setAttribute('aria-pressed',String(view.tilt)); view.tyaw=view.yaw; view.tpitch=view.pitch; t0=performance.now(); kick(); };
 new ResizeObserver(()=>kick()).observe(cv);
 
@@ -523,6 +538,7 @@ function procCtl(proc,ink,foil,op,pre,rise){ return `<div class="seg" role="grou
   (proc==='foil'?`<select data-${pre}k="foil" aria-label="Foil" style="width:auto">${Object.entries(FOILS).map(([k,f])=>`<option value="${k}"${k===foil?' selected':''}>${esc(f[0])}</option>`).join('')}</select>`:''); }
 // Light foil on light paper only shows where the light catches it, like a watermark.
 function foilWarn(foil){ const f=FOILS[foil]; return f&&!f[3]&&lumOf(hex2rgb(f[1]))>.6&&lumOf(hex2rgb(PAP()[1]))>.6?`<p class="warn">${esc(f[0])} foil on this light paper only shows when the light catches it. It reads as a subtle shine, not a colour: use gold, copper, black, or a darker paper if it must stand out.</p>`:''; }
+// shortcut: warnings judge against the front sheet's colour, so a duplex back in another colour is not checked; pass the side if that matters
 function inkWarn(ink,op){ return op>=.8?'':inkContrast(hex2rgb(PAP()[1]),hex2rgb(ink))<.35?'<p class="warn">This ink will hardly show on this paper (letterpress ink is transparent). Use foil, a blind impression, or opaque ink.</p>':''; }
 // house minimum for emboss and deboss type: 10 pt, medium or bold (finer strokes fill in or tear the fibres)
 const reliefType=l=>(l.proc==='emboss'||l.proc==='blind'||isRaised(l))&&l.size<10?`<p class="warn">${l.size} pt is small for ${isRaised(l)?'an emboss':'a deboss'}: 10 pt or more, medium or bold, keeps the strokes crisp.</p>`:'';
@@ -544,6 +560,8 @@ function renderLogo(){ $('logoThumb').hidden=!S.logo; if(S.logo) $('logoThumb').
    ${g.proc==='ink'?inkWarn(g.ink,g.op):g.proc==='foil'?foilWarn(g.foil):''}<p class="warn" data-clash="G${side}"${CLASH.has('G'+side)?'':' hidden'}>${esc(CLASH.get('G'+side)||'')}</p>`:''}</div>`; }).join('')+'<button class="btn sm q" data-lrm style="margin-top:6px">Remove logo</button>'; }
 function sync(){ $('shape').value=S.shape; $('corner').value=S.corner; $('edge').value=S.edge; $('edgeCol').value=S.edgeCol; $('edgeColRow').hidden=S.edge!=='paint'; $('edgeFoil').value=S.edgeFoil; $('edgeFoilRow').hidden=S.edge!=='foil'; $('back').value=S.back; $('floodCol').value=S.floodCol; $('floodRow').hidden=S.back!=='flood';
   $('custRow').hidden=S.paper!=='custom'; $('paperBase').value=S.paperBase; $('paperCol').value=S.paperCol; $('custSw').style.background=S.paperCol;
+  $('ply').value=S.ply; $('coreCol').value=S.coreCol; $('coreRow').hidden=S.ply==='single'; $('coreLbl').textContent=S.ply==='duplex'?'Back sheet colour':'Core colour';
+  $('plyHint').textContent=S.ply==='single'?'':(S.ply==='duplex'?'Two sheets glued back to back: the back of the card is the second colour.':'A thin coloured sheet glued between two sheets of this paper: it only shows as a stripe on the edge.')+(PAP()[2]<1.2?' Layered cards are usually thick: pick Duplex 1200 g.':'')+(S.edge?' A painted or foil edge covers the layers.':'');
   $('lightAng').value=S.light; $('lightRot').value=S.lightRot; $('table').value=S.table; scene.background=new THREE.Color(BACKS[S.table]);
   document.querySelectorAll('[data-custom]').forEach(e=>e.hidden=S.shape!=='custom'); $('cw').value=S.cw; $('ch').value=S.ch;
   document.querySelectorAll('#papers [data-p]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===S.paper))); $('paperNote').textContent=PAP()[4];
@@ -554,7 +572,8 @@ const DEPTH_TXT={kiss:'Kiss: the ink sits on the surface, crisp and barely felt.
 let fastT=0, fullT=0; function changed(full){ save(); if(full===false){ kick(); return; }
   if(!fastT) fastT=setTimeout(()=>{ fastT=0; rebuild(PXMM_FAST); },50); clearTimeout(fullT); fullT=setTimeout(()=>rebuild(PXMM),700); }
 for(const id of ['shape','corner','edge','edgeFoil','back','table']) $(id).onchange=async e=>{ S[id]=e.target.value; sync(); if(id==='shape'&&PDFS) await renderPdf(); changed(id!=='table'); };
-for(const id of ['edgeCol','floodCol']) $(id).oninput=e=>{ S[id]=e.target.value; changed(); };
+for(const id of ['edgeCol','floodCol','coreCol']) $(id).oninput=e=>{ S[id]=e.target.value; changed(); };
+$('ply').onchange=e=>{ S.ply=e.target.value; sync(); changed(); };
 for(const id of ['cw','ch']) $(id).onchange=async e=>{ S[id]=clamp(+e.target.value||(id==='cw'?85:55),20,200); e.target.value=S[id]; if(PDFS) await renderPdf(); changed(); };
 for(const id of ['lightAng','lightRot']) $(id).oninput=e=>{ S[id==='lightAng'?'light':'lightRot']=+e.target.value; changed(false); };
 $('papers').onclick=e=>{ const b=e.target.closest('[data-p]'); if(!b) return; S.paper=b.dataset.p; sync(); changed(); };
@@ -672,7 +691,7 @@ async function exportPlates(){
     page.drawText('Business card proof'+(JOB?' · '+asc(JOB.client||JOB.title):''),{x:20*mm,y,size:18,font}); y-=8*mm;
     const ih=Math.min(110*mm,170*mm*shot.height/shot.width), iw=ih*shot.width/shot.height; page.drawImage(shot,{x:20*mm,y:y-ih,width:iw,height:ih}); y-=ih+8*mm;
     const line=(t,b)=>{ page.drawText(asc(t),{x:20*mm,y,size:b?11:10,font,color:b?rgb(0,0,0):rgb(.2,.2,.2)}); y-=14; };
-    line(`${shapeName()}${+S.corner?', R'+S.corner+' round corners':''} · ${PAP()[0]} · ${S.depth} impression${S.edge==='paint'?' · painted edge '+S.edgeCol:S.edge==='foil'?' · '+FOILS[S.edgeFoil][0].toLowerCase()+' foil edge':''}`,1);
+    line(`${shapeName()}${+S.corner?', R'+S.corner+' round corners':''} · ${PAP()[0]}${S.ply==='duplex'?' duplex with '+S.coreCol+' back':S.ply==='triplex'?' triplex with '+S.coreCol+' core':''} · ${S.depth} impression${S.edge==='paint'?' · painted edge '+S.edgeCol:S.edge==='foil'?' · '+FOILS[S.edgeFoil][0].toLowerCase()+' foil edge':''}`,1);
     line(`${plates.length} plate${plates.length>1?'s':''}, one per ink, foil and blind or emboss, per side:`);
     for(const p of plates) line(`   ${p.side==='front'?'Front':'Back'}: ${plateName(p.key)}`);
     const dies=plates.map(p=>({p,n:dieNote(p.key,p.side)})).filter(d=>d.n);

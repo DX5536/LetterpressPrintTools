@@ -1,6 +1,6 @@
 # Letterpress Studio: tool ideas
 
-Ideas for new tools and bigger improvements, roughly in order of value for the business. Each new tool follows the rules in `CLAUDE.md`.
+Ideas for new tools and bigger improvements, roughly in order of value for the business. Each new tool follows the rules in `PROJECT.md`.
 
 ## Done
 

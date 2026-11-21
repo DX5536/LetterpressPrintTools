@@ -1,4 +1,4 @@
-# CLAUDE.md
+# PROJECT.md
 
 Guidance for Claude when working on this folder. `README.md` is the public front page (for users); this file is for whoever edits the code. `todo.md` holds the ideas for new tools.
 
@@ -10,7 +10,7 @@ Guidance for Claude when working on this folder. `README.md` is the public front
 3. The graph can be stale: compare the date of `graphify-out/graph.json` with the tool files you will edit. If they are newer, or the graph is missing, rebuild it with `/graphify`. It is built from `.graphify_src/` (gitignored, `graphify-out/.graphify_root` points at it): each tool is mirrored there as `<tool>.js`, only its own inline scripts at their original line numbers (vendored three.js, pdf.js, pdf-lib dropped), plus the `.md` docs. Graphify parses the `.js` with tree-sitter for free, so only the three docs cost tokens (one small Haiku subagent). A node's `L<n>` is the line in the `.html`. If `.graphify_src/` is gone, run the hook's `mirror()` on every tool and doc, then rebuild.
 4. **Where the last chat stopped (21 Nov 2026):**
    - Everything in `todo.md` up to the job hand-off, 3D box fold and 100-card box defaults is done and tested, plus Folio's page curl at the spine (`curlLeaves()`/`bendGeo()`, booklets only; ring, screw, spiral and sleeve pages stay flat) and CardPress duplex/triplex layers (`plyCols()`/`sheetCol()`, Edge view button), and Folio's envelope with liner (`FOLDS.envelope` / `envelopeV`, reuses `buildFold()`; `vFlap()` makes the pointed flap).
-   - The graph was rebuilt 21 Nov 2026 the new way (12 tools as `.js` via AST + 3 docs: 1083 nodes, 42 named communities); only this CLAUDE.md edit is pending. Known gap: the shared `studio_theme` / `studio_restore` keys are split into one node per tool, so grep for them instead of trusting a graph query; all 12 tools read both.
+   - The graph was rebuilt 21 Nov 2026 the new way (12 tools as `.js` via AST + 3 docs: 1083 nodes, 42 named communities); only this PROJECT.md edit is pending. Known gap: the shared `studio_theme` / `studio_restore` keys are split into one node per tool, so grep for them instead of trusting a graph query; all 12 tools read both.
    - Next ideas are in `docs/ux-review.md` (open items) and `docs/box-study.md`.
    - Local test server: `python -m http.server 8767` in this folder, then open `http://127.0.0.1:8767/`.
 5. Then work as below. A PostToolUse hook (`.claude/hooks/graphify_refresh.py`, set in `.claude/settings.json`) mirrors every edited tool or doc into `.graphify_src/` and writes `graphify-out/.needs_update`. **Once at the end of a session's work, if that file exists, run `/graphify --update`** (changed `.js` are re-parsed free; a changed `.md` needs the Haiku subagent; delete the flag afterwards). The hook only runs when the session starts in this folder; otherwise call its `mirror()` by hand for each edited file.

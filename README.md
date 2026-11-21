@@ -82,7 +82,7 @@ Clearing your browser data deletes all of it. Use **Studio home → Download bac
 
 ## Contributing
 
-Bug reports and ideas are welcome in [Issues](https://github.com/DX5536/LetterpressPrintTools/issues). The working rules for this code base (offline, one file per tool, storage keys, testing) are in [`CLAUDE.md`](CLAUDE.md).
+Bug reports and ideas are welcome in [Issues](https://github.com/DX5536/LetterpressPrintTools/issues). The working rules for this code base (offline, one file per tool, storage keys, testing) are in [`PROJECT.md`](PROJECT.md).
 
 Versions are in the file names. A new version is a new file, so old bookmarks and saved data keep working.
 

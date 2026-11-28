@@ -4,6 +4,7 @@ Ideas for new tools and bigger improvements, roughly in order of value for the b
 
 ## Done
 
+- [x] **Stouffer:** animated washout-by-hand guide (warm water over the bristle tips, plate glides on the water film) while the washout timer is loaded.
 - [x] **Stouffer:** report compares the exposed plate with the gauge (true size, target outlined) or your own PDF/PNG/JPG design (true size), with a glue space; consistent one-page layout.
 - [x] **PaintMixer Check artwork:** vector plates as SVG per ink (knockouts kept), spot colour names matched to the inks found.
 - [x] **21 Nov 2026 batch:** envelope side flaps (Folio); CardPress Google Fonts, Quote button, warnings per side; PaintMixer spot colour names and Quote button; PressQuote CSV, German quotes, paper options, Q01-dd-mm-yyyy numbering, papers from Paper & stock, ?from= hand-off; Studio home "New" notes; Dielines repeat on a sheet; Job board ticket print, Delivered CSV, paper off stock at Printing; Guillotine sheet from Paper & stock.

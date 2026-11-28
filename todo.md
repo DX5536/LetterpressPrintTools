@@ -4,6 +4,7 @@ Ideas for new tools and bigger improvements, roughly in order of value for the b
 
 ## Done
 
+- [x] **Stouffer:** by-hand guides for main exposure (black card and weight), drying and post-cure; DL-fold report (three 99 × 210 mm panels, glue space clear of the folds).
 - [x] **Stouffer:** animated washout-by-hand guide (warm water over the bristle tips, plate glides on the water film) while the washout timer is loaded.
 - [x] **Stouffer:** report compares the exposed plate with the gauge (true size, target outlined) or your own PDF/PNG/JPG design (true size), with a glue space; consistent one-page layout.
 - [x] **PaintMixer Check artwork:** vector plates as SVG per ink (knockouts kept), spot colour names matched to the inks found.

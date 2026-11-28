@@ -242,8 +242,8 @@
   [hidden]{display:none !important;} /* .btn and .seg set display, which would otherwise beat the hidden attribute */
   .wash{border-top:1px solid var(--border);margin-top:14px;padding-top:12px;}
   .wash-head{display:flex;align-items:center;gap:8px;}
-  .wash-svg{display:block;width:100%;height:auto;margin-top:8px;--w-water:rgba(16,69,171,.16);--w-line:#1045ab;--w-plate:#e08a12;--w-base:#5b3a12;--w-brush:#7d8796;--w-hot:#c0392b;}
-  [data-theme="dark"] .wash-svg{--w-water:rgba(111,157,255,.2);--w-line:#6f9dff;--w-plate:#f0a541;--w-base:#b0773a;--w-brush:#98a1b0;--w-hot:#f08a7c;}
+  .wash-svg{display:block;width:100%;height:auto;margin-top:8px;--w-water:rgba(16,69,171,.16);--w-line:#1045ab;--w-plate:#e08a12;--w-base:#5b3a12;--w-brush:#7d8796;--w-hot:#c0392b;--w-uv:#6b3fd4;--w-glass:rgba(16,69,171,.1);--w-film:#1d1d1f;--w-card:#111;}
+  [data-theme="dark"] .wash-svg{--w-water:rgba(111,157,255,.2);--w-line:#6f9dff;--w-plate:#f0a541;--w-base:#b0773a;--w-brush:#98a1b0;--w-hot:#f08a7c;--w-uv:#b49cff;--w-glass:rgba(111,157,255,.14);--w-film:#000;--w-card:#000;}
   .wash-svg .w-tray{fill:none;stroke:var(--muted);stroke-width:2;}
   .wash-svg .w-water{fill:var(--w-water);transform-origin:0 134px;}
   .wash-svg .w-surface{fill:none;stroke:var(--w-line);stroke-width:1.6;}
@@ -256,11 +256,36 @@
   .wash-svg .w-base{fill:var(--w-base);}
   .wash-svg .w-arrow{fill:none;stroke:var(--w-hot);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
   /* step 1: water rises until it stands just over the bristle tips; step 2: plate glides on that water film */
-  .wash-svg[data-step="1"] .w-plate,.wash-svg[data-step="1"] .w-arrow{opacity:0;}
-  .wash-svg[data-step="2"] .w-thermo,.wash-svg[data-step="2"] .w-temp{opacity:.35;}
+  .wash-svg[data-phase="washout"][data-step="1"] .w-plate,.wash-svg[data-phase="washout"][data-step="1"] .w-arrow{opacity:0;}
+  .wash-svg[data-phase="washout"][data-step="2"] .w-thermo,.wash-svg[data-phase="washout"][data-step="2"] .w-temp{opacity:.35;}
+  .wash-svg .w-small{font-size:9px;fill:var(--text);}
+  .wash-svg .w-lead{fill:none;stroke:var(--muted);stroke-width:.8;}
+  .wash-svg .u-glass{fill:var(--w-glass);stroke:var(--w-line);stroke-width:1;}
+  .wash-svg .u-lamp{fill:var(--w-uv);opacity:.85;}
+  .wash-svg .u-ray{fill:none;stroke:var(--w-uv);stroke-width:1.6;stroke-dasharray:3 3;}
+  .wash-svg .s-film{fill:var(--w-film);stroke:var(--muted);stroke-width:.5;}
+  .wash-svg .s-clear{fill:var(--bg-card);}
+  .wash-svg .s-card{fill:var(--w-card);stroke:var(--muted);stroke-width:.5;}
+  .wash-svg .f-towel{fill:var(--muted);opacity:.3;}
+  .wash-svg .f-cloth rect{fill:var(--bg-card);stroke:var(--muted);stroke-width:1.2;}
+  .wash-svg .f-cloth path{stroke:var(--muted);stroke-width:.8;}
+  .wash-svg .f-drop{fill:var(--w-line);}
+  .wash-svg .o-heat,.wash-svg .o-air{fill:none;stroke:var(--w-hot);stroke-width:1.6;stroke-linecap:round;}
+  .wash-svg .o-air{opacity:.6;}
+  .wash-svg .d-check{fill:none;stroke:var(--success);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:80;}
+  .wash-svg[data-phase="postcure"] .u-plate{transform:translateY(3px);} /* no negative under it */
   .wash-svg .w-water,.wash-svg .w-surface{transform:none;}
   .wash-svg .w-plate{transform:translate(112px,0);}
   @media (prefers-reduced-motion:no-preference){
+    .wash-svg[data-phase="exposure"][data-step="1"] .s-neg{animation:drop1 4s var(--ease) infinite;}
+    .wash-svg[data-phase="exposure"][data-step="1"] .u-plate{animation:drop2 4s var(--ease) infinite;}
+    .wash-svg[data-phase="exposure"][data-step="1"] .s-card{animation:drop3 4s var(--ease) infinite;}
+    .wash-svg[data-phase="exposure"][data-step="1"] .s-weight{animation:drop4 4s var(--ease) infinite;}
+    .wash-svg .u-ray{animation:rayRun .8s linear infinite;}
+    .wash-svg .f-cloth{animation:dab 1.6s ease-in-out infinite;}
+    .wash-svg .f-drop{animation:dropDry 3.2s ease-out infinite;}
+    .wash-svg .o-air{animation:airRise 2s linear infinite;}
+    .wash-svg .d-check{animation:checkDraw 2.4s var(--ease) infinite;}
     .wash-svg[data-step="1"] .w-water{animation:washFill 3.2s var(--ease) infinite;}
     .wash-svg[data-step="1"] .w-surface{animation:washLevel 3.2s var(--ease) infinite;}
     .wash-svg[data-step="1"] .w-mercury{animation:washHot 3.2s var(--ease) infinite;transform-origin:0 110px;}
@@ -271,6 +296,15 @@
   @keyframes washLevel{0%{transform:translateY(44px)}70%,100%{transform:none}}
   @keyframes washHot{0%{transform:scaleY(.2)}70%,100%{transform:none}}
   @keyframes washGlide{from{transform:translate(52px,0)}to{transform:translate(172px,0)}}
+  @keyframes drop1{0%{transform:translateY(-36px);opacity:0}18%,100%{transform:none;opacity:1}}
+  @keyframes drop2{0%,15%{transform:translateY(-36px);opacity:0}33%,100%{transform:none;opacity:1}}
+  @keyframes drop3{0%,30%{transform:translateY(-36px);opacity:0}48%,100%{transform:none;opacity:1}}
+  @keyframes drop4{0%,45%{transform:translateY(-36px);opacity:0}63%,100%{transform:none;opacity:1}}
+  @keyframes rayRun{to{stroke-dashoffset:-12}}
+  @keyframes dab{0%,100%{transform:none}50%{transform:translateY(16px)}}
+  @keyframes dropDry{0%,20%{opacity:1}90%,100%{opacity:0}}
+  @keyframes airRise{from{transform:translateY(8px);opacity:0}40%{opacity:.7}to{transform:translateY(-10px);opacity:0}}
+  @keyframes checkDraw{0%{stroke-dashoffset:80}50%,100%{stroke-dashoffset:0}}
   @keyframes washRipple{from{transform:translateX(0)}to{transform:translateX(-6px)}}
   #printReport,#printWedge{display:none;}
   @page{size:A4;margin:12mm 16mm;}
@@ -284,6 +318,7 @@
     #printReport *{color:#000 !important;box-sizing:border-box;}
     body[data-print-mode="wedge"] #printWedge{display:flex !important;align-items:center;justify-content:center;width:100%;height:100%;}
     #printWedge svg{display:block;}
+  }
     .pr-header{display:flex;align-items:flex-start;gap:18px;border-bottom:2.5px solid #1045ab;padding-bottom:10px;margin-bottom:14px;}
     .pr-header .pr-logo{width:122px;flex-shrink:0;padding-top:2px;}
     .pr-header .pr-logo svg{display:block;width:100%;height:auto;}
@@ -315,7 +350,17 @@
     .pr-glue{border:1px dashed #777;border-radius:2mm;}
     .pr-missing{font-size:12px;border:1px dashed #999;border-radius:8px;padding:14px;margin:4px 0;}
     .pr-footer{margin-top:6px;font-size:9.5px;color:#888 !important;border-top:1px solid #e2e2e2;padding-top:7px;text-align:center;}
-  }
+  /* DL fold: A4 as three 99 mm panels, nothing crosses a fold */
+  #printReport.measure{display:block;position:absolute;left:-10000px;top:0;}
+  .pr-fold{width:210mm;}
+  .pr-panel{position:relative;height:99mm;padding:8mm 12mm;overflow:hidden;box-sizing:border-box;}
+  .pr-panel:last-child{height:98mm;} /* a hair under 297 mm, so no blank second page */
+  .pr-panel + .pr-panel::before,.pr-panel + .pr-panel::after{content:"";position:absolute;top:0;width:6mm;border-top:0.3mm solid #999;}
+  .pr-panel + .pr-panel::before{left:3mm;} .pr-panel + .pr-panel::after{right:3mm;}
+  .pr-fold .pr-header{margin-bottom:8px;}
+  .pr-fold .pr-section-title{margin:8px 0 4px;}
+  .pr-fold .pr-notes-lines .pr-line{height:20px;}
+  .pr-side{display:flex;gap:8mm;align-items:flex-start;}
 </style>
 <style>.studio-gh{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:99px;color:inherit;opacity:.65;font:600 12px system-ui,-apple-system,'Segoe UI',sans-serif;text-decoration:none;flex-shrink:0;transition:opacity .15s,background .15s}.studio-gh:hover,.studio-gh:focus-visible{opacity:1;background:rgba(127,127,127,.16)}@media (max-width:700px){.studio-gh span{display:none}}@media print{.studio-gh{display:none}}.studio-home{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;color:inherit;opacity:.7;flex-shrink:0;transition:opacity .15s,background .15s}.studio-home:hover,.studio-home:focus-visible{opacity:1;background:rgba(127,127,127,.16)}@media print{.studio-home{display:none}}</style>
 </head>
@@ -484,6 +529,7 @@
           <button class="btn" onclick="printReport()">Print / PDF</button>
           <button class="btn btn-ghost" onclick="resetForm()">New</button>
         </div>
+        <label class="check" style="margin-top:10px;"><input type="checkbox" id="printFold" onchange="foldPref(this.checked)"> DL fold: print in three 99 × 210 mm panels, the glue space clear of the folds</label>
       </section>
 
       <section class="card reveal">
@@ -504,11 +550,12 @@
           </div>
         </div>
         <div class="wash" id="washGuide" hidden>
-          <div class="wash-head"><h3 class="sub" style="margin:0;">Washout by hand</h3><span class="spacer"></span>
-            <span class="seg" role="group" aria-label="Washout guide step">
+          <div class="wash-head"><h3 class="sub" style="margin:0;" id="washTitle">Washout by hand</h3><span class="spacer"></span>
+            <span class="seg" role="group" aria-label="Guide step">
               <button type="button" id="wash1" class="on" aria-pressed="true" onclick="washStep(1,true)">1 Water</button>
               <button type="button" id="wash2" aria-pressed="false" onclick="washStep(2,true)">2 Brush</button></span></div>
           <svg class="wash-svg" id="washSvg" viewBox="0 0 320 150" role="img" aria-labelledby="washText">
+            <g data-show="washout:1,washout:2">
             <defs><clipPath id="washTray"><rect x="40" y="40" width="240" height="94" rx="6"/></clipPath></defs>
             <g clip-path="url(#washTray)"><rect class="w-water" x="40" y="82" width="240" height="52"/></g>
             <rect class="w-brush" x="70" y="104" width="180" height="22" rx="3"/>
@@ -519,12 +566,58 @@
             <text class="w-temp" x="286" y="26" text-anchor="middle">40–50 °C</text>
             <g class="w-plate"><rect class="w-relief" x="0" y="75" width="96" height="6"/><rect class="w-base" x="-2" y="69" width="100" height="6" rx="1"/></g>
             <path class="w-arrow" d="M108 22h104M116 14l-8 8 8 8M204 14l8 8-8 8"/>
+            </g>
+            <!-- exposure and post-cure: lamps under the glass, the plate face down on it -->
+            <g data-show="exposure:1,exposure:2,postcure:1">
+              <rect class="w-tray" x="20" y="92" width="200" height="44" rx="4"/>
+              <rect class="u-lamp" x="30" y="118" width="36" height="8" rx="4"/><rect class="u-lamp" x="76" y="118" width="36" height="8" rx="4"/>
+              <rect class="u-lamp" x="122" y="118" width="36" height="8" rx="4"/><rect class="u-lamp" x="168" y="118" width="36" height="8" rx="4"/>
+              <rect class="u-glass" x="20" y="88" width="200" height="4"/>
+              <g class="u-plate"><rect class="w-relief" x="50" y="79" width="140" height="6"/><rect class="w-base" x="48" y="74" width="144" height="5" rx="1"/></g>
+              <path class="w-lead" d="M192 80L228 84M220 90L228 116M204 122L228 132"/>
+              <text class="w-small" x="232" y="87">plate, face down</text><text class="w-small" x="232" y="119">glass</text><text class="w-small" x="232" y="135">UV lamps</text>
+            </g>
+            <g data-show="exposure:1,exposure:2">
+              <g class="s-neg"><rect class="s-film" x="40" y="85" width="160" height="3"/><rect class="s-clear" x="70" y="85.5" width="12" height="2"/><rect class="s-clear" x="100" y="85.5" width="26" height="2"/><rect class="s-clear" x="150" y="85.5" width="8" height="2"/></g>
+              <rect class="s-card" x="40" y="69" width="160" height="5"/>
+              <g class="s-weight"><rect class="w-brush" x="85" y="48" width="70" height="21" rx="3"/><path class="w-arrow" d="M70 44v16M66 56l4 4 4-4M170 44v16M166 56l4 4 4-4"/></g>
+              <path class="w-lead" d="M155 56L228 52M200 71L228 68M200 86L228 100"/>
+              <text class="w-small" x="232" y="55">weight</text><text class="w-small" x="232" y="71">matt black card</text><text class="w-small" x="232" y="103">negative</text>
+            </g>
+            <g data-show="exposure:2,postcure:1"><path class="u-ray" d="M36 116V93M48 116V93M60 116V93M72 116V93M84 116V93M96 116V93M108 116V93M120 116V93M132 116V93M144 116V93M156 116V93M168 116V93M180 116V93M192 116V93M204 116V93"/></g>
+            <!-- drying: dab, then warm air -->
+            <g data-show="dry:1">
+              <rect class="f-towel" x="40" y="112" width="200" height="8" rx="3"/>
+              <rect class="w-base" x="60" y="106" width="160" height="6" rx="1"/>
+              <rect class="w-relief" x="72" y="100" width="20" height="6"/><rect class="w-relief" x="100" y="100" width="36" height="6"/><rect class="w-relief" x="146" y="100" width="14" height="6"/><rect class="w-relief" x="168" y="100" width="30" height="6"/>
+              <circle class="f-drop" cx="80" cy="97" r="2.2"/><circle class="f-drop" cx="118" cy="96" r="2.2"/><circle class="f-drop" cx="153" cy="97" r="2.2"/><circle class="f-drop" cx="186" cy="96" r="2.2"/>
+              <g class="f-cloth"><rect x="100" y="60" width="80" height="22" rx="6"/><path d="M110 68h60M110 74h60"/></g>
+              <path class="w-arrow" d="M210 58v24M206 62l4-4 4 4M206 78l4 4 4-4"/>
+              <text class="w-small" x="222" y="74">dab, don't rub</text>
+            </g>
+            <g data-show="dry:2">
+              <rect class="w-tray" x="40" y="34" width="220" height="100" rx="6"/>
+              <path class="w-lead" d="M50 96H250" style="stroke-width:2"/>
+              <rect class="w-base" x="80" y="90" width="140" height="6" rx="1"/>
+              <rect class="w-relief" x="92" y="84" width="20" height="6"/><rect class="w-relief" x="120" y="84" width="36" height="6"/><rect class="w-relief" x="166" y="84" width="14" height="6"/><rect class="w-relief" x="188" y="84" width="22" height="6"/>
+              <path class="o-heat" d="M56 122l8-6 8 6 8-6 8 6 8-6 8 6 8-6 8 6 8-6 8 6 8-6 8 6 8-6 8 6 8-6 8 6 8-6 8 6 8-6 8 6 8-6 8 6 8-6 8 6"/>
+              <path class="o-air" d="M62 112q-4-8 0-16t0-16 0-16 0-16M238 112q-4-8 0-16t0-16 0-16 0-16M115 78q-4-6 0-12t0-12 0-12M150 78q-4-6 0-12t0-12 0-12M185 78q-4-6 0-12t0-12 0-12"/>
+              <g class="w-thermo"><rect x="292" y="34" width="10" height="70" rx="5"/><circle cx="297" cy="110" r="9"/><rect class="w-mercury" x="295" y="58" width="4" height="52" rx="2"/></g>
+              <text class="w-temp" id="dryTempText" x="286" y="26" text-anchor="middle">60 °C</text>
+            </g>
+            <!-- post-cure done: hard and dry -->
+            <g data-show="postcure:2">
+              <rect class="w-base" x="80" y="104" width="160" height="6" rx="1"/>
+              <rect class="w-relief" x="92" y="98" width="20" height="6"/><rect class="w-relief" x="120" y="98" width="36" height="6"/><rect class="w-relief" x="166" y="98" width="14" height="6"/><rect class="w-relief" x="188" y="98" width="40" height="6"/>
+              <path class="d-check" d="M134 58l16 16 32-36"/>
+              <text class="w-small" x="160" y="128" text-anchor="middle">hard, dry, not sticky</text>
+            </g>
           </svg>
           <p class="hint" id="washText" style="margin:6px 0 0;"></p>
           <p class="hint" id="washPlate" style="margin:4px 0 0;"></p>
           <label class="check" style="margin-top:8px;"><input type="checkbox" id="washHide" onchange="washPref(this.checked)"> Don't show the guide (I have a platemaker)</label>
         </div>
-        <button type="button" class="btn btn-ghost btn-sm" id="washShow" hidden onclick="washPref(false)">Show the washout guide</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="washShow" hidden onclick="washPref(false)">Show the step guide</button>
       </section>
     </aside>
   </div>
@@ -1022,29 +1115,51 @@
     $('timerBox').classList.remove('done');
     renderTimer();
   }
-  // ---------- washout by hand: a reminder of how a platemaker's brush unit washes, until there is one ----------
-  // The brush lies in warm water that stands just over the bristle tips; the plate, face down, glides over it.
+  // ---------- step guides: how each phase goes by hand, a reminder until there is a platemaker ----------
+  // Washout: the brush lies in warm water that stands just over the bristle tips; the plate, face down, glides over it.
   // The water film keeps the bristles off the relief and wet, and stops the scrubbing from foaming.
-  var WASH_KEY = 'stoufferCalc_washGuide_v1', washTimer = null, washCur = 1;
-  var WASH_TEXT = {
-    1: 'Fill a tray with warm water, 40–50 °C, until it stands a few millimetres over the bristle tips of a flat brush.',
-    2: 'Plate face down: glide it back and forth just over the bristles, never pressing. The water stays between plate and bristles, so they wash without scratching, stay wet and hardly foam, like the brush unit of a platemaker.'
+  // Exposure: a weight on a matt black card presses the plate flat on the film (no light creeps under), and the black card soaks up UV instead of bouncing it back.
+  var WASH_KEY = 'stoufferCalc_washGuide_v1', washTimer = null, washCur = 1, washPhase = null, washManual = false;
+  var GUIDE = {
+    exposure: { title: 'Main exposure', steps: ['Stack', 'Expose'], text: [
+      'Peel the cover sheet off the plate. On the glass: the negative, emulsion side up; the plate face down on it; then a matt black card and a weight. The weight presses the plate flat against the film so no light creeps under the edges, and the black card soaks up the UV that passes the plate instead of bouncing it back.',
+      'Expose for the main exposure time without moving anything, and don\'t look into the lamps. Lamps above the plate instead? Turn the stack over: black card at the bottom, plate face up, the negative, then the glass pressing down.'] },
+    washout: { title: 'Washout by hand', steps: ['Water', 'Brush'], text: [
+      'Fill a tray with warm water, 40–50 °C, until it stands a few millimetres over the bristle tips of a flat brush.',
+      'Plate face down: glide it back and forth just over the bristles, never pressing. The water stays between plate and bristles, so they wash without scratching, stay wet and hardly foam, like the brush unit of a platemaker.'] },
+    dry: { title: 'Drying', steps: ['Dab', 'Dry'], text: [
+      'Dab the water off with a lint-free cloth, or blow it off. Don\'t rub: the washed-out relief is still soft and swollen.',
+      'Dry it face up in warm air, {dry}, until the relief is hard again, then let it cool. Dry it fully before the post-cure.'] },
+    postcure: { title: 'Post-cure', steps: ['Cure', 'Check'], text: [
+      'Same unit, no negative: the dry plate face down on the glass, exposed for the post-cure time. It hardens the whole relief so it lasts the print run.',
+      'Done when the relief feels hard and dry, not sticky. Store it flat, dark and cool, in its sleeve.'] }
   };
+  function plateRow(label){ return (PLATES[currentPlateType()] || { rows: [] }).rows.filter(function(r){ return r[0] === label; })[0]; }
+  function dryTempLabel(){
+    var v = $('dryTemp').value; if(v) return v + ' °C';
+    var row = plateRow('Dry'), m = row && row[1].match(/\d+(?:–\d+)? °C/);
+    return m ? m[0] : 'about 60 °C';
+  }
   function washHidden(){ try{ return localStorage.getItem(WASH_KEY) === 'hide'; }catch(e){ return false; } }
   function washPref(hide){ try{ hide ? localStorage.setItem(WASH_KEY, 'hide') : localStorage.removeItem(WASH_KEY); }catch(e){} $('washHide').checked = hide; renderWash(); }
   function washStep(n, byHand){
-    washCur = n; $('washSvg').setAttribute('data-step', n); $('washText').textContent = WASH_TEXT[n];
-    [1, 2].forEach(function(k){ $('wash' + k).classList.toggle('on', k === n); $('wash' + k).setAttribute('aria-pressed', String(k === n)); });
-    if(byHand && washTimer){ clearInterval(washTimer); washTimer = null; } // the user took over: stop the auto play
+    var g = GUIDE[washPhase], svg = $('washSvg'); washCur = n;
+    svg.setAttribute('data-phase', washPhase); svg.setAttribute('data-step', n);
+    svg.querySelectorAll('[data-show]').forEach(function(el){ el.style.display = el.getAttribute('data-show').split(',').indexOf(washPhase + ':' + n) < 0 ? 'none' : ''; });
+    $('washText').textContent = g.text[n - 1].replace('{dry}', dryTempLabel());
+    [1, 2].forEach(function(k){ var b = $('wash' + k); b.textContent = k + ' ' + g.steps[k - 1]; b.classList.toggle('on', k === n); b.setAttribute('aria-pressed', String(k === n)); });
+    if(byHand){ washManual = true; if(washTimer){ clearInterval(washTimer); washTimer = null; } } // the user took over: no more auto play for this phase
   }
   function renderWash(){
-    var on = timer.key === 'washout', hide = washHidden();
+    var ph = timer.key === 'custom' ? 'exposure' : timer.key, on = !!GUIDE[ph], hide = washHidden();  // custom = corrected or test-strip exposures
     $('washGuide').hidden = !on || hide; $('washShow').hidden = !on || !hide;
     if(on && !hide){
-      var row = (PLATES[currentPlateType()] || { rows: [] }).rows.filter(function(r){ return r[0] === 'Washout'; })[0];
-      $('washPlate').textContent = row && /°C/.test(row[1]) ? 'Your plate\'s own data says: ' + row[1] + '. Follow the plate maker where it differs.' : '';
-      if(!washTimer && !REDUCED){ washStep(washCur); washTimer = setInterval(function(){ washStep(washCur === 1 ? 2 : 1); }, 7000); }
-      else if(!washTimer) washStep(washCur);
+      var changed = ph !== washPhase; if(changed){ washPhase = ph; washCur = 1; washManual = false; }
+      $('washTitle').textContent = GUIDE[ph].title; $('dryTempText').textContent = dryTempLabel();
+      var row = plateRow(phaseLabel(ph));
+      $('washPlate').textContent = row ? 'Your plate\'s own data: ' + row[1] + '. Follow the plate maker where it differs.' : '';
+      if(changed || !washTimer) washStep(washCur);
+      if(!washTimer && !REDUCED && !washManual) washTimer = setInterval(function(){ washStep(washCur === 1 ? 2 : 1); }, 7000);
     } else if(washTimer){ clearInterval(washTimer); washTimer = null; }
   }
   function timerLoadPhase(p){
@@ -1361,7 +1476,7 @@
   }
 
   // ---------- print report ----------
-  function buildPrintReportHTML(){
+  function buildPrintReportHTML(fold){
     var plateType = currentPlateType();
     var plateName = plateType === 'custom' ? ($('customPlateName').value.trim() || 'Custom (unnamed)') : plateType;
     var lampType = $('lampType').value.trim() || '—';
@@ -1410,12 +1525,13 @@
     var notesTitle = 'Notes' + (notes ? '' : ' <span style="font-weight:400;text-transform:none;color:#999;">(space for handwritten notes)</span>');
     var reportDateStr = new Date().toLocaleString();
 
-    return (
+    var head = (
       '<div class="pr-header">' +
         '<div class="pr-logo">' + logoSvg + '</div>' +
         '<div class="pr-titles"><h1>Stouffer Calculator &amp; Document</h1><p class="pr-sub">Photopolymer Exposure Test Report</p></div>' +
         '<div class="pr-meta">Session: ' + escapeHtml(dtDisplay) + '<br>Printed: ' + reportDateStr + '</div>' +
-      '</div>' +
+      '</div>');
+    var setup = (
       '<div class="pr-section-title" style="margin-top:0;">Plate &amp; Light Source</div>' +
       '<div class="pr-grid">' +
         '<div><span class="pr-label">Photopolymer Plate</span><span class="pr-value">' + escapeHtml(plateName || '—') + '</span></div>' +
@@ -1429,19 +1545,21 @@
         '<div><span class="pr-label">Washout Time</span><span class="pr-value">' + washoutDisplay + '</span></div>' +
         '<div><span class="pr-label">Dry Time</span><span class="pr-value">' + escapeHtml(dryDisplay) + '</span></div>' +
         '<div><span class="pr-label">Post-cure Time</span><span class="pr-value">' + postcureDisplay + '</span></div>' +
-      '</div>' +
-      (compareMode === 'design' ? '' : '<div class="pr-section-title">Stouffer Gauge Reading</div>' +
+      '</div>');
+    var gauge = (compareMode === 'design' ? '' : '<div class="pr-section-title">Stouffer Gauge Reading</div>' +
       '<div class="pr-grid">' +
         '<div><span class="pr-label">Target Stouffer Value</span><span class="pr-value">' + escapeHtml(target) + '</span></div>' +
         '<div><span class="pr-label">Resulted Stouffer Value</span><span class="pr-value">' + escapeHtml(resulted) + '</span></div>' +
       '</div>' +
       '<div class="pr-section-title">Exposure Correction Result</div>' +
-      resultHtml) +
-      '<div class="pr-section-title">' + notesTitle + '</div>' +
-      notesHtml +
-      compareHtml() +
-      '<div class="pr-footer">Stouffer Calculator &amp; Document &mdash; generated offline &mdash; ' + reportDateStr + '</div>'
-    );
+      resultHtml);
+    var notesBlock = '<div class="pr-section-title">' + notesTitle + '</div>' + notesHtml;
+    var foot = '<div class="pr-footer">Stouffer Calculator &amp; Document &mdash; generated offline &mdash; ' + reportDateStr + '</div>';
+    if(fold){
+      var cmp = foldCompare(); if(!cmp) return null;
+      return '<div class="pr-fold"><div class="pr-panel">' + head + setup + '</div><div class="pr-panel">' + gauge + notesBlock + foot + '</div><div class="pr-panel">' + cmp + '</div></div>';
+    }
+    return head + setup + gauge + notesBlock + compareHtml() + foot;
   }
   function clearDynamicPageSize(){
     var styleTag = $('dynamicPageSize');
@@ -1450,7 +1568,10 @@
   function prepareReport(){
     clearDynamicPageSize();
     document.body.setAttribute('data-print-mode', 'report');
-    $('printReport').innerHTML = buildPrintReportHTML();
+    var fold = $('printFold').checked, html = fold ? buildPrintReportHTML(true) : null;
+    if(fold && !(html && foldFits(html))){ fold = false; toast('Too much for the DL fold, so it prints on a full page.'); }
+    $('printReport').innerHTML = fold ? html : buildPrintReportHTML(false);
+    if(fold){ var st = document.createElement('style'); st.id = 'dynamicPageSize'; st.textContent = '@page{ size:A4; margin:0; }'; document.head.appendChild(st); }
     var dt = $('dateTimeInput').value;
     document.title = 'Stouffer Calculator and Document - ' + (dt ? dt.slice(0,10) : new Date().toISOString().slice(0,10));
   }
@@ -1532,22 +1653,48 @@
     $('designThumb').innerHTML = '<img alt="Your design" src="' + design.url + '">';
   }
   // Report block: the goal (design or gauge, true size) above a dashed space of the same size for the exposed plate.
-  function compareHtml(){
+  // goal (true size) and glue space: {title, cap, goal, w, h, glueCap, gw, gh} in mm; null when the design isn't loaded
+  function compareParts(){
     if(compareMode === 'design'){
-      if(!design || !design.url) return '<div class="pr-compare"><div class="pr-section-title">Test plate vs. design</div><p class="pr-missing">Load your design file to print it here at true size.</p></div>';
+      if(!design || !design.url) return null;
       var k = Math.min(1, PRINT_W_MM / design.wMm), w = design.wMm * k, h = design.hMm * k;
-      return '<div class="pr-compare"><div class="pr-section-title">Test plate vs. design</div>' +
-        '<div class="pr-cap">Design: ' + escapeHtml(design.name) + ' · ' + w.toFixed(1) + ' × ' + h.toFixed(1) + ' mm' + (k < 1 ? ' (scaled to ' + Math.round(k * 100) + '% to fit)' : ' (true size)') + '</div>' +
-        '<img src="' + design.url + '" alt="" style="width:' + w.toFixed(2) + 'mm;height:' + h.toFixed(2) + 'mm">' +
-        '<div class="pr-cap">Glue the exposed plate here</div><div class="pr-glue" style="width:' + (w + 6).toFixed(2) + 'mm;height:' + (h + 6).toFixed(2) + 'mm"></div></div>';
+      return { title: 'Test plate vs. design', w: w, h: h, gw: w + 6, gh: h + 6, glueCap: 'Glue the exposed plate here',
+        cap: 'Design: ' + escapeHtml(design.name) + ' · ' + w.toFixed(1) + ' × ' + h.toFixed(1) + ' mm' + (k < 1 ? ' (scaled to ' + Math.round(k * 100) + '% to fit)' : ' (true size)'),
+        goal: '<img src="' + design.url + '" alt="" style="width:' + w.toFixed(2) + 'mm;height:' + h.toFixed(2) + 'mm">' };
     }
     var wi = readWedgeInputs(), L = wi.layout, t = stepVal('targetStep');
     var svg = buildWedgeSVG(wi.n, L, false, true);
     if(t != null) svg = svg.replace(/<\/svg>$/, wedgeMark(t, wi.n, L) + '</svg>');
     var W = L.total + 2 * WEDGE_MARGIN_MM, H = L.width + 2 * WEDGE_MARGIN_MM;
-    return '<div class="pr-compare"><div class="pr-section-title">Test plate vs. gauge</div>' +
-      '<div class="pr-cap">' + wi.n + '-step gauge as set in the step wedge generator, true size' + (t != null ? ' · target step ' + escapeHtml(String(t)) + ' outlined' : '') + '</div>' + svg +
-      '<div class="pr-cap">Glue the exposed gauge here</div><div class="pr-glue" style="width:' + W.toFixed(2) + 'mm;height:' + H.toFixed(2) + 'mm"></div></div>';
+    return { title: 'Test plate vs. gauge', w: W, h: H, gw: W, gh: H, glueCap: 'Glue the exposed gauge here', goal: svg,
+      cap: wi.n + '-step gauge as set in the step wedge generator, true size' + (t != null ? ' · target step ' + escapeHtml(String(t)) + ' outlined' : '') };
+  }
+  function glueBox(c){ return '<div class="pr-glue" style="width:' + c.gw.toFixed(2) + 'mm;height:' + c.gh.toFixed(2) + 'mm"></div>'; }
+  function compareHtml(){
+    var c = compareParts();
+    if(!c) return '<div class="pr-compare"><div class="pr-section-title">Test plate vs. design</div><p class="pr-missing">Load your design file to print it here at true size.</p></div>';
+    return '<div class="pr-compare"><div class="pr-section-title">' + c.title + '</div><div class="pr-cap">' + c.cap + '</div>' + c.goal +
+      '<div class="pr-cap">' + c.glueCap + '</div>' + glueBox(c) + '</div>';
+  }
+  // DL fold: goal and glue space share the bottom panel, stacked as on the full page or side by side; null when neither fits
+  var FOLD_KEY = 'stoufferCalc_printFold_v1', FOLD_W_MM = 210 - 24, FOLD_H_MM = 98 - 16;  // last panel inside its padding
+  function foldPref(on){ try{ localStorage.setItem(FOLD_KEY, on ? '1' : '0'); }catch(e){} }
+  try{ $('printFold').checked = localStorage.getItem(FOLD_KEY) === '1'; }catch(e){}
+  function foldCompare(){
+    var c = compareParts(), T = 16;  // section title + captions, mm
+    if(!c) return compareHtml();
+    if(c.h + c.gh + T + 6 <= FOLD_H_MM && Math.max(c.w, c.gw) <= FOLD_W_MM) return compareHtml();
+    if(c.w + 8 + c.gw <= FOLD_W_MM && Math.max(c.h, c.gh) + T <= FOLD_H_MM)
+      return '<div class="pr-compare"><div class="pr-section-title">' + c.title + '</div><div class="pr-side">' +
+        '<div style="width:' + c.w.toFixed(2) + 'mm"><div class="pr-cap">' + c.cap + '</div>' + c.goal + '</div>' +
+        '<div style="width:' + c.gw.toFixed(2) + 'mm"><div class="pr-cap">' + c.glueCap + '</div>' + glueBox(c) + '</div></div></div>';
+    return null;
+  }
+  // the browser's own measure: every panel holds its content (long notes or captions would spill over a fold)
+  function foldFits(html){
+    var r = $('printReport'); r.innerHTML = html; r.classList.add('measure');
+    var ok = [].every.call(r.querySelectorAll('.pr-panel'), function(el){ return el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1; });
+    r.classList.remove('measure'); return ok;
   }
   // outline round the target step on the horizontal gauge (a .5 target outlines the lower whole step)
   function wedgeMark(t, n, L){
